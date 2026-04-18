@@ -1,173 +1,187 @@
 package com.gasstation.feature.settings
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material3.Card
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.gasstation.domain.station.model.BrandFilter
-import com.gasstation.domain.station.model.FuelType
-import com.gasstation.domain.station.model.MapProvider
-import com.gasstation.domain.station.model.SearchRadius
-import com.gasstation.domain.station.model.SortOrder
+import com.gasstation.core.designsystem.ColorBlack
+import com.gasstation.core.designsystem.ColorGray2
+import com.gasstation.core.designsystem.ColorGray4
+import com.gasstation.core.designsystem.ColorWhite
+import com.gasstation.core.designsystem.ColorYellow
+import com.gasstation.core.designsystem.component.LegacyTopBar
+import com.gasstation.core.designsystem.component.LegacyYellowBackground
 
-@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
     uiState: SettingsUiState,
-    onAction: (SettingsAction) -> Unit,
+    onCloseClick: () -> Unit,
+    onSectionClick: (SettingsSection) -> Unit,
 ) {
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(text = "찾기 설정") },
-            )
-        },
-    ) { innerPadding ->
-        LazyColumn(
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(
-                start = 16.dp,
-                top = innerPadding.calculateTopPadding() + 16.dp,
-                end = 16.dp,
-                bottom = innerPadding.calculateBottomPadding() + 24.dp,
-            ),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            item {
-                SettingsSection(
-                    title = "찾기 범위",
-                    options = SearchRadius.entries,
-                    selected = uiState.searchRadius,
-                    label = SearchRadius::toLabel,
-                    onSelected = { onAction(SettingsAction.SearchRadiusSelected(it)) },
+    LegacyYellowBackground(modifier = Modifier.fillMaxSize()) {
+        Scaffold(
+            containerColor = Color.Transparent,
+            topBar = {
+                LegacyTopBar(
+                    title = { Text(text = "찾기 설정") },
+                    actions = {
+                        SettingsTopBarAction(
+                            contentDescription = "닫기",
+                            onClick = onCloseClick,
+                        ) {
+                            LegacyCloseIcon()
+                        }
+                    },
                 )
-            }
-            item {
-                SettingsSection(
-                    title = "오일 타입",
-                    options = FuelType.entries,
-                    selected = uiState.fuelType,
-                    label = FuelType::toLabel,
-                    onSelected = { onAction(SettingsAction.FuelTypeSelected(it)) },
-                )
-            }
-            item {
-                SettingsSection(
-                    title = "주유소 브랜드",
-                    options = BrandFilter.entries,
-                    selected = uiState.brandFilter,
-                    label = BrandFilter::toLabel,
-                    onSelected = { onAction(SettingsAction.BrandFilterSelected(it)) },
-                )
-            }
-            item {
-                SettingsSection(
-                    title = "정렬 기준",
-                    options = SortOrder.entries,
-                    selected = uiState.sortOrder,
-                    label = SortOrder::toLabel,
-                    onSelected = { onAction(SettingsAction.SortOrderSelected(it)) },
-                )
-            }
-            item {
-                SettingsSection(
-                    title = "연동지도 서비스",
-                    options = MapProvider.entries,
-                    selected = uiState.mapProvider,
-                    label = MapProvider::toLabel,
-                    onSelected = { onAction(SettingsAction.MapProviderSelected(it)) },
-                )
-            }
-        }
-    }
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun <T> SettingsSection(
-    title: String,
-    options: Iterable<T>,
-    selected: T,
-    label: (T) -> String,
-    onSelected: (T) -> Unit,
-) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleMedium,
-            )
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+            },
+        ) { innerPadding ->
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding)
+                    .background(ColorGray4),
             ) {
-                options.forEach { option ->
-                    FilterChip(
-                        selected = option == selected,
-                        onClick = { onSelected(option) },
-                        label = { Text(text = label(option)) },
-                    )
+                LazyColumn(
+                    modifier = Modifier.fillMaxWidth(),
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 18.dp),
+                    verticalArrangement = Arrangement.spacedBy(0.dp),
+                ) {
+                    item {
+                        Surface(
+                            modifier = Modifier.fillMaxWidth(),
+                            color = ColorWhite,
+                        ) {
+                            SettingsSection.entries.forEachIndexed { index, section ->
+                                SettingsMenuRow(
+                                    title = section.title,
+                                    summary = uiState.selectedLabelFor(section),
+                                    onClick = { onSectionClick(section) },
+                                )
+                                if (index != SettingsSection.entries.lastIndex) {
+                                    HorizontalDivider(color = ColorGray4)
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }
     }
 }
 
-private fun SearchRadius.toLabel(): String = when (this) {
-    SearchRadius.KM_3 -> "3km"
-    SearchRadius.KM_4 -> "4km"
-    SearchRadius.KM_5 -> "5km"
+@Composable
+private fun SettingsMenuRow(
+    title: String,
+    summary: String,
+    onClick: () -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = title,
+            modifier = Modifier.weight(1f),
+            color = ColorBlack,
+        )
+        Spacer(modifier = Modifier.size(12.dp))
+        Text(
+            text = summary,
+            color = ColorGray2,
+        )
+        Spacer(modifier = Modifier.size(12.dp))
+        LegacyChevronIcon()
+    }
 }
 
-private fun FuelType.toLabel(): String = when (this) {
-    FuelType.GASOLINE -> "휘발유"
-    FuelType.DIESEL -> "경유"
-    FuelType.PREMIUM_GASOLINE -> "고급휘발유"
-    FuelType.KEROSENE -> "등유"
-    FuelType.LPG -> "LPG"
+@Composable
+private fun SettingsTopBarAction(
+    contentDescription: String,
+    onClick: () -> Unit,
+    icon: @Composable () -> Unit,
+) {
+    Box(
+        modifier = Modifier
+            .size(48.dp)
+            .semantics {
+                this.contentDescription = contentDescription
+                role = Role.Button
+            }
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(modifier = Modifier.padding(12.dp)) {
+            icon()
+        }
+    }
 }
 
-private fun BrandFilter.toLabel(): String = when (this) {
-    BrandFilter.ALL -> "전체"
-    BrandFilter.SKE -> "SK에너지"
-    BrandFilter.GSC -> "GS칼텍스"
-    BrandFilter.HDO -> "현대오일뱅크"
-    BrandFilter.SOL -> "S-OIL"
-    BrandFilter.RTO -> "자영알뜰"
-    BrandFilter.RTX -> "고속도로알뜰"
-    BrandFilter.NHO -> "농협알뜰"
-    BrandFilter.ETC -> "자가상표"
-    BrandFilter.E1G -> "E1"
-    BrandFilter.SKG -> "SK가스"
+@Composable
+private fun LegacyCloseIcon() {
+    Canvas(modifier = Modifier.size(18.dp)) {
+        val strokeWidth = size.minDimension * 0.16f
+        drawLine(
+            color = ColorYellow,
+            start = center.copy(x = size.width * 0.2f, y = size.height * 0.2f),
+            end = center.copy(x = size.width * 0.8f, y = size.height * 0.8f),
+            strokeWidth = strokeWidth,
+            cap = StrokeCap.Round,
+        )
+        drawLine(
+            color = ColorYellow,
+            start = center.copy(x = size.width * 0.8f, y = size.height * 0.2f),
+            end = center.copy(x = size.width * 0.2f, y = size.height * 0.8f),
+            strokeWidth = strokeWidth,
+            cap = StrokeCap.Round,
+        )
+    }
 }
 
-private fun SortOrder.toLabel(): String = when (this) {
-    SortOrder.DISTANCE -> "거리순 보기"
-    SortOrder.PRICE -> "가격순 보기"
-}
-
-private fun MapProvider.toLabel(): String = when (this) {
-    MapProvider.TMAP -> "티맵"
-    MapProvider.KAKAO_NAVI -> "카카오네비"
-    MapProvider.NAVER_MAP -> "네이버지도"
+@Composable
+private fun LegacyChevronIcon() {
+    Canvas(modifier = Modifier.size(width = 10.dp, height = 16.dp)) {
+        val strokeWidth = size.minDimension * 0.22f
+        drawLine(
+            color = ColorGray2,
+            start = center.copy(x = size.width * 0.2f, y = size.height * 0.15f),
+            end = center.copy(x = size.width * 0.8f, y = size.height * 0.5f),
+            strokeWidth = strokeWidth,
+            cap = StrokeCap.Round,
+        )
+        drawLine(
+            color = ColorGray2,
+            start = center.copy(x = size.width * 0.8f, y = size.height * 0.5f),
+            end = center.copy(x = size.width * 0.2f, y = size.height * 0.85f),
+            strokeWidth = strokeWidth,
+            cap = StrokeCap.Round,
+        )
+    }
 }
