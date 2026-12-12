@@ -9,8 +9,8 @@
         <item quantity="one">저장한 %1$d곳</item>
         <item quantity="other">저장한 %1$d곳</item>
     </plurals>
-    <string name="watchlist_summary_latest_seen">가장 최근 가격 확인 %1$s</string>
-    <string name="watchlist_summary_no_seen">아직 확인한 기록이 없어요</string>
+    <string name="watchlist_summary_latest_seen">최근 확인 %1$s</string>
+    <string name="watchlist_summary_no_seen">확인 시각 없음</string>
 
     <!-- Row semantics and metadata -->
     <string name="watchlist_last_seen">%1$s 확인</string>
@@ -36,29 +36,31 @@
         <item quantity="other">하락 %1$d원</item>
     </plurals>
     <string name="watchlist_price_delta_neutral">변동 없음</string>
-    <string name="watchlist_price_unavailable">선택한 유종의 기록이 없어요</string>
     <string name="watchlist_remove_description">%1$s 관심 해제</string>
     <string name="watchlist_saved_state_description">저장됨</string>
 
     <!-- Empty state -->
-    <string name="watchlist_empty_title">관심 주유소를 모아보세요</string>
-    <string name="watchlist_empty_body">주변 목록에서 북마크를 누르면 자주 가는 곳의 가격을 한눈에 볼 수 있어요.</string>
+    <string name="watchlist_empty_title">저장한 주유소가 없어요</string>
+    <string name="watchlist_empty_body">주변에서 북마크를 눌러 저장하세요.</string>
     <string name="watchlist_empty_action">주변 주유소 보기</string>
 
     <!-- Loading and failure states -->
     <string name="watchlist_loading">관심 주유소를 불러오고 있어요</string>
     <string name="watchlist_load_failed_title">관심 목록을 불러오지 못했어요</string>
-    <string name="watchlist_load_failed_body">저장한 주유소와 가격을 다시 확인해 주세요.</string>
+    <string name="watchlist_load_failed_body">잠시 후 다시 시도해 주세요.</string>
     <string name="watchlist_retry">다시 시도</string>
-    <string name="watchlist_remove_failed">관심 목록에서 지우지 못했어요. 다시 눌러 주세요.</string>
-    <string name="watchlist_coverage">저장 %1$d곳 중 가격 확인 %2$d곳 · 오래됨 %3$d곳</string>
+    <string name="watchlist_remove_failed">관심 해제 실패 · 다시 눌러 주세요.</string>
+    <string name="watchlist_coverage">%1$d곳 중 %2$d곳 기준</string>
+    <string name="watchlist_all_priced">%1$d곳 기준</string>
+    <string name="watchlist_stale">오래된 가격 %1$d곳</string>
+    <string name="watchlist_demo_loaded">%1$s 불러옴</string>
     <string name="watchlist_price_order">가격순</string>
     <string name="watchlist_saved_order">저장순</string>
     <string name="watchlist_directions">길찾기</string>
-    <string name="watchlist_demo">고정 예시 · 데모에서 불러온 시각이에요</string>
+    <string name="watchlist_demo">데모 가격</string>
     <string name="watchlist_demo_map">예시 주유소는 길찾기를 지원하지 않아요</string>
     <string name="watchlist_map_failed">지도 앱을 열지 못했어요</string>
     <string name="watchlist_removed">관심에서 해제했어요</string>
     <string name="watchlist_undo">실행 취소</string>
-    <string name="watchlist_restore_failed">관심 목록에 다시 저장하지 못했어요.</string>
+    <string name="watchlist_restore_failed">다시 저장하지 못했어요.</string>
 </resources>

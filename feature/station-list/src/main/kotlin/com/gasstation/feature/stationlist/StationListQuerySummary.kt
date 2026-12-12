@@ -140,8 +140,8 @@ private fun VolumeComparison(summary: StationListDecisionSummary, litres: Int, o
             }.padding(horizontal = driveEdge(), vertical = 6.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Text(label, style = GasStationTheme.typography.chip)
-        Text(stringResource(R.string.station_list_excludes_trip), style = GasStationTheme.typography.meta)
+        Text(label, Modifier.alignByBaseline(), style = GasStationTheme.typography.chip)
+        Text(stringResource(R.string.station_list_excludes_trip), Modifier.alignByBaseline(), style = GasStationTheme.typography.meta)
     }
 }
 

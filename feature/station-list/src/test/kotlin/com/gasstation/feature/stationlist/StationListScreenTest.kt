@@ -75,7 +75,7 @@ class StationListScreenTest {
     @OptIn(ExperimentalCoroutinesApi::class)
     @Test
     fun `external map final failure shows Korean resource snackbar`() {
-        assertExternalMapFailureSnackbar("지도 앱을 열지 못했습니다.")
+        assertExternalMapFailureSnackbar("지도 앱을 열지 못했어요")
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -1088,7 +1088,7 @@ class StationListScreenTest {
 
         composeRule.onNodeWithTag(STATION_LIST_CARD_TITLE_TAG, useUnmergedTree = true).assertExists()
         composeRule.onNodeWithText("가격 갱신 중").assertExists()
-        composeRule.onNodeWithText("현재 조건으로 최신 가격을 확인하고 있습니다.").assertExists()
+        composeRule.onNodeWithText("기존 가격을 먼저 보여드려요.").assertExists()
         composeRule.onNodeWithText("새로고침 중입니다.").assertDoesNotExist()
         composeRule.onNodeWithText("주변 주유소를 찾고 있어요").assertDoesNotExist()
     }
@@ -1191,7 +1191,7 @@ class StationListScreenTest {
 
         composeRule.onNodeWithTag(STATION_LIST_OBSERVATION_FAILURE_TAG).assertIsDisplayed()
         composeRule.onNodeWithText("목록 변경을 확인하지 못했어요").assertExists()
-        composeRule.onNodeWithText(if (stations.isEmpty()) "지난 조회 결과는 0곳이에요." else "이전에 불러온 가격을 표시해요.").assertExists()
+        composeRule.onNodeWithText(if (stations.isEmpty()) "이전 결과 0곳" else "이전 가격을 표시해요.").assertExists()
         if (stations.isEmpty()) {
             composeRule.onNodeWithTag("station-list-retry-observation").assertDoesNotExist()
         }
@@ -1264,7 +1264,7 @@ class StationListScreenTest {
         composeRule.onNodeWithTag(STATION_LIST_CARD_TITLE_TAG, useUnmergedTree = true).assertExists()
         composeRule.onNodeWithText("테스트 주유소").assertExists()
         composeRule.onNodeWithText("응답이 늦어지고 있어요").assertDoesNotExist()
-        composeRule.onNodeWithText("네트워크 연결을 확인한 뒤 다시 시도해 주세요.").assertDoesNotExist()
+        composeRule.onNodeWithText("인터넷 연결을 확인해 주세요.").assertDoesNotExist()
     }
 
     @Test
@@ -1286,8 +1286,8 @@ class StationListScreenTest {
         }
 
         composeRule.onNodeWithText("대략적인 위치 기준이에요").assertExists()
-        composeRule.onNodeWithText("거리 비교가 필요하면 정확한 위치를 허용해 주세요.").assertExists()
-        composeRule.onNodeWithText("저장된 결과를 표시 중입니다.").assertExists()
+        composeRule.onNodeWithText("정확한 위치를 허용하면 오차가 줄어요.").assertExists()
+        composeRule.onNodeWithText("저장된 가격이에요").assertExists()
         composeRule.onNodeWithText("테스트 주유소").assertExists()
     }
 
@@ -1308,7 +1308,7 @@ class StationListScreenTest {
         }
 
         composeRule.onNodeWithText("현재 위치를 찾지 못했어요").assertExists()
-        composeRule.onNodeWithText("위치 권한과 기기 위치 설정을 확인해 주세요.").assertExists()
+        composeRule.onNodeWithText("위치 권한과 설정을 확인하세요.").assertExists()
         composeRule.onNodeWithText("주변 주유소가 없습니다.").assertDoesNotExist()
     }
 
@@ -1329,7 +1329,7 @@ class StationListScreenTest {
             )
         }
 
-        composeRule.onNodeWithText("주변 가격을 보려면\n위치를 알려주세요").assertExists()
+        composeRule.onNodeWithText("위치 권한이 필요해요").assertExists()
         composeRule.onNodeWithText("테스트 주유소").assertDoesNotExist()
     }
 
@@ -1402,7 +1402,7 @@ class StationListScreenTest {
             )
         }
 
-        composeRule.onNodeWithText("주변 가격을 보려면\n위치를 알려주세요").assertExists()
+        composeRule.onNodeWithText("위치 권한이 필요해요").assertExists()
         composeRule.onNodeWithText("주변 주유소를 찾고 있어요").assertDoesNotExist()
     }
 
@@ -1422,9 +1422,9 @@ class StationListScreenTest {
             )
         }
 
-        composeRule.onNodeWithText("주변 가격을 보려면\n위치를 알려주세요").assertExists()
+        composeRule.onNodeWithText("위치 권한이 필요해요").assertExists()
         composeRule.onNodeWithText(
-            "현재 위치를 기준으로 주유소를 찾고 거리를 계산해요.",
+            "주변 주유소까지 거리를 계산해요.",
         ).assertExists()
         composeRule.onNodeWithText("현재 위치를 찾지 못했어요").assertDoesNotExist()
     }
@@ -1449,7 +1449,7 @@ class StationListScreenTest {
 
         composeRule.onNodeWithText("위치 서비스가 꺼져 있어요").assertExists()
         composeRule.onNodeWithText(
-            "기기 설정에서 위치 서비스를 켜면 주변 주유소를 찾을 수 있어요.",
+            "주변 검색을 위해 위치를 켜 주세요.",
         ).assertExists()
         composeRule.onNodeWithText("위치 설정 열기").performClick()
 
@@ -1494,7 +1494,7 @@ class StationListScreenTest {
         }
 
         composeRule.onNodeWithText("응답이 늦어지고 있어요").assertExists()
-        composeRule.onNodeWithText("잠시 후 같은 조건으로 다시 검색해 주세요.").assertExists()
+        composeRule.onNodeWithText("잠시 후 다시 검색해 주세요.").assertExists()
         composeRule.onNodeWithText("주변 주유소가 없습니다.").assertDoesNotExist()
     }
 
@@ -1515,7 +1515,7 @@ class StationListScreenTest {
         }
 
         composeRule.onNodeWithText("가격을 불러오지 못했어요").assertExists()
-        composeRule.onNodeWithText("네트워크 연결을 확인한 뒤 다시 시도해 주세요.").assertExists()
+        composeRule.onNodeWithText("인터넷 연결을 확인해 주세요.").assertExists()
         composeRule.onNodeWithText("주변 주유소가 없습니다.").assertDoesNotExist()
     }
 
@@ -1582,7 +1582,7 @@ class StationListScreenTest {
         }
 
         composeRule.onNodeWithText("조건에 맞는 주유소가 없어요").assertExists()
-        composeRule.onNodeWithText("검색 반경을 넓히거나 유종과 브랜드를 바꿔 보세요.").assertExists()
+        composeRule.onNodeWithText("반경을 넓히거나 필터를 바꿔 보세요.").assertExists()
         composeRule.onNodeWithText("다시 시도").performClick()
 
         assertEquals(listOf(StationListAction.RetryClicked), actions)
@@ -1607,7 +1607,7 @@ class StationListScreenTest {
         }
 
         composeRule.onNodeWithText("조건에 맞는 주유소가 없어요").assertExists()
-        composeRule.onNodeWithText("검색 반경을 넓히거나 유종과 브랜드를 바꿔 보세요.").assertExists()
+        composeRule.onNodeWithText("반경을 넓히거나 필터를 바꿔 보세요.").assertExists()
         composeRule.onNodeWithText("조건 초기화").performClick()
 
         assertEquals(listOf(StationListAction.ResetSearchFiltersRequested), actions)

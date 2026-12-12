@@ -141,7 +141,7 @@ class WatchlistRouteFeedbackTest {
     }
 }
 
-private const val FAILURE_MESSAGE = "관심 목록에서 지우지 못했어요. 다시 눌러 주세요."
+private const val FAILURE_MESSAGE = "관심 해제 실패 · 다시 눌러 주세요."
 
 private class FailingRemovalRepository : StationRepository {
     private val summaries = MutableStateFlow(

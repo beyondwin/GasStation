@@ -5,26 +5,26 @@
     <string name="settings_back">뒤로가기</string>
     <string name="settings_loading">설정을 불러오고 있어요</string>
     <string name="settings_load_failed_title">설정을 불러오지 못했어요</string>
-    <string name="settings_load_failed_body">저장한 설정을 다시 불러와 주세요.</string>
+    <string name="settings_load_failed_body">잠시 후 다시 시도해 주세요.</string>
     <string name="settings_retry">다시 시도</string>
     <string name="settings_saving">저장 중</string>
-    <string name="settings_save_failed">설정을 저장하지 못했어요. 다시 선택해 주세요.</string>
+    <string name="settings_save_failed">저장 실패 · 다시 선택해 주세요.</string>
 
     <string name="settings_group_explore_title">주변 검색</string>
     <string name="settings_group_display_title">목록 표시</string>
     <string name="settings_group_connection_title">외부 지도</string>
 
     <string name="settings_radius_title">검색 반경</string>
-    <string name="settings_radius_subtitle">현재 위치에서 몇 km까지 찾을까요?</string>
+    <string name="settings_radius_subtitle">몇 km까지 찾을까요?</string>
     <string name="settings_fuel_type_title">유종</string>
-    <string name="settings_fuel_type_subtitle">주변과 관심 주유소에서 같은 유종의 가격을 비교해요.</string>
+    <string name="settings_fuel_type_subtitle">주변과 관심에 함께 적용돼요.</string>
     <string name="settings_all_brands">전체</string>
     <string name="settings_brand_filter_title">주유소 브랜드</string>
-    <string name="settings_brand_filter_subtitle">주변에서 보고 싶은 브랜드를 하나 고르세요.</string>
+    <string name="settings_brand_filter_subtitle">주변에 표시할 브랜드를 고르세요.</string>
     <string name="settings_sort_order_title">정렬 기준</string>
-    <string name="settings_sort_order_subtitle">주변 주유소를 어떤 순서로 보여드릴까요?</string>
+    <string name="settings_sort_order_subtitle">주변 목록의 순서를 정하세요.</string>
     <string name="settings_map_provider_title">길찾기 앱</string>
-    <string name="settings_map_provider_subtitle">주변 목록에서 주유소를 누르면 이 앱으로 길을 안내해요.</string>
+    <string name="settings_map_provider_subtitle">주유소를 누르면 이 앱이 열려요.</string>
 
     <string name="settings_sort_distance_label">거리순</string>
     <string name="settings_sort_price_label">가격순</string>
