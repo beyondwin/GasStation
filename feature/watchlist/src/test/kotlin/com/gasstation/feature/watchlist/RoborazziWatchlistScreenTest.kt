@@ -31,9 +31,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import java.time.Clock
 import java.time.Instant
-import java.time.ZoneId
 import java.util.TimeZone
 
 @RunWith(RobolectricTestRunner::class)
@@ -130,7 +128,7 @@ class RoborazziWatchlistScreenTest {
         val density = Density(composeRule.density.density, fontScale = if (large) 2f else 1f)
         composeRule.mainClock.autoAdvance = false
         composeRule.setContent {
-            val clock = Clock.fixed(Instant.parse("2026-04-18T08:48:00Z"), ZoneId.of("Asia/Seoul"))
+            val clock = { Instant.parse("2026-04-18T08:48:00Z") }
             CompositionLocalProvider(LocalDensity provides density, LocalWatchlistClock provides clock) {
                 GasStationTheme(darkTheme = dark) {
                     if (state.pendingUndoId != null) {

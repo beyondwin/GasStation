@@ -14,9 +14,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import java.time.Clock
 import java.time.Instant
-import java.time.ZoneId
 import java.util.Locale
 import java.util.TimeZone
 
@@ -52,7 +50,7 @@ class WatchlistEnglishScreenTest {
                 latitude = 37.49,
                 longitude = 127.02,
             )
-            val clock = Clock.fixed(Instant.parse("2026-07-17T03:00:00Z"), ZoneId.of("Asia/Seoul"))
+            val clock = { Instant.parse("2026-07-17T03:00:00Z") }
             composeRule.setContent {
                 CompositionLocalProvider(LocalWatchlistClock provides clock) {
                     GasStationTheme {
