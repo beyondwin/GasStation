@@ -66,13 +66,13 @@
 1. `core:designsystem` 토큰과 component
 2. feature에 중복 metric/row가 있으면 공유 primitive 후보인지 본다
 3. 가격이 첫 시선, 거리가 두 번째
-4. 브랜드 아이콘만 쓰고 visible 브랜드 텍스트를 넣지 않는다
+4. 주유소 행은 브랜드 아이콘만 쓰고 브랜드 선택 목록에는 이름도 표시한다
 5. permission, GPS, loading, empty, failure가 같은 guidance로 읽히게 한다
 6. semantics와 test tag를 지우면 대체 테스트를 같이 만든다
 7. `testTag`는 ASCII, 스크린 리더 문구는 `contentDescription`
 8. `주변·관심·설정` icon-only nav, SettingsDetail에서만 숨긴다
 
-색은 `#FFFCF2`, `#222222`, `#FFDC00`이다.
+현재 앱의 색은 `#FFFCF2`, `#222222`, `#FFDC00`이다. 다음 버전은 [디자인 기준](design-assets/drive/DESIGN.md)과 [구현 순서](design-assets/drive/PLAN.md)에 맞춰 공통 토큰부터 전환한다.
 
 ## 설정
 
