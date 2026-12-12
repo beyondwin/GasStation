@@ -58,6 +58,54 @@
       "verificationScope": "scripts/agent/verify.sh docs; checker의 live set과 문서 분류를 대조"
     },
     {
+      "path": "docs/design-assets/drive/PRODUCT.md",
+      "kind": "product",
+      "owner": "시안의 사용자와 제품 요구사항",
+      "authoritativeSources": [".impeccable.md", "README.md"],
+      "reviewTriggers": ["사용자 범위 또는 핵심 기능 변경"],
+      "verificationScope": "scripts/agent/verify.sh docs 실행 후 앱 소개와 디자인 지침을 대조"
+    },
+    {
+      "path": "docs/design-assets/drive/DESIGN.md",
+      "kind": "contract",
+      "owner": "Android 디자인 기준과 브라우저 시안",
+      "authoritativeSources": ["docs/design-assets/drive/PRODUCT.md", "docs/design-assets/drive/index.html", "core/designsystem/src/main"],
+      "reviewTriggers": ["승인 시안 또는 디자인 시스템 변경"],
+      "verificationScope": "scripts/agent/verify.sh docs 실행 후 시안과 앱의 기본값 및 화면 차이를 확인"
+    },
+    {
+      "path": "docs/design-assets/drive/PLAN.md",
+      "kind": "decision",
+      "owner": "화면 개편 계획과 인수 조건",
+      "authoritativeSources": ["docs/design-assets/drive/DESIGN.md", "docs/design-assets/drive/screens.js", "docs/verification-matrix.md"],
+      "reviewTriggers": ["개편 범위 또는 검수 기준 변경"],
+      "verificationScope": "scripts/agent/verify.sh docs 실행 후 시안 키와 단계별 검수 항목을 대조"
+    },
+    {
+      "path": "docs/design-assets/drive/PROGRESS.md",
+      "kind": "evidence",
+      "owner": "화면 개편 이력과 실행 환경",
+      "authoritativeSources": ["docs/design-assets/drive/PLAN.md", "docs/design-assets/drive/reports/index.html", "docs/design-assets/drive/evidence/walkthrough"],
+      "reviewTriggers": ["기기 검증 추가 또는 조작 기록 변경"],
+      "verificationScope": "scripts/agent/verify.sh docs 실행 후 검증한 커밋과 실행 조건 및 미확인 범위를 확인"
+    },
+    {
+      "path": "docs/design-assets/drive/EVIDENCE.md",
+      "kind": "evidence",
+      "owner": "화면 상태별 재현 방법과 테스트",
+      "authoritativeSources": ["docs/design-assets/drive/PLAN.md", "docs/design-assets/drive/reports/compare.html", "docs/design-assets/drive/evidence/reference"],
+      "reviewTriggers": ["비교 화면 또는 재현용 테스트 변경"],
+      "verificationScope": "scripts/agent/verify.sh docs 실행 후 상태별 캡처 번호와 테스트 함수를 대조"
+    },
+    {
+      "path": "docs/design-assets/drive/LAYOUT.md",
+      "kind": "evidence",
+      "owner": "화면 폭과 글자 크기별 검수",
+      "authoritativeSources": ["docs/design-assets/drive/evidence/layout", "docs/design-assets/drive/PROGRESS.md"],
+      "reviewTriggers": ["화면 크기, 글자 배율 또는 언어별 검수 추가"],
+      "verificationScope": "scripts/agent/verify.sh docs 실행 후 캡처의 화면 폭과 배율 및 언어를 확인"
+    },
+    {
       "path": "docs/onboarding/developer-onboarding-guide.md",
       "kind": "runbook",
       "owner": "처음 맡은 사람의 온보딩 입구",
