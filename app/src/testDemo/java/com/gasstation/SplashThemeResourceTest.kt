@@ -3,7 +3,9 @@ package com.gasstation
 import android.content.ComponentName
 import android.content.Context
 import android.content.pm.PackageManager
-import android.graphics.drawable.LayerDrawable
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.drawable.VectorDrawable
 import android.os.Build
 import android.util.TypedValue
@@ -16,6 +18,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 import androidx.core.splashscreen.R as SplashScreenR
 
 @RunWith(RobolectricTestRunner::class)
@@ -34,6 +37,7 @@ class SplashThemeResourceTest {
     @Test
     @SdkSuppress(minSdkVersion = Build.VERSION_CODES.O_MR1)
     @Config(sdk = [30, 31], application = android.app.Application::class)
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
     fun `splash uses dark system icons over yellow`() {
         val theme = launcherThemedContext().theme
         for (attribute in listOf(android.R.attr.windowLightStatusBar, android.R.attr.windowLightNavigationBar)) {
@@ -45,24 +49,33 @@ class SplashThemeResourceTest {
 
     @Test
     @Config(sdk = [30, 31], application = android.app.Application::class)
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
     fun `splash uses a static drop and wordmark within the system mask`() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val drawable = context.getDrawable(R.drawable.ic_splash_foreground)
 
-        require(drawable is LayerDrawable)
-        assertEquals(2, drawable.numberOfLayers)
+        require(drawable is VectorDrawable)
         val density = context.resources.displayMetrics.density
         assertEquals(288f, drawable.intrinsicWidth / density, 1f)
         assertEquals(288f, drawable.intrinsicHeight / density, 1f)
-        drawable.setBounds(0, 0, drawable.intrinsicWidth, drawable.intrinsicHeight)
-        val drop = drawable.getDrawable(0)
-        val wordmark = drawable.getDrawable(1)
-        assertTrue(drop is VectorDrawable)
-        assertTrue(wordmark is VectorDrawable)
-        assertTrue(drop.bounds.bottom < wordmark.bounds.top)
-        val halfWidth = wordmark.bounds.width() / density / 2
-        val bottom = wordmark.bounds.bottom / density - 144
-        assertTrue(halfWidth * halfWidth + bottom * bottom < 96 * 96)
+        for (size in listOf(144, 288)) {
+            val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+            drawable.setBounds(0, 0, size, size)
+            drawable.draw(Canvas(bitmap))
+            var dropPixels = 0
+            var letteringPixels = 0
+            for (y in 0 until size) {
+                for (x in 0 until size) {
+                    if (Color.alpha(bitmap.getPixel(x, y)) == 0) continue
+                    val dx = x - size / 2
+                    val dy = y - size / 2
+                    assertTrue(dx * dx + dy * dy < size * size / 9)
+                    if (y < size * 5 / 8) dropPixels++ else letteringPixels++
+                }
+            }
+            assertTrue(dropPixels > size)
+            assertTrue(letteringPixels > size)
+        }
     }
 
     @Test

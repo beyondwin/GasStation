@@ -18,8 +18,14 @@
     <string name="watchlist_per_litre">원/L</string>
     <string name="watchlist_won">원</string>
     <string name="watchlist_delta_unavailable">이력 없음</string>
-    <string name="watchlist_rise">▲%1$d원</string>
-    <string name="watchlist_fall">▼%1$d원</string>
+    <plurals name="watchlist_rise">
+        <item quantity="one">▲%1$d원</item>
+        <item quantity="other">▲%1$d원</item>
+    </plurals>
+    <plurals name="watchlist_fall">
+        <item quantity="one">▼%1$d원</item>
+        <item quantity="other">▼%1$d원</item>
+    </plurals>
     <string name="watchlist_brand_description">%1$s 브랜드</string>
     <plurals name="watchlist_price_delta_rise">
         <item quantity="one">상승 %1$d원</item>

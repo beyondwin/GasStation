@@ -18,8 +18,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -36,6 +36,7 @@ import com.gasstation.core.designsystem.ColorGray2
 import com.gasstation.core.designsystem.ColorSupportError
 import com.gasstation.core.designsystem.ColorSupportInfo
 import com.gasstation.core.designsystem.ColorSupportInfoOnDark
+import com.gasstation.core.designsystem.GAS_STATION_WON_UNIT
 import com.gasstation.core.designsystem.GasStationTheme
 import com.gasstation.core.designsystem.component.DriveBookmark
 import com.gasstation.core.designsystem.component.DrivePrice
@@ -57,16 +58,18 @@ internal fun StationCard(
     onWatchToggle: () -> Unit,
 ) {
     val large = LocalDensity.current.fontScale > 1.2f
-    val width = LocalConfiguration.current.screenWidthDp
-    val small = width <= 375
+    val width = LocalWindowInfo.current.containerDpSize.width
+    val small = width <= 375.dp
     val history = station.priceHistory.presentation()
     val change = when (val delta = station.priceHistory) {
-        is StationListPriceHistoryUiModel.Increased -> stringResource(R.string.station_list_up, delta.amountWon)
-        is StationListPriceHistoryUiModel.Decreased -> stringResource(R.string.station_list_down, delta.amountWon)
+        is StationListPriceHistoryUiModel.Increased -> pluralStringResource(R.plurals.station_list_up, delta.amountWon, delta.amountWon)
+        is StationListPriceHistoryUiModel.Decreased -> pluralStringResource(R.plurals.station_list_down, delta.amountWon, delta.amountWon)
         else -> history.label
     }
+    val standardUnit = station.priceUnitLabel == GAS_STATION_WON_UNIT
+    val unit = if (standardUnit) stringResource(R.string.station_list_won) else station.priceUnitLabel
     val description = listOf(
-        station.priceLabel,
+        if (standardUnit) stringResource(R.string.station_list_price_spoken, station.priceNumberLabel) else station.priceLabel,
         station.distanceLabel,
         station.name,
         station.brandLabel,
@@ -78,14 +81,15 @@ internal fun StationCard(
             FlowRow(horizontalArrangement = Arrangement.spacedBy(if (small) 5.dp else 8.dp)) {
                 DrivePrice(
                     station.priceNumberLabel,
-                    station.priceUnitLabel,
+                    unit,
                     Modifier.testTag(STATION_LIST_METRIC_ROW_TAG).align(Alignment.CenterVertically),
                     size = when {
-                        width <= 340 && !large -> 24
+                        width <= 340.dp && !large -> 24
                         small || large -> 27
                         else -> 29
                     },
                     unitSize = 14,
+                    standalone = false,
                 )
                 PriceDeltaIndicator(history, Modifier.align(Alignment.CenterVertically).testTag(STATION_LIST_PRICE_CHANGE_TAG))
             }
@@ -112,7 +116,7 @@ internal fun StationCard(
     }
     val distance = @Composable {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-            if (width > 340 || large) {
+            if (width > 340.dp || large) {
                 Icon(painterResource(DesignR.drawable.drive_route), null, Modifier.size(15.dp), tint = MaterialTheme.colorScheme.outline)
             }
             Text(

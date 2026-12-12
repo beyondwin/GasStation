@@ -18,9 +18,11 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -31,6 +33,7 @@ import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
@@ -89,46 +92,54 @@ internal fun StationListScreen(
                 testTagsAsResourceId = true
             },
     ) {
-        Scaffold(
-            containerColor = Color.Transparent,
-            contentWindowInsets = WindowInsets(0),
-            topBar = {
-                if (uiState.toBodyState() != StationListBodyState.Results) {
-                    GasStationTopBar(title = {
-                        Text(stringResource(R.string.station_list_title), Modifier.testTag(STATION_LIST_TITLE_TAG))
-                    })
-                }
-            },
-            snackbarHost = { SnackbarHost(snackbarHostState) },
-        ) { innerPadding ->
-            AnimatedContent(
-                targetState = uiState,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding),
-                contentKey = { state -> state.toBodyState() },
-                transitionSpec = { subtleContentTransform() },
-                label = "station-list-body",
-            ) { stateSnapshot ->
-                val fillModifier = Modifier.fillMaxSize()
-                when (val bodyState = stateSnapshot.toBodyState()) {
-                    StationListBodyState.PermissionRequired -> PermissionRequired(
-                        permissionAction = permissionAction,
-                        modifier = fillModifier,
-                        onPermissionAction = onPermissionAction,
-                    )
+        // Discard the entire results subtree when access changes, including outgoing content.
+        key(uiState.permissionState, uiState.isGpsEnabled) {
+            Scaffold(
+                containerColor = Color.Transparent,
+                contentColor = MaterialTheme.colorScheme.onSurface,
+                contentWindowInsets = WindowInsets(0),
+                topBar = {
+                    if (uiState.toBodyState() != StationListBodyState.Results) {
+                        GasStationTopBar(title = {
+                            Text(stringResource(R.string.station_list_title), Modifier.testTag(STATION_LIST_TITLE_TAG))
+                        })
+                    }
+                },
+                snackbarHost = {
+                    SnackbarHost(snackbarHostState) { data ->
+                        Snackbar(snackbarData = data, shape = RoundedCornerShape(15.dp))
+                    }
+                },
+            ) { innerPadding ->
+                AnimatedContent(
+                    targetState = uiState,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(innerPadding),
+                    contentKey = { state -> state.toBodyState() },
+                    transitionSpec = { subtleContentTransform() },
+                    label = "station-list-body",
+                ) { stateSnapshot ->
+                    val fillModifier = Modifier.fillMaxSize()
+                    when (val bodyState = stateSnapshot.toBodyState()) {
+                        StationListBodyState.PermissionRequired -> PermissionRequired(
+                            permissionAction = permissionAction,
+                            modifier = fillModifier,
+                            onPermissionAction = onPermissionAction,
+                        )
 
-                    StationListBodyState.GpsRequired -> GpsRequired(fillModifier, onOpenLocationSettings)
+                        StationListBodyState.GpsRequired -> GpsRequired(fillModifier, onOpenLocationSettings)
 
-                    StationListBodyState.InitialLoading -> LoadingState(modifier = fillModifier)
+                        StationListBodyState.InitialLoading -> LoadingState(modifier = fillModifier)
 
-                    is StationListBodyState.Failure -> FailureState(
-                        reason = bodyState.reason,
-                        modifier = fillModifier,
-                        onAction = onAction,
-                    )
+                        is StationListBodyState.Failure -> FailureState(
+                            reason = bodyState.reason,
+                            modifier = fillModifier,
+                            onAction = onAction,
+                        )
 
-                    StationListBodyState.Results -> StationListResultsPane(stateSnapshot, onAction, fillModifier)
+                        StationListBodyState.Results -> StationListResultsPane(stateSnapshot, onAction, fillModifier)
+                    }
                 }
             }
         }
@@ -141,6 +152,7 @@ private fun StationListContent(uiState: StationListUiState, onAction: (StationLi
         "Results require ready user preferences"
     }
     val banners = StationListBannerModel.from(uiState)
+    val emptyStateOffersRetry = uiState.stations.isEmpty() && !preferences.hasCustomSearchFilters
     val spacing = GasStationTheme.spacing
     val decisionSummary = StationListDecisionSummary.from(uiState.stations)
     val fuel = preferences.fuelType.gasStationFuelTypeLabel().resolve(LocalContext.current)
@@ -187,7 +199,7 @@ private fun StationListContent(uiState: StationListUiState, onAction: (StationLi
                 text = stringResource(banner.titleResId),
                 detail = bannerDetail,
                 tone = banner.tone.toStatusTone(),
-                action = if (banner.titleResId == R.string.station_list_observation_failed_title) {
+                action = if (!emptyStateOffersRetry && banner.titleResId == R.string.station_list_observation_failed_title) {
                     {
                         TextButton(
                             modifier = Modifier.testTag("station-list-retry-observation"),
