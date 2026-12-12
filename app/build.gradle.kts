@@ -43,8 +43,8 @@ android {
 
     defaultConfig {
         applicationId = "com.gasstation"
-        versionCode = 11
-        versionName = "1.5.0"
+        versionCode = 12
+        versionName = "1.6.0"
         testInstrumentationRunnerArguments["clearPackageData"] = "true"
         buildConfigField("String", "STATION_ENDPOINT_MODE", "\"${stationEndpointMode.get()}\"")
         buildConfigField("String", "PROXY_BASE_URL", "\"${proxyBaseUrl.get()}\"")
