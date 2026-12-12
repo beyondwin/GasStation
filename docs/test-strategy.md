@@ -44,7 +44,7 @@ Android Lint error/warning은 build를 멈춘다. production `static-analysis`�
 
 ## 화면 비교
 
-[화면 44종 대조표](design-assets/drive/PLAN.md#화면-44종-대조표)의 각 상태에 Compose 테스트 이름 또는 기기 재현 절차를 연결하고 비교 이미지와 결과를 남긴다. Roborazzi는 `core:designsystem`과 세 feature의 Android 화면을 기준으로 기록하고 별도로 검증한다. 시안의 브라우저 이미지는 나란히 비교할 때만 쓴다.
+[화면 44종 대조표](design-assets/drive/PLAN.md#화면-44종-대조표)의 각 상태에 Compose 테스트 이름 또는 기기 재현 절차를 연결하고 비교 이미지와 결과를 남긴다. Roborazzi는 `core:designsystem`과 세 feature의 Android 화면을 기준으로 기록하고 별도로 검증한다. 시안의 브라우저 이미지는 나란히 비교할 때만 쓴다. [상태별 비교 결과](design-assets/drive/EVIDENCE.md)에서 기기 캡처와 테스트 이미지를 구분한다. [조작 기록](design-assets/drive/WALKTHROUGH.md)은 같은 상태의 전후 장면과 시스템 화면도 포함하므로 사진 수와 상태 수를 따로 센다.
 
 - 360×800dp와 390×844dp에서 주간·야간, 글자 100%·200%를 대조한다. 기본 글자의 360×800dp에서는 관심 다섯 행이 하단 탐색 위에 보여야 한다.
 - 320dp에서는 마지막 선택지까지 이동하고 430dp에서는 긴 주유소 이름과 여백을 확인한다. 한국어·영어의 가격과 단위, 48dp 터치 영역, TalkBack에서 행과 북마크의 독립된 동작 및 선택 창을 닫은 뒤 초점 복귀를 확인한다.

@@ -34,7 +34,9 @@ APK는 `app/build/outputs/apk/demo/debug/`에 생긴다. Android Studio에서 `d
 ./gradlew :app:installDemoDebug
 ```
 
-권한을 허용하기 전에는 고정 좌표나 캐시 목록으로 안내를 건너뛰지 않는다. approximate 또는 precise 권한이 허용된 뒤에만 강남역 2번 출구 좌표와 seed가 들어온다.
+앱의 [위치 안내](../design-assets/drive/evidence/walkthrough/02.webp)에서 ‘위치 권한 요청’을 누르면 [Android 권한 창](../design-assets/drive/evidence/walkthrough/03.webp)이 열린다. 대략적인 위치 또는 정확한 위치를 허용하면 강남역 2번 출구를 기준으로 휘발유 3km 주변 36곳이 거리순으로 보인다. 권한을 거부하면 데모 데이터가 있어도 목록을 표시하지 않는다.
+
+[데모 영상](../design-assets/drive/evidence/walkthrough/demo.mp4)처럼 가격순으로 바꾸고 처음 세 곳을 저장해 본다. 경유로 변경한 뒤 관심에서 가격이 없는 곳도 남는지 확인한다. 탭을 옮겨도 설정과 관심 목록은 유지된다. `demo` 프로세스를 완전히 종료한 뒤 다시 실행하면 [데모 시작 코드](../../app/src/demo/kotlin/com/gasstation/startup/DemoSeedStartupHook.kt)가 설정과 관심 목록을 초기화한다.
 
 빠른 unit 확인:
 
@@ -53,6 +55,8 @@ APK는 `app/build/outputs/apk/demo/debug/`에 생긴다. Android Studio에서 `d
 ```bash
 ./gradlew :app:assembleProdDebug
 ```
+
+[에뮬레이터 조작 기록](../design-assets/drive/WALKTHROUGH.md)의 73–74번에서 `prod` 재시작 전후의 설정값을 비교할 수 있다. 로컬 프록시로 조회 실패를 재현했으며 실시간 가격은 검증하지 않았다.
 
 공개 배포 전 proxy 승격은 ADR과 보안 문서를 본다. `prod` 실서버 호출은 로컬 검증의 전제가 아니다.
 
