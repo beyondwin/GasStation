@@ -3,13 +3,14 @@ package com.gasstation
 import android.content.ComponentName
 import android.content.Context
 import android.content.pm.PackageManager
-import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.drawable.VectorDrawable
 import android.os.Build
 import android.util.TypedValue
 import android.view.ContextThemeWrapper
+import androidx.core.graphics.createBitmap
+import androidx.core.graphics.get
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.filters.SdkSuppress
 import org.junit.Assert.assertEquals
@@ -59,14 +60,14 @@ class SplashThemeResourceTest {
         assertEquals(192f, drawable.intrinsicWidth / density, 1f)
         assertEquals(192f, drawable.intrinsicHeight / density, 1f)
         for (size in listOf(144, 192, 288)) {
-            val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+            val bitmap = createBitmap(size, size)
             drawable.setBounds(0, 0, size, size)
             drawable.draw(Canvas(bitmap))
             var dropPixels = 0
             var letteringPixels = 0
             for (y in 0 until size) {
                 for (x in 0 until size) {
-                    if (Color.alpha(bitmap.getPixel(x, y)) == 0) continue
+                    if (Color.alpha(bitmap[x, y]) == 0) continue
                     val dx = x - size / 2
                     val dy = y - size / 2
                     assertTrue(dx * dx + dy * dy < size * size / 9)
