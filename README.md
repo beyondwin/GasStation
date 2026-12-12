@@ -1,36 +1,57 @@
+<picture>
+  <source media="(max-width: 600px)" srcset="docs/readme-assets/drive-cover-mobile.png">
+  <img width="100%" src="docs/readme-assets/drive-cover.png" alt="주유주유소 새 디자인 시안. 한눈에 가격, 한 번에 길찾기. 주간 주변 최저가와 야간 관심 목록">
+</picture>
+
 # 주유주유소 (GasStation)
+
+가까운 주유소의 **리터당 가격과 거리**를 나란히 비교하는 Android 앱이다. 자주 가는 곳은 북마크로 저장하고, 주변 목록에서 주유소를 누르면 티맵·카카오맵·네이버지도 중 선택한 앱으로 목적지를 보낸다.
+
+[APK 받기](https://github.com/beyondwin/GasStation/releases) · [실행](#실행) · [디자인 PDF](docs/design-assets/drive/GasStation-Design.pdf) · [앱 구현 계획](docs/design-assets/drive/PLAN.md)
+
+## 미리보기
+
+표지와 아래 화면은 **다음 버전의 디자인 시안**이다. 현재 `1.5.0`과 화면 구성이 다르다. 가격은 2026년 4월 18일 강남역 데모 데이터다.
+
+<p align="center">
+  <a href="docs/readme-assets/drive-brand.png"><img width="31%" alt="주변에서 정유사 로고와 이름을 보고 브랜드를 고르는 하단 선택 창" src="docs/readme-assets/drive-brand.png"></a>
+  <a href="docs/readme-assets/drive-missing.png"><img width="31%" alt="야간 관심 목록에서 경유 가격이 없는 주유소도 저장 상태로 유지하는 모습" src="docs/readme-assets/drive-missing.png"></a>
+  <a href="docs/readme-assets/drive-map.png"><img width="31%" alt="설정에서 티맵, 카카오맵, 네이버지도 중 길찾기 앱 선택" src="docs/readme-assets/drive-map.png"></a>
+</p>
+
+- **주변**에서 유종·반경·브랜드를 바꾸면 해당 조건의 최저가와 평균을 비교할 수 있다.
+- **관심**에는 선택한 유종의 가격이 없는 곳도 남는다. 평균은 가격이 확인된 곳만으로 계산한다.
+- **설정**에서 검색 조건과 정렬을 바꾸거나 길찾기에 쓸 지도 앱을 고른다.
+
+[화면과 상태 44종](docs/design-assets/drive/PLAN.md#화면-44종-대조표) · [시안 사용법](docs/design-assets/drive/DESIGN.md) · [브라우저 시안 원본](docs/design-assets/drive/index.html)
+
+<details>
+<summary>시안과 Android 데모에서 같은 흐름 확인하기</summary>
+
+1. 저장소를 내려받아 [index.html](docs/design-assets/drive/index.html)을 브라우저로 연다. ‘직접 써보기’는 가격순과 관심 5곳으로 시작한다. 권한과 지도 실행은 화면에서만 재현한다.
+2. 새로 설치한 `demo`에서 위치 권한을 허용하면 강남역 2번 출구 주변이 나온다. 처음에는 휘발유·3km·전체 브랜드·거리순이며 관심 목록은 비어 있다.
+3. 가격순으로 바꾸고 북마크로 주유소를 저장한다. 관심에서 가격을 확인한 뒤 설정에서 유종을 바꾸면 주변과 관심에 함께 반영된다.
+
+</details>
+
+## 한눈에
 
 [![CI](https://github.com/beyondwin/GasStation/actions/workflows/android.yml/badge.svg)](https://github.com/beyondwin/GasStation/actions/workflows/android.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.4.10-7F52FF.svg?logo=kotlin)](https://kotlinlang.org)
-[![Compose BOM](https://img.shields.io/badge/Compose%20BOM-2026.06.01-4285F4.svg)](https://developer.android.com/jetpack/compose/bom)
+[![Compose BOM](https://img.shields.io/badge/Compose%20BOM-2026.08.00-4285F4.svg)](https://developer.android.com/jetpack/compose/bom)
 [![minSdk](https://img.shields.io/badge/minSdk-24-3DDC84.svg)](https://developer.android.com/about/versions)
-
-한국 운전자가 가까운 주유소를 가격, 거리, 브랜드, 유종, 관심 목록으로 비교하고 외부 지도로 보내는 Android 앱이다. 18-module 구조이며 `demo`는 같은 시작 상태를 반복하고, `prod`는 실제 Opinet Open API를 쓴다.
-
-## 미리보기
-
-<p align="center">
-  <img width="31%" alt="가격 우선 가까운 주유소 화면" src="docs/readme-assets/playstore_11.png">
-  <img width="31%" alt="한 번의 터치로 여는 외부 지도 길 안내 화면" src="docs/readme-assets/playstore_22.png">
-  <img width="31%" alt="실제 브랜드 타일을 사용하는 브랜드 필터 상세 화면" src="docs/readme-assets/playstore_33.png">
-</p>
-
-## 한눈에
 
 | 항목 | 내용 |
 | --- | --- |
-| 흐름 | 위치 → 주변 비교 → 관심 저장 → 관심 비교 → 외부 지도 |
-| 구조 | `app / feature / domain / data / core / tools / benchmark` |
-| 실행 | 재현 가능한 `demo`, Opinet 키 기반 `prod` |
+| 길찾기 | 위치 확인 → 주변 가격·거리 비교 → 외부 지도 |
+| 관심 | 주변에서 북마크 → 관심에서 저장한 곳의 가격·확인 시각 비교 |
+| 구조 | 18-module · `app / feature / domain / data / core / tools / benchmark` |
+| 실행 | 고정 데이터로 재현하는 `demo`, Opinet에 직접 또는 프록시로 연결하는 `prod` |
 | 버전 | `1.5.0` (`versionCode` 11) |
 | 저장 | `station_cache`, `station_cache_snapshot`, `station_price_history`, `watched_station` |
 
-관심 저장 실패는 기존 상태를 유지하고 다시 시도 안내를 보여준다. 목록 관찰이 끊기면 저장된 결과를 유지한 채 오류를 알리고 새로고침으로 복구한다.
-
-가격이 카드의 첫 읽기 대상이다. 거리, 역명, 브랜드, 유종, 관심, freshness는 그 결정을 돕는 정보다.
-
-실패해도 마지막 성공 목록을 버리지 않는다.
+관심 저장에 실패하면 기존 상태를 유지하고 다시 시도할 수 있게 안내한다. 목록 갱신에 실패해도 마지막으로 불러온 결과가 있으면 그대로 보여준다.
 
 <!-- station-data-policy-ref: retry -->[오프라인 전략의 구조화된 `retry` 계약](docs/offline-strategy.md#기계-판독-정책-계약)
 
@@ -62,7 +83,7 @@ flowchart LR
 | 모드 | 쓰는 이유 | 특징 | 빌드 |
 | --- | --- | --- | --- |
 | `demo` | 같은 시작 상태를 반복 | 권한 허용 뒤에만 강남역 2번 출구 고정 좌표. API 키 없음 | `./gradlew :app:assembleDemoDebug` |
-| `prod` | 실제 위치와 API | direct 모드는 시작 시 `opinet.apikey`를 검사; proxy 모드는 키 불필요 | `./gradlew :app:assembleProdDebug` |
+| `prod` | 실제 위치와 API | direct 모드는 시작 시 `opinet.apikey`를 검사한다. proxy 모드는 앱에 키가 필요 없다 | `./gradlew :app:assembleProdDebug` |
 
 `prod` 기본 direct 모드 실행에는 발급받은 키가 필요하다. 명시적으로 선택한 proxy 모드는 앱에 Opinet 키를 넣지 않는다. 저장소 `gradle.properties`에 넣지 말고 `~/.gradle/gradle.properties`나 `-Popinet.apikey=<issued-key>`로 넘긴다. [오피넷](https://www.opinet.co.kr), [Open API](https://www.opinet.co.kr/user/custapi/openApiIntro.do).
 

@@ -7,6 +7,7 @@
 | 하고 싶은 일 | 문서 |
 | --- | --- |
 | 앱을 돌려본다 | [README](../README.md), [시작하기](onboarding/getting-started.md) |
+| 새 디자인을 앱에 적용한다 | [승인 시안](design-assets/drive/DESIGN.md), [구현 계획과 44종 대조표](design-assets/drive/PLAN.md) |
 | 처음 맡았다 | [온보딩](onboarding/developer-onboarding-guide.md) |
 | 어디를 고칠지 찾는다 | [읽기 가이드](project-reading-guide.md) |
 | 작업 순서 | [작업 절차](agent-workflow.md), [변경 플레이북](onboarding/change-playbook.md) |
