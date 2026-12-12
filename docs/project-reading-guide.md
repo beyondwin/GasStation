@@ -4,8 +4,8 @@
 
 ## 에이전트
 
-1. `scripts/agent/preflight.sh`
-2. 루트 `AGENTS.md`와 가까운 중첩 `AGENTS.md`
+1. [루트 지침](../AGENTS.md)과 수정할 경로의 `AGENTS.md`를 읽고 `git status --short`로 기존 변경을 확인한다.
+2. 단순 문구 수정 외에는 `scripts/agent/preflight.sh`를 실행한다.
 3. `settings.gradle.kts`의 활성 모듈
 4. 아래 표에서 계약과 파일을 고른다
 5. 관련 테스트를 먼저 읽는다
@@ -29,7 +29,7 @@
 | 재시도 | `StationRetryPolicy`, `DefaultStationRepository` |
 | demo | `DemoSeedStartupHook`, `DemoLocationModule`, `DemoSeedStationRemoteDataSource` |
 | prod | `ProdSecretsStartupHook`, `app/build.gradle.kts` |
-| 외부 지도 | `ExternalMapLauncher` |
+| 주변 목록에서 길찾기 | `StationListAction.StationClicked`, `StationListCommandPayload.OpenExternalMap`, `GasStationNavHost`, `ExternalMapLauncher` |
 | 이벤트 | `StationEvent`, `StationEventLogger`, `CrashReporter` |
 | first usable content | `StationListFirstContentPolicy`, `StartupDrawReporter` |
 | benchmark | `StationListBenchmark`, `BaselineProfileGenerator` |
@@ -48,15 +48,15 @@
 
 설정은 요약과 상세가 같은 ViewModel을 공유한다. `SettingsRoute` → `SettingsViewModel` → `domain:settings` use case → `DefaultSettingsRepository` → DataStore.
 
-관심은 세션 상태가 거의 없다. `WatchlistViewModel` → `ObserveWatchlistUseCase` → `WatchlistSummaryAssembler`.
+관심 목록은 `WatchlistViewModel`에서 기준 좌표와 유종을 확인하고 `ObserveWatchlistUseCase` → `DefaultStationRepository` → `WatchlistSummaryAssembler` 순으로 읽는다. 삭제 실패 안내가 사라지거나 반복되면 `WatchlistRoute`와 `WatchlistRouteFeedbackTest`를 함께 본다.
 
 infra는 `core:database`, `core:network`, `core:location`, `core:designsystem`, `app/src/demo`, `app/src/prod`, `tools/demo-seed`다. `demo`는 같은 규칙을 seed로 재현한다.
 
 ## 바꿀 때 열 파일
 
 - 목록 UI: `StationListScreen.kt`, `StationListCards.kt`, `core/designsystem`
-- 정렬/필터: `domain/station/model/*`, `DefaultStationRepository.kt`
-- stale/캐시: `StationCachePolicy.kt`, `core/database/station/*`
+- 주변 검색 조건은 `StationQuery.kt`, 브랜드 필터와 정렬은 `StationSearchResultAssembler.kt`에서 확인한다.
+- 캐시와 갱신 시점은 `StationCachePolicy.kt`와 `StationCacheDao.kt`에서 확인한다.
 - 관심 비교: `WatchlistSummaryAssembler.kt`, `feature/watchlist`
 - 설정: `UserPreferences.kt`, settings use case, datastore, `feature/settings`
 - 위치: `domain/location`, `core/location`, `feature/station-list`

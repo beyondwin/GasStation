@@ -1,76 +1,51 @@
-# AGENTS.md
+# GasStation 작업 지침
 
-GasStation을 바꿀 때 이 파일부터 읽는다. 긴 절차는 아래 문서로 보낸다.
+주유주유소는 한국 운전자가 주변 주유소의 리터당 가격과 거리를 비교하고, 관심 주유소를 저장하거나 외부 지도에서 길찾기를 시작하는 Android 앱이다.
 
-## 작업 규칙
+## 시작 전
 
-- 시작 전 `git status --short`로 기존 변경을 본다.
-- 활성 모듈은 폴더가 아니라 `settings.gradle.kts`의 `include`다.
-- 판단 순서는 코드와 `settings.gradle.kts` → live 문서 → `docs/history/`, `docs/improvements/` 이력이다.
-- 이어 할 작업이면 새 branch/worktree를 만들기 전에 `git worktree list`, status, diff, `.superpowers/sdd/progress.md`를 본다.
-- 비사소한 변경 전 `scripts/agent/preflight.sh`, 끝나기 전 `scripts/agent/verify.sh auto`를 쓴다.
-- 새 의존이나 위치를 정하기 전에 `docs/module-contracts.md`를 본다.
-- 작업 순서, 테스트 선택, 체크리스트는 `docs/agent-workflow.md`다.
+1. `git status --short`로 기존 변경을 확인한다. 다른 작업의 수정과 미추적 파일을 보존하고 임의로 stash·reset하지 않는다.
+2. 수정할 경로에 따라 [문서](docs/AGENTS.md), [Room 데이터베이스](core/database/AGENTS.md), [벤치마크](benchmark/AGENTS.md) 지침도 읽는다.
+3. 단순 문구 수정을 제외하고는 먼저 `scripts/agent/preflight.sh`를 실행한다. 작업을 이어갈 때는 새 브랜치나 worktree를 만들기 전에 `git worktree list`와 해당 작업 공간의 상태·diff를 확인한다. preflight가 진행 기록을 찾으면 함께 읽는다.
+4. [읽기 가이드](docs/project-reading-guide.md)에서 관련 테스트와 구현을 찾는다. 현재 동작은 코드·테스트·빌드 설정으로 확인하고 [문서 목록](docs/documentation-catalog.json)에서 해당 계약을 찾는다. `docs/history/`, `docs/improvements/`와 과거 측정값은 당시 기록으로만 쓴다.
 
-## 에이전트 실행 원칙
+## 요청 범위
 
-- 실행 요청은 계획 제안에 그치지 않고, 요청 범위의 수정·검증·보고까지 마친다.
-- 이미 승인된 작업은 다시 허락을 묻지 않는다. 통상적인 선택은 기존 코드와 승인된 결정에 맞추고, 결과에 영향을 주는 가정은 알린다.
-- 근거로 해소할 수 없고 결과·범위를 크게 바꾸는 불확실성만 질문한다. 답이 필요한 부분은 기다리고, 독립적인 작업은 계속한다. 별도 승인이 필요하면 승인 전 가능한 준비와 검증을 먼저 마친다.
-- 시스템·개발자 지침 안에서 사용자의 명시적 요청을 스킬의 일반 절차보다 우선한다. 스킬 때문에 중단하거나 승인을 요청하면 해당 `SKILL.md` 경로와 문구를 제시하고, 명시된 요구와 자신의 해석을 구분한다.
-- 추가 요구는 진행 중인 작업에 반영한다. 중간 질문에 답한 뒤 작업을 이어가되, 사용자가 목표를 바꾸거나 취소하면 따른다.
-- 작은 수정은 직접 처리한다. 허용된 병렬 위임은 독립적인 작업에만 쓰고, 범위·수정 파일·기대 결과를 정한 뒤 결과와 diff를 확인한다.
-- 변경 위험과 `docs/verification-matrix.md`에 맞춰 필수 검사를 마친다. 낮은 위험의 문구 수정에 불필요한 테스트를 추가하지 않고, 새 변경·실패·미해결 우려가 있을 때만 검사를 확대하거나 반복한다.
+- 진단·리뷰·설명만 요청받으면 파일을 바꾸지 않는다. 실행 요청은 수정·검증·보고까지 마친다. push, PR, tag, release, publish, deploy는 요청 범위에 있을 때만 한다.
+- 승인된 결정은 다시 묻지 않는다. 결과나 범위를 크게 바꾸고 저장소에서 답을 찾을 수 없는 경우에만 질문한다. 답을 기다리는 동안 독립적인 작업을 계속한다.
+- 추가 요청은 진행 중인 작업에 반영한다. 중간 질문에 답한 뒤 원래 작업을 이어가고, 목표 변경이나 취소를 따른다.
+- 시스템·개발자 지침 안에서 사용자의 명시적 요청을 스킬의 일반 절차보다 우선한다. 스킬 때문에 멈추거나 승인을 요청하면 해당 `SKILL.md` 경로와 문구를 제시하고 해석과 구분한다.
+- 작은 수정은 직접 처리한다. 병렬 위임이 허용된 경우 독립적인 작업의 범위·파일·기대 결과를 정하고 결과와 diff를 확인한다. 문서, `rg`, 코드와 테스트로 관계를 찾기 어려울 때만 Graphify 같은 생성형 분석을 쓴다.
 
-## 제품
+## 코드와 의존성
 
-한국 운전자가 현재 위치 근처 주유소를 가격, 거리, 브랜드, 유종, 관심, 외부 지도로 빠르게 비교하는 앱이다.
+활성 모듈은 [settings.gradle.kts](settings.gradle.kts)의 `activeModulePaths`와 `include`로 확인한다. 새 코드의 위치는 [모듈 계약](docs/module-contracts.md), 직접 의존은 [의존성 정책](config/quality/production-dependency-policy.txt)과 대조한다. 기능 변경은 계약 → 구현 → 상태 → 화면 순으로 살핀다.
 
-- `demo`와 `prod`는 둘 다 정식 경로다. `demo`는 mock 예외가 아니라 문서·테스트·benchmark가 기대는 재현 경로다.
-- 가격이 카드의 첫 읽기 대상이다.
-- 거리, 역명, 브랜드, 유종, watch, freshness, 실패 상태는 가격 결정을 돕는 정보다.
-- UI는 yellow, black, white와 가격 우선 위계를 지킨다.
-- UI를 바꾸기 전에 `core:designsystem` 토큰과 공통 chrome을 본다.
-- generic Material 카드나 장식으로 읽기 속도를 늦추지 않는다.
+| 모듈 | 맡는 일과 경계 |
+| --- | --- |
+| `app` | Hilt 조립, 시작, 탐색, flavor별 연결, 외부 지도 실행을 맡는다. 검색·캐시 정책은 두지 않는다. |
+| `feature:*` | 화면 상태, UI 모델, Compose와 화면 효과를 맡는다. Room, Retrofit, DataStore, `core:location`을 직접 호출하지 않는다. |
+| `domain:*` | 저장소 계약, 유스케이스, 도메인 모델을 둔다. Android·UI·저장소 구현 타입을 공개 API에 노출하지 않는다. |
+| `data:*` | 저장소를 구현하고 원격 데이터와 캐시를 조합한다. 화면 상태나 문구를 만들지 않는다. |
+| `core:*` | 값 객체, SDK와 독립적인 관찰 계약, 공통 UI와 인프라를 제공한다. 실제 SDK는 `app`에서 연결하고 화면별 문구는 `feature:*`에 둔다. |
+| `tools:demo-seed`, `benchmark` | 데모 데이터 준비와 성능 측정을 맡는다. 앱 기능을 따로 구현하지 않는다. |
 
-## 모듈
+## 기능별 확인 사항
 
-- `app` — Hilt 조립, startup, navigation, flavor, 외부 앱 연결. 정책을 두지 않는다.
-- `feature:*` — 화면 상태, UI model, Compose, effect. Room, Retrofit, DataStore, `core:location`을 직접 부르지 않는다.
-- `domain:*` — repository 계약, use case, 도메인 모델. Android, Compose, Room, Retrofit, DataStore 타입을 노출하지 않는다.
-- `data:*` — 저장소 구현과 캐시 조합. 화면 상태나 Compose 타입을 만들지 않는다.
-- `core:model` — 값 객체.
-- `core:designsystem` — 테마, 토큰, 공통 UI. 화면 전용 문구를 두지 않는다.
-- `core:observability` — SDK에 묶이지 않은 관찰 계약. 실제 SDK는 `app`이 연결한다.
-- `core:database`, `core:network`, `core:datastore`, `core:location` — 공유 인프라.
-- `tools:demo-seed`, `benchmark` — 앱 기능을 우회하는 경로가 아니다.
+- **위치와 설정** — `feature:station-list`와 `core:location`이 각각 `domain:location`에 의존한다. 화면은 도메인 계약을 사용하고 위치 구현은 `core:location`에 둔다. 화면에서 설정을 바꿀 때는 `domain:settings` 유스케이스를 거친다.
+- **주변 검색** — `StationQuery`와 `StationRepository`부터 확인한다. 위치 요청, 검색 관찰, 새로고침, 명령 전달, 화면 상태 조합은 [상태 모델](docs/state-model.md)의 담당 클래스에 둔다. 이전 요청의 결과가 새 조건의 화면을 덮지 않게 한다.
+- **캐시와 관심** — 캐시 유무는 `StationSearchResult.hasCachedSnapshot`으로 판단한다. 성공한 빈 결과도 스냅샷이다. 갱신 실패 시 같은 검색의 기존 결과를 유지한다. 관심 목록은 저장한 곳을 기준으로 비교하며 선택한 유종의 가격이 없어도 항목을 남긴다. [오프라인 전략](docs/offline-strategy.md)을 따른다.
+- **실행 환경** — `demo`와 `prod` 모두 정식 경로다. 사용자 흐름은 [시작하기](docs/onboarding/getting-started.md)에 따라 `demo`에서 재현하고 `prod` 조립에 미치는 영향도 확인한다. 자동화 테스트는 실서버에 의존하지 않는다.
 
-자세한 금지 의존은 `docs/module-contracts.md`다.
+## 화면 변경
 
-## 바꿀 때
+- 가격을 먼저 읽고 바로 옆에서 거리를 비교할 수 있게 한다. 노란색 강조와 명암 대비를 지키고, 장식보다 가격·확인 시각·실패 시 다음 행동을 우선한다.
+- 현재 화면은 `core:designsystem`의 토큰·공통 컴포넌트와 해당 화면의 테스트 이미지로 확인한다. 화면 변경은 [디자인 지침](.impeccable.md)을 따르고, 디자인 전환 작업은 승인된 시안과 구현 계획을 함께 본다. README 시안만으로 앱에 구현됐다고 판단하지 않는다.
+- 접근성 설명과 ASCII `testTag`를 구분한다. semantics나 선택자를 바꾸면 관련 UI 테스트와 벤치마크도 확인하고 대체 검증을 함께 마련한다. 사용자 흐름이 달라지면 테스트와 README의 데모 재현 절차도 맞춘다.
 
-- 화면부터 시작하지 말고 domain 계약과 상태 흐름부터 본다.
-- 설정 쓰기는 `domain:settings` use case만 탄다.
-- 위치는 `feature:station-list -> domain:location -> core:location`이다.
-- 목록 검색은 `StationQuery`, `StationRepository`, 캐시 정책으로 본다.
-- 캐시 있음은 `fetchedAt != null`이 아니라 `StationSearchResult.hasCachedSnapshot`이다.
-- watchlist는 현재 목록의 복제가 아니라 저장 항목 비교 화면이다.
-- UI 변경은 접근성, semantics, test tag를 지우지 않는다. 지우면 대체 테스트를 같이 만든다.
-- 문서가 약속한 사용자 흐름을 바꾸면 테스트와 README/demo story도 본다.
-- 진단·리뷰·설명만 요청되면 구현하지 않는다.
-- Graphify 같은 생성형 분석은 live 문서 → `rg` → 코드/테스트로 관계를 못 찾을 때만 쓴다.
-- push, PR, tag, release, publish, deploy는 요청 범위에 있을 때만 한다.
-- 끝난 보고는 결과부터 간결한 한국어로 쓴다. 변경 파일, 실행한 명령과 결과, 안 돌린 범위, local/remote 상태를 적고 사실과 가정을 구분한다.
+## 검증과 보고
 
-## 어디를 읽나
-
-- 길을 잃었을 때: `docs/project-reading-guide.md`
-- 작업 순서: `docs/agent-workflow.md`
-- 모듈 위치: `docs/module-contracts.md`
-- 구조와 쉬운 말: `docs/architecture.md`
-- 상태: `docs/state-model.md`
-- 캐시·stale·실패: `docs/offline-strategy.md`
-- 테스트와 명령: `docs/test-strategy.md`, `docs/verification-matrix.md`
-- 보안: `docs/security-trade-offs.md`
-
-이 파일에는 항상 필요한 규칙만 둔다. 새 절을 넣기 전에 더 맞는 문서가 있는지 먼저 본다.
+1. [작업 절차](docs/agent-workflow.md)와 [검증 매트릭스](docs/verification-matrix.md)에서 변경에 필요한 검사를 고른다. 이력 문구만 바꾸면 `git diff --check -- <변경한 파일>`로 마친다.
+2. 그 외에는 마무리 전에 `scripts/agent/verify.sh auto`를 실행한다. 브랜치에 커밋한 변경과 미커밋·미추적 파일이 함께 반영되므로 범위가 불분명하면 `scripts/agent/verify.sh auto --dry-run`으로 먼저 확인한다.
+3. `auto`에 `docs`가 포함되면 `scripts/agent/verify.sh docs`를 반복하지 않는다. 공개 API, Room 스키마, 기기 검증 등은 매트릭스에서 추가로 필요한 검사를 확인한다.
+4. 최종 diff와 `git status --short`를 확인한다. 결과부터 간결한 한국어로 보고한다. 변경 파일, 실행 명령과 결과, 미실행 범위와 이유, 로컬·원격 반영 여부를 적고 가정은 확인한 사실과 구분한다.

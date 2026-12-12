@@ -49,8 +49,8 @@
 
 ## 기존 동작
 
-- 정렬/필터: `domain:station` 모델, `DefaultStationRepository`
-- 위치: `domain:location` → `core:location`
+- 검색 조건은 `StationQuery`, 브랜드 필터와 정렬은 `StationSearchResultAssembler.kt`
+- 위치 계약은 `domain:location`, 구현은 `core:location`
 - 주소: `AddressLabelNormalizer` → `core:location` → station-list 표시
 - 설정: `domain:settings` use case
 - cache/stale: `StationCachePolicy`, `core:database`
@@ -76,13 +76,13 @@
 
 ## 설정
 
-설정은 `feature:settings`와 `feature:station-list`에서 `domain:settings`의 use case를 통해 읽고 쓴다. `data:settings`가 `UserPreferences`와 DataStore DTO를 변환한다. feature가 `SettingsRepository`를 직접 부르지 않는다.
+설정은 `feature:settings`와 `feature:station-list`에서 `domain:settings`의 use case를 통해 읽고 쓴다. `DefaultSettingsRepository`가 `UserPreferences`와 저장용 DTO를 변환하고 `core:datastore`가 저장한다. 검색 조건을 바꾸면 주변 목록의 재조회도 확인한다. `demo` 시작 시 기본값 복원은 `DemoSeedStartupHook`이 맡는다. feature가 `SettingsRepository`를 직접 부르지 않는다.
 
 조건 초기화는 `ResetSearchFiltersUseCase`로 반경·유종·브랜드만 한 번에 바꾼다. 주변과 설정에 같은 값이 보이고 정렬·길찾기 앱·관심 목록이 유지되는지 본다. 유종이 바뀌면 관심의 가격과 평균도 확인한다.
 
 ## 위치
 
-`feature:station-list -> domain:location -> core:location`
+Gradle 의존 방향은 `feature:station-list → domain:location ← core:location`이다. `app`에서 Hilt로 구현을 연결한다.
 
 feature는 Android provider를 모른다. 권한 상태는 route에서 domain 타입으로 바꾼다. 현재 위치는 refresh 때 `GetCurrentLocationUseCase`, availability는 foreground에서 `ObserveLocationAvailabilityUseCase`다. 주소는 검색 입력이 아니라 표시다.
 
@@ -108,15 +108,15 @@ feature는 Android provider를 모른다. 권한 상태는 route에서 domain �
 
 ## demo / prod
 
-둘 다 정식이다. `demo`는 seed와 고정 좌표, `prod`는 실제 키·위치·네트워크. 사용자에게 보이면 demo에서 재현되는지 본다. 자동화는 실서버에 기대지 않는다.
+두 경로 모두 지원한다. [시작하기](onboarding/getting-started.md)에 따라 `demo`에서 사용자 흐름을 재현한다. `prod`는 실제 위치를 사용하고 Opinet에 직접 연결하거나 프록시를 거친다. 자동화 테스트는 실서버에 의존하지 않는다.
 
 ## 테스트 선택
 
-값 객체는 `domain:*:test` / `core:model:test`. 캐시는 `data:station:testDebugUnitTest`. UI는 해당 feature test. 조립은 `app:testDemoDebugUnitTest` / `app:testProdDebugUnitTest`. 명령 조합은 `docs/verification-matrix.md`다.
+먼저 변경한 모듈의 테스트로 확인한다. 화면은 해당 feature와 Roborazzi, 앱 조립은 demo와 prod를 함께 본다. 이력 문구만 바꾸면 해당 파일의 diff를 검사한다. 그 외에는 `scripts/agent/verify.sh auto`를 실행하고 [검증 매트릭스](verification-matrix.md)에서 추가 검사를 확인한다.
 
 ## 문서
 
-설명이 지금 코드와 사용자 흐름을 바꾸면 live 문서도 고친다. 과거에 삭제된 설계·계획은 Git 이력에서 확인한다.
+코드 변경으로 사용자 흐름이나 계약이 달라지면 해당 문서도 함께 고친다. 문서별 기준과 검토 시점은 [문서 목록](documentation-catalog.json)에서 확인한다.
 
 | 변경 | 문서 |
 | --- | --- |

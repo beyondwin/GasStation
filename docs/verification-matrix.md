@@ -25,10 +25,14 @@ Gradle은 기본이 아니다. 지금 동작이나 명령을 새로 주장하면
 코드를 안 바꾸고 계약 문서를 고쳤을 때 최소 확인이다.
 
 ```bash
-git diff --check -- README.md AGENTS.md .impeccable.md CHANGELOG.md CONTRIBUTING.md docs/agent-workflow.md docs/project-reading-guide.md docs/architecture.md docs/state-model.md docs/offline-strategy.md docs/test-strategy.md docs/verification-matrix.md docs/module-contracts.md docs/security-trade-offs.md docs/performance.md docs/deployment.md docs/adr/*.md docs/release-notes/*.md
+git diff --check
+git diff --cached --check
+scripts/agent/verify.sh auto
 ```
 
-경로, Gradle task, 모듈, CI job을 지목하면 실제 표면도 본다.
+일반 문서는 `docs`로 분류한다. `docs/deployment.md`, `docs/release-notes/`, `CHANGELOG.md`는 `docs`와 `release`를 함께 실행한다. `auto`는 기준 브랜치와의 차이, 스테이징한 변경, 작업 트리 변경, 미추적 파일을 합친다. 다른 작업이 섞여 있으면 `scripts/agent/verify.sh auto --dry-run`으로 범위를 먼저 확인한다.
+
+경로, Gradle task, 모듈, CI job을 언급하면 실제 파일과 정의도 확인한다.
 
 ```bash
 sed -n '1,220p' settings.gradle.kts
@@ -545,9 +549,10 @@ scripts/agent/check-contracts.sh
 scripts/agent/verify.sh release
 ```
 
-로컬 산출물은 아래 경로에 각각 하나의 APK가 생성되는지 확인합니다. prod release는 서명되지 않은 R8/minify 산출물입니다.
+`scripts/agent/verify.sh release`는 `prodRelease` APK를 빌드합니다. 두 APK를 확인하려면 같은 소스에서 `demoDebug`도 빌드하고 각 경로에 APK가 하나씩 있는지 확인합니다. `prodRelease`는 코드와 리소스를 축소한 미서명 APK입니다.
 
 ```bash
+./gradlew :app:assembleDemoDebug
 find app/build/outputs/apk/demo/debug -maxdepth 1 -type f -name "*.apk" -print
 find app/build/outputs/apk/prod/release -maxdepth 1 -type f -name "*.apk" -print
 ```
