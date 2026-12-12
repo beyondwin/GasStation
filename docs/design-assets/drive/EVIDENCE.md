@@ -4,11 +4,12 @@
 
 ## 12월 13일 · Android 17 데모
 
-[현재 화면 20장](reports/index.html)과 [영상](evidence/current/demo.mp4)은 `demoDebug`를 한국어 360×800dp에서 실행해 촬영했다. 기본 화면은 `2ec8949`, 큰 글자 줄바꿈까지 적용한 주변 화면은 `1005102` 기준이다. [변경 전후 6쌍](reports/compare.html)과 [5쪽 안내서](GasStation-Guide.pdf)도 같은 촬영본을 사용한다.
+[현재 화면 20장](reports/index.html)과 [영상](evidence/current/demo.mp4)은 `demoDebug`를 한국어 360×800dp에서 실행해 촬영했다. 기본 화면은 `2ec8949`, 큰 글자의 주변 화면은 `1005102`, 관심 목록과 영상은 `c8c92d3` 기준이다. [변경 전후 6쌍](reports/compare.html)과 [5쪽 안내서](GasStation-Guide.pdf)도 같은 촬영본을 사용한다.
 
 - 거리순에서 휘발유 3km의 최저가 1,968원을 누르면 행복드림 알뜰주유소로 이동한다. 평균과의 차이는 40L에서 4,080원, 60L에서 6,120원이다. 이동 비용은 제외한다.
 - 영상에서는 이동한 행부터 세 곳을 저장한다. 다섯 곳을 비교한 사진은 가격순 1·2·3·5·6번째를 저장한 별도 기록이다. [경유](evidence/current/diesel.webp)로 바꾸면 **5곳 중 4곳 기준**으로 표시하고 LPG에서는 저장한 다섯 곳 모두 가격 없이 남는다.
 - 위치 권한을 요청하기 전에도 [빈 관심 탭](evidence/current/emptywatch.webp)을 열 수 있다. [관심 해제 직후](evidence/current/undo.webp)에는 실행 취소를 누를 수 있다.
+- [가격 확인 시점이 다른 경우](../../../feature/watchlist/src/test/snapshots/watchlist-check-ages.png)는 운영 앱의 표시 방식을 재현한 Compose 테스트다. 데모에서는 가격을 불러온 시각을 생략한다.
 
 ## 승인 당시 44종
 
