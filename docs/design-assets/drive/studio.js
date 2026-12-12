@@ -45,30 +45,30 @@ function thumb(id,night=dark){
     <span>${titles[id]}${icon('open',17)}</span></a>`
 }
 function gallery(){
-  return `<section class="wrap">${heading('화면 모음','화면을 선택하면 같은 상태에서 직접 조작할 수 있어요.',themeSwitch())}
+  return `<section class="wrap">${heading('화면 모음','화면을 골라 직접 써 보세요.',themeSwitch())}
   <div class="filterbar">${[...groups.map(g=>g[0]),'전체'].map((g,i)=>`<button data-do="group:${i}" aria-pressed="${filter===i}">${g}</button>`).join('')}</div>
   <div class="gallery">${(groups[filter]?Object.keys(groups[filter][1]):pages).map(id=>thumb(id)).join('')}</div></section>`
 }
 const anchors={
-  near:'최저가 요약을 누르면 해당 행으로 이동합니다. 주유량을 눌러 20·40·60L 차액을 비교해 보세요.',
-  watch:'저장순과 가격순을 전환할 수 있습니다. 북마크로 해제한 직후에는 실행 취소도 가능합니다.',
-  prefs:'현재 값이 한 줄에 보입니다. 항목을 선택하면 해당 설정으로 들어갑니다.'
+  near:'최저가를 눌러 해당 주유소로 이동하세요.',
+  watch:'저장순을 누르면 가격순으로 바뀝니다.',
+  prefs:'바꿀 항목을 선택하세요.'
 }
 const textFor={
   splash:'화면을 누르면 주변 주유소로 이동합니다.',
-  brand:'로고에 익숙하지 않은 사람도 고를 수 있도록 설정에서는 이름을 함께 씁니다.',
-  single:'결과가 한 곳이면 비교할 대상이 없어 평균과 차액을 생략합니다.',
-  tie:'최저가가 같은 곳이 여러 곳이면 공동 최저로 표시합니다.',
+  brand:'로고 옆에서 브랜드 이름을 확인하세요.',
+  single:'한 곳만 찾으면 평균과 차액은 생략합니다.',
+  tie:'여러 곳이 같은 최저가입니다.',
   stale:'가격을 지우지 않고 조회 시각을 함께 표시합니다.',
-  missing:'평균은 가격이 있는 곳만 계산합니다. 선택한 유종의 기록이 없어도 해제할 수 있습니다.',
-  noPrice:'가격을 확인하지 못한 곳은 0원으로 표시하지 않습니다.',
-  cachedEmpty:'이전 조회 결과가 0곳인 경우에도 저장된 결과를 유지합니다.',
-  approx:'위치가 대략적이면 거리의 정확도가 낮아질 수 있음을 알립니다.',
-  saving:'저장 중에는 뒤로 가기와 재선택을 잠급니다. 다른 예시를 선택하면 잠금을 벗어납니다.',
+  missing:'가격이 있는 곳만 평균에 포함합니다.',
+  noPrice:'가격이 없어도 목록에 남습니다.',
+  cachedEmpty:'지난 검색에서도 결과가 없었습니다.',
+  approx:'실제 거리와 차이가 날 수 있습니다.',
+  saving:'다른 예시를 고르면 저장 화면을 나갑니다.',
 }
 function note(s){
-  if(s.sheet)return '한 가지를 선택하면 목록과 설정에 동시에 반영됩니다. 바깥을 누르면 닫힙니다.'
-  if(s.detail)return textFor[s.detail]||'선택하면 바로 저장하고 설정 화면으로 돌아갑니다.'
+  if(s.sheet)return '목록과 설정에 함께 적용됩니다.'
+  if(s.detail)return textFor[s.detail]||'선택하면 바로 저장됩니다.'
   return textFor[s.case]||guides[s.case]?.[2]||anchors[s.tab]
 }
 function scenarios(){
@@ -82,7 +82,7 @@ function lab(){
     <button class="switch widthBtn" data-do="width" aria-label="화면 크기 전환" aria-pressed="${narrow}">${narrow?'360':'390'}dp</button></div>
     <p class="note">${note(state)}</p>
     <div class="tips"><div>${icon('route',19)}주유소 행을 눌러 길찾기</div><div>${icon('save',19)}북마크로 관심 저장과 해제</div><div>${icon('sort',19)}거리순과 가격순 전환</div></div>
-    <small>강남역 데모 데이터로 동작합니다. 위치 권한과 지도 연결은 시뮬레이션이며 변경한 값은 새로고침하면 사라집니다.</small>
+    <small>위치와 길찾기는 예시입니다. 새로고침하면 초기화됩니다.</small>
     <button class="reset" data-do="reset">${icon('refresh',16)}처음부터 다시 보기</button></aside>
     <div class="labstage"><div class="frame live ${narrow?'narrow':''}">${screen(state,dark,large)}</div></div>
     <div class="rail">${groups.map(([g,items])=>`<details ${items[active]?'open':''}><summary>${g}${icon('down',16)}</summary>
@@ -91,9 +91,9 @@ function lab(){
 }
 const originals=['populated','watchlist-five-rows','settings-overview']
 const changes=[
-  ['가격이 가장 먼저 보이게','위치와 최저가를 한 영역에 모았습니다. 정렬은 목록 제목 옆으로 옮기고, 모든 행에 반복되던 유종은 상단에 한 번만 표시합니다.'],
-  ['저장한 곳을 같은 자리에서 비교','관심 목록도 주변과 같은 열에 가격과 거리를 둡니다. 확인 시각은 각 행에 남겨 가격을 언제 봤는지 알 수 있게 했습니다.'],
-  ['설정은 현재 값부터','반복되던 설명을 상세 화면으로 옮겼습니다. 자주 쓰는 말로 이름을 바꾸고 현재 값을 오른쪽에 맞췄습니다.']
+  ['가격이 가장 먼저 보이게','위치와 최저가를 모으고 유종은 위에 한 번만 표시합니다.'],
+  ['저장한 곳을 같은 자리에서 비교','가격과 거리를 나란히 두고 이름 아래에 시각을 표시합니다.'],
+  ['설정은 현재 값부터','현재 값은 오른쪽에, 설명은 상세 화면에 표시합니다.']
 ]
 let comparison=0
 function compare(){
@@ -102,11 +102,11 @@ function compare(){
     <div><h1>기존 화면 비교</h1>
       <div class="filterbar">${tabs.map(([key,label],i)=>`<button data-do="compare:${i}" aria-pressed="${comparison===i}">${label}</button>`).join('')}</div>
       <h2>${changes[comparison][0]}</h2><p>${changes[comparison][1]}</p>
-      <small>기존 화면은 기능별 테스트 이미지입니다. 시스템 바와 하단 탭이 빠져 있으며 표시 데이터가 다릅니다.</small>
+      <small>이전 테스트 화면과 예시 데이터가 다릅니다.</small>
       ${goLabel('새 화면 체험','try/'+id)}
     </div>
     <figure><div class="mini"><img alt="기존 ${titles[id]}" src="originals/${originals[comparison]}.png"></div><figcaption>기존</figcaption></figure>
-    <figure><div class="mini">${device(id)}</div><figcaption>제안</figcaption></figure>
+    <figure><div class="mini">${device(id)}</div><figcaption>현재</figcaption></figure>
   </section>`
 }
 function specimens() {
@@ -322,7 +322,7 @@ function interact(cmd,key,value){
       if(saved&&s.tab==='watch')s.undo={id:key,index:s.saved.indexOf(key)}
       s.saved=saved?s.saved.filter(id=>id!==key):[key,...s.saved]
       if(s.tab==='watch'&&!s.saved.length)s.case='noSaved'
-      message(saved?'관심 주유소에서 지웠어요.':'관심 주유소에 저장했어요.')
+      message(saved?'관심에서 해제했어요':'관심에 저장했어요')
       break
     }
     case 'go':message(key.startsWith('DEMO-')?'예시 주유소는 길찾기를 지원하지 않아요':'길찾기 예시 · '+choice(s,'map')+'에서 '+seed[key].name+' 목적지 열기');break

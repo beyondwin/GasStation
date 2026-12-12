@@ -80,9 +80,9 @@ function summary(s,items){
     ${price(low,'원/L')}
     ${items.length===1?'<span class="avg">검색 결과 1곳</span>':`<span class="avg">평균 ${won(avg)}${avg>low?`<b>${won(avg-low)} 저렴</b>`:''}</span>`}
     </span>${art('station')}</span>
-    <span class="cheapest">${target.name} · ${(target.meters/1000).toFixed(1)}km ↓</span>
+    <span class="cheapest">${target.name}<span class="trip">${(target.meters/1000).toFixed(1)}km ↓</span></span>
   </button>
-  ${items.length>1?`<button class="volume" data-do="volume"><b>${s.litres}L 변경 · 평균 대비 ${won((avg-low)*s.litres)} 절약</b><span>이동 비용 제외</span></button>`:''}`
+  ${items.length>1?`<button class="volume" data-do="volume"><b>${s.litres}L 변경<span class="saving">평균 대비 ${won((avg-low)*s.litres)} 절약</span></b><span>이동 비용 제외</span></button>`:''}`
 }
 function nearby(s) {
   const items=query(s)

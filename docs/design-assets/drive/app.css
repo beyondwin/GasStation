@@ -220,7 +220,10 @@ button:disabled{opacity:.4;cursor:default}
 .lowest .summary>span{position:relative;z-index:1}
 .cheapest{display:block;margin-block:4px;font-size:.94em;font-weight:800}
 .volume{min-height:48px;display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 8px;padding-block:10px;font-size:.94em;line-height:1.35}
-.volume span{font-size:.85em;color:inherit}
+.volume>span{font-size:.85em;color:inherit}
+.trip::before,.saving::before{content:" · "}
+.large .trip,.large .saving{display:block}
+.large .trip::before,.large .saving::before{content:none}
 .lowest:hover,.volume:hover{background:#7463270d}
 .sunlit:has(.volume){padding-bottom:27px}
 .watch .watchSort{display:flex;align-items:center;gap:4px;white-space:nowrap;min-height:48px;font-size:.92em;font-weight:760;padding-inline:12px}
