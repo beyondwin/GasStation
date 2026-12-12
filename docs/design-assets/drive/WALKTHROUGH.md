@@ -4,9 +4,9 @@
 
 저장소를 내려받았다면 [조작 기록](reports/index.html)을 브라우저에서 열어 오프라인으로 볼 수 있다.
 
-2026년 12월 12일 `2d9b72e`에서 Android 17(API 37) 에뮬레이터를 직접 조작해 촬영했다. **96장은 조작 순서에 따른 기록**이다. 같은 화면의 전후 모습과 Android 설정, Google Play도 포함한다. 기본 조건은 한국어·360×800dp·글자 100%다. 64–81번은 `prodDebug` 로컬 프록시, 나머지는 `demoDebug` 실행 중에 촬영했다.
+2026년 12월 12일 `2d9b72e`에서 Android 17(API 37) 에뮬레이터를 직접 조작해 촬영했다. 03번은 Android 14(API 34)에서 화면 폭을 411dp로 설정하고 노란색 시스템 테마로 다시 촬영했다. **96장은 조작 순서에 따른 기록**이다. 같은 화면의 전후 모습과 Android 설정, Google Play도 포함한다. 기본 조건은 한국어·360×800dp·글자 100%다. 64–81번은 `prodDebug` 로컬 프록시, 나머지는 `demoDebug` 실행 중에 촬영했다.
 
-| 앱의 위치 안내 · 02 | Android 권한 창 · 03 | 권한 허용 후 주변 · 09 |
+| 앱의 위치 안내 · 02 | Android 14 권한 창 · 03 | 권한 허용 후 주변 · 09 |
 | --- | --- | --- |
 | <a href="evidence/walkthrough/02.webp"><img src="evidence/walkthrough/02.webp" width="240" alt="앱에서 위치 권한을 요청하는 이유"></a> | <a href="evidence/walkthrough/03.webp"><img src="evidence/walkthrough/03.webp" width="240" alt="Android에서 정확한 위치와 대략적인 위치 선택"></a> | <a href="evidence/walkthrough/09.webp"><img src="evidence/walkthrough/09.webp" width="240" alt="권한 허용 후 거리순 36곳"></a> |
 

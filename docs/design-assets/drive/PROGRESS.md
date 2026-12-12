@@ -94,6 +94,8 @@
 
 ## 추가 실사용 검수 · 2026년 12월 12일
 
+[03번 위치 권한 창](evidence/walkthrough/03.webp)은 같은 데모 APK로 Android 14(API 34) 에뮬레이터에서 다시 촬영했다. 화면 폭은 411dp이고 노란색 시스템 테마를 적용했다. [65번](evidence/walkthrough/65.webp)은 Android 17에서 촬영한 원본이다.
+
 - `2d9b72e`에서 전용 API 37 에뮬레이터로 [조작 과정 96장](WALKTHROUGH.md)과 [데모 영상](evidence/walkthrough/demo.mp4)을 기록했다. `scripts/agent/verify.sh auto`가 통과했고 이 세션의 Android 충돌 로그는 비어 있었다.
 - 첫 검수에서 테스트로 비교했던 7개 상태를 기기에서 더 확인했다. [44종 대조](EVIDENCE.md)는 demo 24개, prod 로컬 프록시 2개, Roborazzi 18개로 구성된다. Android의 위치 권한 창과 Google Play 화면은 앱 디자인 상태 수에서 제외했다.
 - demo에서 유종 5개, 반경 3개, 브랜드 전체와 개별 항목 8개를 선택했다. 91–93번에서 조건 초기화 후 가격순·네이버지도·관심 3곳이 유지됐다. 데모 프로세스를 다시 시작하면 기본값으로 돌아가는 동작도 별도로 확인했다.
