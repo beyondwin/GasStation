@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- One scalable viewport keeps both shapes visible when Android renders the icon below 288dp. -->
+<!-- The splash theme sets the 288dp bounds. Keep the intrinsic size at the 192dp mask diameter. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="288dp"
-    android:height="288dp"
+    android:width="192dp"
+    android:height="192dp"
     android:viewportWidth="288"
     android:viewportHeight="288">
     <group
