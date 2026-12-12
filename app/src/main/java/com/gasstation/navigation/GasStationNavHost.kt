@@ -16,12 +16,15 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -46,12 +49,26 @@ fun GasStationNavHost(externalMapLauncher: ExternalMapLauncher, onStationListFir
     var originLatitude by rememberSaveable { mutableStateOf<Double?>(null) }
     var originLongitude by rememberSaveable { mutableStateOf<Double?>(null) }
     var lastWatchlistRoute by rememberSaveable { mutableStateOf<String?>(null) }
-    val origin = originLatitude?.let { latitude ->
-        originLongitude?.let { longitude -> Coordinates(latitude, longitude) }
-    }
-    val navigationState = TopLevelNavigationState(origin)
+    var originGrant by rememberSaveable { mutableStateOf<String?>(null) }
+    val context = LocalContext.current
+    val currentGrant = rememberLocationGrant(originGrant)
+    val navigationState = TopLevelNavigationState(
+        origin = validWatchlistOrigin(originLatitude, originLongitude, originGrant, currentGrant),
+    )
+    val watchlistEnabled by rememberUpdatedState(navigationState.watchlistEnabled)
     val currentBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = currentBackStackEntry?.destination?.route
+    // Wait for the restored graph before removing an active or saved watchlist entry.
+    val hasWatchlistState = originLatitude != null || lastWatchlistRoute != null || currentRoute == GasStationDestination.Watchlist.route
+    if (currentRoute != null && hasWatchlistState && (originGrant == null || originGrant != currentGrant)) {
+        LaunchedEffect(currentRoute, originGrant, currentGrant) {
+            discardWatchlistRoute(navController, lastWatchlistRoute)
+            originLatitude = null
+            originLongitude = null
+            originGrant = null
+            lastWatchlistRoute = null
+        }
+    }
     val navigateTopLevel: (String) -> Unit = { route ->
         lastWatchlistRoute = navigateTopLevelDestination(
             navController = navController,
@@ -91,7 +108,9 @@ fun GasStationNavHost(externalMapLauncher: ExternalMapLauncher, onStationListFir
             gasStationDestinations(
                 navController = navController,
                 externalMapLauncher = externalMapLauncher,
+                canShowWatchlist = { watchlistEnabled },
                 onCoordinatesAvailable = { coordinates ->
+                    if (coordinates != null) originGrant = context.locationGrant()
                     originLatitude = coordinates?.latitude
                     originLongitude = coordinates?.longitude
                 },
@@ -122,6 +141,7 @@ internal fun GasStationRootScaffold(bottomBar: @Composable () -> Unit, content: 
 private fun NavGraphBuilder.gasStationDestinations(
     navController: NavHostController,
     externalMapLauncher: ExternalMapLauncher,
+    canShowWatchlist: () -> Boolean,
     onCoordinatesAvailable: (Coordinates?) -> Unit,
     onNavigateTopLevel: (String) -> Unit,
     onStationListFirstContentDrawn: () -> Unit,
@@ -184,11 +204,13 @@ private fun NavGraphBuilder.gasStationDestinations(
         popEnterTransition = { backwardEnterTransition() },
         popExitTransition = { backwardExitTransition() },
     ) {
-        WatchlistRoute(
-            onNavigateNearby = {
-                onNavigateTopLevel(GasStationDestination.StationList.route)
-            },
-        )
+        if (canShowWatchlist()) {
+            WatchlistRoute(
+                onNavigateNearby = {
+                    onNavigateTopLevel(GasStationDestination.StationList.route)
+                },
+            )
+        }
     }
 }
 

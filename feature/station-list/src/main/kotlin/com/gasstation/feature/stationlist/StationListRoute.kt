@@ -96,7 +96,7 @@ fun StationListRoute(
         handle = { payload ->
             when (payload) {
                 is StationListCommandPayload.OpenExternalMap -> openExternalMapOrShowFailure(
-                    command = payload,
+                    command = visibleState.mapCommandForCurrentLocation(payload),
                     onOpenExternalMap = onOpenExternalMap,
                     snackbarHostState = snackbarHostState,
                     resources = resources,

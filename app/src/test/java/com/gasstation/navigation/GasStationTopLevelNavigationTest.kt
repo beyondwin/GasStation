@@ -1,5 +1,6 @@
 package com.gasstation.navigation
 
+import android.Manifest
 import android.app.Application
 import androidx.lifecycle.ViewModelStore
 import androidx.navigation.NavHostController
@@ -232,6 +233,52 @@ class GasStationTopLevelNavigationTest {
         assertEquals(FIRST_ORIGIN.latitude.toString(), navController.currentBackStackEntry!!.arguments?.getString("latitude"))
         assertNull(navController.currentBackStackEntry!!.savedStateHandle.get<String>("screen-state"))
         assertEquals(firstRoute, lastWatchlistRoute)
+    }
+
+    @Test
+    fun `an origin is restored only under the same nonempty grant`() {
+        val fine = Manifest.permission.ACCESS_FINE_LOCATION
+        val coarse = Manifest.permission.ACCESS_COARSE_LOCATION
+        fun restored(saved: String?, current: String?) = validWatchlistOrigin(FIRST_ORIGIN.latitude, FIRST_ORIGIN.longitude, saved, current)
+
+        assertEquals(FIRST_ORIGIN, restored(fine, fine))
+        assertEquals(FIRST_ORIGIN, restored(coarse, coarse))
+        assertNull(restored(fine, coarse))
+        assertNull(restored(coarse, fine))
+        assertNull(restored(coarse, null))
+        assertNull(restored(fine, null))
+        assertNull(restored(null, null))
+        assertNull(restored(null, fine))
+    }
+
+    @Test
+    fun `invalidating the active watchlist returns to nearby without saving the former entry`() {
+        val controller = createNavController()
+        val route = GasStationDestination.Watchlist.createRoute(FIRST_ORIGIN)
+        controller.navigateTopLevel(route, null)
+        controller.currentBackStackEntry!!.savedStateHandle["scroll"] = 12
+
+        discardWatchlistRoute(controller, route)
+
+        assertEquals(GasStationDestination.StationList.route, controller.currentDestination?.route)
+        controller.navigateTopLevel(route, null)
+        assertNull(controller.currentBackStackEntry!!.savedStateHandle.get<Int>("scroll"))
+    }
+
+    @Test
+    fun `invalidating a saved watchlist leaves the active settings entry intact`() {
+        val controller = createNavController()
+        val route = GasStationDestination.Watchlist.createRoute(FIRST_ORIGIN)
+        controller.navigateTopLevel(route, null)
+        controller.currentBackStackEntry!!.savedStateHandle["scroll"] = 12
+        controller.navigateTopLevel(GasStationDestination.Settings.route, route)
+        val settings = controller.currentBackStackEntry!!.id
+
+        discardWatchlistRoute(controller, route)
+
+        assertEquals(settings, controller.currentBackStackEntry!!.id)
+        controller.navigateTopLevel(route, null)
+        assertNull(controller.currentBackStackEntry!!.savedStateHandle.get<Int>("scroll"))
     }
 
     @Test
