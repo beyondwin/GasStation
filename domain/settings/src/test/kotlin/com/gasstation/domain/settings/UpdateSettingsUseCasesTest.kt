@@ -8,6 +8,7 @@ import com.gasstation.core.model.SearchRadius
 import com.gasstation.core.model.SortOrder
 import com.gasstation.domain.settings.model.UserPreferences
 import com.gasstation.domain.settings.usecase.ObserveUserPreferencesUseCase
+import com.gasstation.domain.settings.usecase.ResetSearchFiltersUseCase
 import com.gasstation.domain.settings.usecase.TogglePreferredSortOrderUseCase
 import com.gasstation.domain.settings.usecase.UpdateBrandFilterUseCase
 import com.gasstation.domain.settings.usecase.UpdateFuelTypeUseCase
@@ -21,6 +22,27 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class UpdateSettingsUseCasesTest {
+    @Test
+    fun `reset restores only search filters in a single update`() = runTest {
+        val initial = UserPreferences(
+            searchRadius = SearchRadius.KM_5,
+            fuelType = FuelType.DIESEL,
+            brandFilter = BrandFilter.SOL,
+            sortOrder = SortOrder.PRICE,
+            mapProvider = MapProvider.NAVER_MAP,
+        )
+        val repository = FakeSettingsRepository(initial)
+        val expected = UserPreferences.default().copy(sortOrder = initial.sortOrder, mapProvider = initial.mapProvider)
+
+        repository.observeUserPreferences().test {
+            assertEquals(initial, awaitItem())
+            assertEquals(expected, ResetSearchFiltersUseCase(repository)())
+            assertEquals(expected, awaitItem())
+            expectNoEvents()
+        }
+        assertEquals(1, repository.updateCount)
+    }
+
     @Test
     fun `fuel type use case updates repository state`() = runTest {
         val repository = FakeSettingsRepository(UserPreferences.default())
@@ -74,6 +96,8 @@ class UpdateSettingsUseCasesTest {
 
 private class FakeSettingsRepository(initial: UserPreferences) : SettingsRepository {
     private val state = MutableStateFlow(initial)
+    var updateCount: Int = 0
+        private set
 
     val current: UserPreferences
         get() = state.value
@@ -81,6 +105,7 @@ private class FakeSettingsRepository(initial: UserPreferences) : SettingsReposit
     override fun observeUserPreferences(): Flow<UserPreferences> = state
 
     override suspend fun updateUserPreferences(transform: (UserPreferences) -> UserPreferences): UserPreferences {
+        updateCount += 1
         state.value = transform(state.value)
         return state.value
     }

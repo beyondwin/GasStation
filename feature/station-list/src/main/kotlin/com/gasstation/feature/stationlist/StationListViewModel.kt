@@ -7,6 +7,7 @@ import com.gasstation.core.model.Coordinates
 import com.gasstation.domain.location.LocationPermissionState
 import com.gasstation.domain.settings.model.UserPreferences
 import com.gasstation.domain.settings.usecase.ObserveUserPreferencesUseCase
+import com.gasstation.domain.settings.usecase.ResetSearchFiltersUseCase
 import com.gasstation.domain.settings.usecase.TogglePreferredSortOrderUseCase
 import com.gasstation.domain.settings.usecase.UpdateBrandFilterUseCase
 import com.gasstation.domain.settings.usecase.UpdateFuelTypeUseCase
@@ -45,6 +46,7 @@ class StationListViewModel @Inject internal constructor(
     private val updateSearchRadius: UpdateSearchRadiusUseCase,
     private val updateFuelType: UpdateFuelTypeUseCase,
     private val updateBrandFilter: UpdateBrandFilterUseCase,
+    private val resetSearchFilters: ResetSearchFiltersUseCase,
     private val locationStateMachine: LocationStateMachine,
     private val refreshCoordinator: RefreshCoordinator,
     private val stationEventLogger: StationEventLogger,
@@ -161,6 +163,12 @@ class StationListViewModel @Inject internal constructor(
 
             StationListAction.SortToggleRequested -> updatePreference {
                 togglePreferredSortOrder()
+            }
+
+            StationListAction.ResetSearchFiltersRequested -> {
+                if (readyPreferencesOrNull()?.hasCustomSearchFilters == true) {
+                    updatePreference { resetSearchFilters() }
+                }
             }
 
             is StationListAction.SearchRadiusSelected -> updatePreference {

@@ -159,6 +159,7 @@ internal fun TestScope.stationListViewModelFixture(
         updateSearchRadius = settingsFixture.updateSearchRadius,
         updateFuelType = settingsFixture.updateFuelType,
         updateBrandFilter = settingsFixture.updateBrandFilter,
+        resetSearchFilters = settingsFixture.resetSearchFilters,
         locationStateMachine = locationStateMachine,
         refreshCoordinator = refreshCoordinator,
         stationEventLogger = analytics,

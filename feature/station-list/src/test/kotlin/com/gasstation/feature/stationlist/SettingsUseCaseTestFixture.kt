@@ -3,6 +3,7 @@ package com.gasstation.feature.stationlist
 import com.gasstation.domain.settings.SettingsRepository
 import com.gasstation.domain.settings.model.UserPreferences
 import com.gasstation.domain.settings.usecase.ObserveUserPreferencesUseCase
+import com.gasstation.domain.settings.usecase.ResetSearchFiltersUseCase
 import com.gasstation.domain.settings.usecase.TogglePreferredSortOrderUseCase
 import com.gasstation.domain.settings.usecase.UpdateBrandFilterUseCase
 import com.gasstation.domain.settings.usecase.UpdateFuelTypeUseCase
@@ -56,6 +57,7 @@ internal class SettingsUseCaseTestFixture(initialPreferences: UserPreferences? =
     }
 
     val observeUserPreferences = ObserveUserPreferencesUseCase(repository)
+    val resetSearchFilters = ResetSearchFiltersUseCase(repository)
     val updatePreferredSortOrder = UpdatePreferredSortOrderUseCase(repository)
     val togglePreferredSortOrder = TogglePreferredSortOrderUseCase(repository)
     val updateSearchRadius = UpdateSearchRadiusUseCase(repository)

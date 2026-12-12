@@ -1,5 +1,6 @@
 package com.gasstation.feature.stationlist
 
+import com.gasstation.core.designsystem.string.StringResource
 import com.gasstation.core.model.BrandFilter
 import com.gasstation.core.model.Coordinates
 import com.gasstation.core.model.FuelType
@@ -44,10 +45,12 @@ class StationListPreferencesTest {
         viewModel.onAction(StationListAction.GpsAvailabilityChanged(true))
         viewModel.onAction(StationListAction.AutoRefreshRequested)
         viewModel.onAction(StationListAction.SortToggleRequested)
+        viewModel.onAction(StationListAction.ResetSearchFiltersRequested)
         viewModel.onAction(StationListAction.StationClicked(StationListItemUiModel(stationEntry())))
         advanceUntilIdle()
 
         assertEquals(null, viewModel.uiState.value.preferences)
+        assertEquals(0, settings.updateCallCount)
         assertTrue(repository.refreshedQueries.isEmpty())
         assertTrue(repository.observedQueries.isEmpty())
         assertTrue(viewModel.uiState.value.isLoading)
@@ -175,6 +178,80 @@ class StationListPreferencesTest {
         runCurrent()
         assertEquals(2, settings.observationSubscriptionCount)
         forcedObservation.cancel()
+    }
+
+    @Test
+    fun `reset admits one write and one final query even when pressed repeatedly`() = runTest(dispatcher) {
+        val repository = FakeStationRepository(emptySearchResult())
+        val expected = UserPreferences.default().copy(sortOrder = SortOrder.PRICE, mapProvider = MapProvider.NAVER_MAP)
+        val initial = expected.copy(searchRadius = SearchRadius.KM_5, fuelType = FuelType.DIESEL, brandFilter = BrandFilter.GSC)
+        val settings = SettingsUseCaseTestFixture(initial)
+        val viewModel = stationListViewModel(repository, settings, FakeLocationRepository())
+        viewModel.onAction(StationListAction.PermissionChanged(LocationPermissionState.PreciseGranted))
+        viewModel.onAction(StationListAction.GpsAvailabilityChanged(true))
+        viewModel.onAction(StationListAction.RefreshRequested)
+        advanceUntilIdle()
+        val first = repository.refreshedQueries.single()
+        repository.refreshedQueries.clear()
+        repository.observedQueries.clear()
+
+        val write = settings.suspendWrites()
+        viewModel.onAction(StationListAction.ResetSearchFiltersRequested)
+        viewModel.onAction(StationListAction.ResetSearchFiltersRequested)
+        runCurrent()
+        assertTrue(viewModel.uiState.value.pendingPreferenceWrite)
+        assertEquals(initial, viewModel.uiState.value.preferences)
+        assertTrue(repository.observedQueries.isEmpty())
+        assertTrue(repository.refreshedQueries.isEmpty())
+        write.release.complete(Unit)
+        advanceUntilIdle()
+
+        viewModel.onAction(StationListAction.ResetSearchFiltersRequested)
+        advanceUntilIdle()
+        assertFalse(viewModel.uiState.value.pendingPreferenceWrite)
+        assertEquals(1, settings.updateCallCount)
+        assertEquals(expected, settings.currentPreferences)
+        assertEquals(expected, viewModel.uiState.value.preferences)
+        val query = first.copy(radius = expected.searchRadius, fuelType = expected.fuelType, brandFilter = expected.brandFilter)
+        assertEquals(listOf(query), repository.observedQueries)
+        assertEquals(listOf(query), repository.refreshedQueries)
+    }
+
+    @Test
+    fun `reset availability ignores sort and map and recognizes each independent filter`() {
+        val defaults = UserPreferences.default().copy(sortOrder = SortOrder.PRICE, mapProvider = MapProvider.NAVER_MAP)
+        assertFalse(defaults.hasCustomSearchFilters)
+        assertTrue(defaults.copy(searchRadius = SearchRadius.KM_5).hasCustomSearchFilters)
+        assertTrue(defaults.copy(fuelType = FuelType.DIESEL).hasCustomSearchFilters)
+        assertTrue(defaults.copy(brandFilter = BrandFilter.GSC).hasCustomSearchFilters)
+    }
+
+    @Test
+    fun `failed reset keeps selected filters and allows another attempt`() = runTest(dispatcher) {
+        val repository = FakeStationRepository(emptySearchResult())
+        val initial = UserPreferences.default().copy(brandFilter = BrandFilter.GSC)
+        val settings = SettingsUseCaseTestFixture(initial)
+        val viewModel = stationListViewModel(repository, settings, FakeLocationRepository())
+        advanceUntilIdle()
+        val write = settings.suspendWrites()
+        viewModel.onAction(StationListAction.ResetSearchFiltersRequested)
+        runCurrent()
+        write.release.completeExceptionally(IllegalStateException("store unavailable"))
+        advanceUntilIdle()
+
+        assertEquals(initial, settings.currentPreferences)
+        assertEquals(initial, viewModel.uiState.value.preferences)
+        assertFalse(viewModel.uiState.value.pendingPreferenceWrite)
+        assertEquals(
+            StationListCommandPayload.ShowSnackbar(StringResource.fromId(R.string.station_list_preference_save_failed)),
+            viewModel.uiState.value.pendingCommands.single().payload,
+        )
+
+        settings.suspendWrites().release.complete(Unit)
+        viewModel.onAction(StationListAction.ResetSearchFiltersRequested)
+        advanceUntilIdle()
+        assertEquals(2, settings.updateCallCount)
+        assertEquals(UserPreferences.default(), viewModel.uiState.value.preferences)
     }
 
     @Test

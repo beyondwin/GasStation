@@ -215,7 +215,7 @@ private fun StationListContent(uiState: StationListUiState, onAction: (StationLi
         }
         if (uiState.stations.isEmpty()) {
             item {
-                EmptyState(onAction = onAction, modifier = Modifier.animateContentSize())
+                EmptyState(uiState = uiState, onAction = onAction, modifier = Modifier.animateContentSize())
             }
         } else {
             itemsIndexed(

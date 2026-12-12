@@ -65,6 +65,7 @@ fun GasStationGuidanceCard(
     modifier: Modifier = Modifier,
     actionLabel: String? = null,
     onAction: (() -> Unit)? = null,
+    actionEnabled: Boolean = true,
     leadingContent: (@Composable RowScope.() -> Unit)? = null,
 ) {
     require((actionLabel == null) == (onAction == null)) {
@@ -121,6 +122,7 @@ fun GasStationGuidanceCard(
                     contentColor = ColorYellow,
                 ),
                 onClick = onAction,
+                enabled = actionEnabled,
             ) {
                 Text(
                     text = content.actionLabel,

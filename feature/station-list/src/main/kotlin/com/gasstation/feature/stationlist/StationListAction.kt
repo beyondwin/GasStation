@@ -10,6 +10,7 @@ sealed interface StationListAction {
     data object RefreshRequested : StationListAction
     data object RetryClicked : StationListAction
     data object SortToggleRequested : StationListAction
+    data object ResetSearchFiltersRequested : StationListAction
     data class SearchRadiusSelected(val radius: SearchRadius) : StationListAction
     data class FuelTypeSelected(val fuelType: FuelType) : StationListAction
     data class BrandFilterSelected(val brandFilter: BrandFilter) : StationListAction

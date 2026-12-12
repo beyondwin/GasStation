@@ -1544,6 +1544,31 @@ class StationListScreenTest {
     }
 
     @Test
+    fun `empty custom search offers one atomic reset`() {
+        val actions = mutableListOf<StationListAction>()
+
+        composeRule.setContent {
+            StationListScreen(
+                uiState = StationListUiState(
+                    permissionState = LocationPermissionState.PreciseGranted,
+                    hasCachedSnapshot = true,
+                    preferences = UserPreferences.default().copy(fuelType = FuelType.DIESEL),
+                ),
+                snackbarHostState = androidx.compose.material3.SnackbarHostState(),
+                onAction = actions::add,
+                onPermissionAction = {},
+                onOpenLocationSettings = {},
+            )
+        }
+
+        composeRule.onNodeWithText("조건에 맞는 주변 주유소가 없습니다.").assertExists()
+        composeRule.onNodeWithText("반경, 유종, 브랜드 조건을 조정하거나 다시 조회해보세요.").assertExists()
+        composeRule.onNodeWithText("조건 초기화").performClick()
+
+        assertEquals(listOf(StationListAction.ResetSearchFiltersRequested), actions)
+    }
+
+    @Test
     fun `pull to refresh on populated results requests refresh`() {
         val actions = mutableListOf<StationListAction>()
 
