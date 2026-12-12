@@ -198,7 +198,7 @@ class LinuxObservedProfileTest(unittest.TestCase):
             validate_linux_profile(forged)
 
     def test_linux_image_identity_accepts_reviewed_successor_image_version(self) -> None:
-        for version in ("20260823.283.1", "20260907.300.1"):
+        for version in ("20260823.283.1", "20260907.300.1", "20261129.29.1"):
             with self.subTest(version=version):
                 environment = mock.Mock()
                 environment.read_text.return_value = f"ImageOS=ubuntu24\nImageVersion={version}\n"
