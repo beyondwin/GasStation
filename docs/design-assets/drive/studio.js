@@ -5,7 +5,7 @@ let dark=params.has('night'),large=false,filter=0,narrow=false
 let active='near',state=scene(),timer,refreshTimer,scrollTop=0,lastPage
 const route=()=>location.hash.slice(1).split('/')
 const page=()=>space.includes(route()[0])?route()[0]:'intro'
-const navItems=[['intro','제안 개요'],['gallery','화면 모음'],['system','컴포넌트'],['brand','브랜드']]
+const navItems=[['intro','앱 소개'],['gallery','화면 모음'],['system','컴포넌트'],['brand','브랜드']]
 const startLink=`<a class="action" href="#try/near">${icon('play',16,true)} 직접 써보기</a>`
 const goLabel=(name,link)=>`<a class="jump" href="#${link}">${name}${icon('arrow',19)}</a>`
 function themeSwitch(){
@@ -28,15 +28,15 @@ function cover(){
     <div class="spread">
       <div class="pitch">
         <h1>한눈에 가격,<br>한 번에 길찾기.</h1>
-        <p>가까운 주유소의 가격과 거리를 나란히.<br>주유주유소의 새로운 안드로이드 디자인입니다.</p>
-        <div class="buttons">${startLink}${goLabel('기존 화면 비교','compare')}</div>
+        <p>주변 최저가와 거리를 비교하고,<br>내가 넣을 주유량으로 차액을 확인하세요.</p>
+        <div class="buttons">${startLink}<a class="jump" href="reports/index.html">Android 데모 화면${icon('arrow',19)}</a></div>
       </div>
       <div class="pair">
         <a href="#try/near" aria-label="주변 주유소 시안 체험">${device('near')}</a>
         <a href="#try/watch/night" aria-label="다크 모드 관심 주유소 시안 체험">${device('watch',true)}</a>
       </div>
     </div>
-    <div class="coverFoot"><span>GasStation <i></i> Android</span><span>강남역 데모 데이터 · 2026. 4. 18.</span></div>
+    <div class="coverFoot"><a href="#compare">기존 화면 비교 ↗</a><span>강남역 데모 데이터 · 2026. 4. 18.</span></div>
   </div>`
 }
 const heading=(title,sub,actions='')=>`<div class="heading"><div><h1>${title}</h1><p>${sub}</p></div>${actions}</div>`
@@ -50,8 +50,8 @@ function gallery(){
   <div class="gallery">${(groups[filter]?Object.keys(groups[filter][1]):pages).map(id=>thumb(id)).join('')}</div></section>`
 }
 const anchors={
-  near:'최저가와 평균 차이를 먼저 보고, 행을 한 번 누르면 선택한 지도 앱으로 이어집니다.',
-  watch:'최근 저장한 순서입니다. 선택한 유종의 기록이 없는 곳도 목록에 남습니다.',
+  near:'최저가 요약을 누르면 해당 행으로 이동합니다. 주유량을 눌러 20·40·60L 차액을 비교해 보세요.',
+  watch:'저장순과 가격순을 전환할 수 있습니다. 북마크로 해제한 직후에는 실행 취소도 가능합니다.',
   prefs:'현재 값이 한 줄에 보입니다. 항목을 선택하면 해당 설정으로 들어갑니다.'
 }
 const textFor={
@@ -116,7 +116,7 @@ function specimens() {
     ['관심 주유소','유종이 바뀌어도 저장한 곳과 마지막 확인 시각을 남깁니다.',bar('관심 주유소')+`<div class="rows">${stationRow(watch[1],s,true)}${stationRow({...watch[2],value:null},s,true)}</div>`,'missing'],
     ['가격과 변동','리터당 원 단위입니다. 색과 방향을 함께 써서 직전 확인 가격과 비교합니다.',`<div class="examples">${[6,-16,0,null].map(n=>`<div class="priced">${price(1968)+delta(n)}</div>`).join('')}</div>`,'near'],
     ['정유사 로고','원본 비율과 색상을 유지하고 알뜰 3종은 같은 이미지로 표시합니다.',`<div class="marks">${brands.slice(1).map(logo).join('')}</div>`,'brand'],
-    ['탐색과 아이콘','주변·관심·설정 순서입니다. 위치 확인 전에는 관심 탭을 비활성화합니다.',`<div class="marks">${['route','save','sort','refresh','radius','fuel','brand','map','search','pin','clock','error'].map(x=>icon(x)).join('')}</div>`+navigation(s)+navigation(scene('watch'))+navigation(scene('readFail')),'permission'],
+    ['탐색과 아이콘','주변·관심·설정 순서입니다. 위치 없이도 관심 목록과 가격을 볼 수 있습니다.',`<div class="marks">${['route','save','sort','refresh','radius','fuel','brand','map','search','pin','clock','error'].map(x=>icon(x)).join('')}</div>`+navigation(s)+navigation(scene('watch'))+navigation(scene('readFail')),'permission'],
     ['설정과 단일 선택','48dp 이상으로 누를 수 있게 하고, 선택한 값은 체크와 바탕색으로 구별합니다.',`<div class="preferences">${preference(s,'radius')}${preference(s,'brand')}</div><div class="bar detail"><button>${icon('back')}</button><h2>검색 반경</h2></div>${options(s,'radius')}`,'radius'],
     ['안내와 복구','이미 읽은 가격을 유지할 수 있으면 무엇이 달라졌는지 짧게 알립니다.',alertLine('refresh')+alertLine('stale')+alertLine('observe')+`<div class="snack">지도 앱을 열 수 없어요.<button>${icon('close',18)}</button></div>`,'observe'],
     ['빈 목록과 주요 행동','이유와 다음 행동 하나를 함께 보여줍니다.',guide('noSaved'),'noSaved'],
@@ -221,11 +221,12 @@ function switchCase(id){
 function message(text){
   state.message=text
   update()
-  timer=setTimeout(()=>{state.message='';update()},3200)
+  timer=setTimeout(()=>{state.message='';state.undo=null;update()},state.undo?9000:3200)
 }
 function tab(key){
   clearTimeout(refreshTimer)
   if(state.tab==='near'&&!state.located)state.blocker=state.case
+  if(state.tab==='near'&&key!=='near')state.litres=40
   state.tab=key
   state.case=key==='near'&&!state.located?state.blocker:key
   state.detail=''
@@ -248,6 +249,8 @@ function interact(cmd,key,value){
   }
   clearTimeout(timer)
   const originalCase=s.case
+  const removed=s.undo
+  s.undo=null
   s.message=''
   switch(cmd){
     case 'group':filter=Number(key);render(false);break
@@ -279,7 +282,7 @@ function interact(cmd,key,value){
       }
       break
     case 'clear':Object.assign(s,{fuel:0,radius:0,brand:0});tab('near');break
-    case 'allow':s.located=true;tab('near');message('위치 확인 예시 · 강남역 2번 출구');break
+    case 'allow':s.located=true;tab('near');message('위치 확인 예시 · 서울특별시 역삼동');break
     case 'retry':if(s.tab==='near')s.located=true;tab(s.tab);break
     case 'sort':
       s.sort=1-s.sort
@@ -291,14 +294,38 @@ function interact(cmd,key,value){
       clearTimeout(refreshTimer)
       refreshTimer=setTimeout(()=>{if(s.case==='refresh'){s.case=originalCase==='approx'?'approx':'near';update()}},1150)
       break
-    case 'save':{
-      const saved=s.saved.includes(key)
-      s.saved=saved?s.saved.filter(id=>id!==key):[key,...s.saved]
-      if(s.tab==='watch'&&!s.saved.length){s.case='noSaved';update(true)}
-      else message(saved?'관심 주유소에서 지웠어요.':'관심 주유소에 저장했어요.')
+    case 'volume':
+      s.litres=s.litres===60?20:s.litres+20
+      update()
+      break
+    case 'jump':{
+      update()
+      const list=document.querySelector('.live .scroller')
+      const row=list.querySelector('[data-do="go:'+key+'"]')
+      if(!row)break
+      const filters=list.querySelector('.quickFilters')
+      const top=getComputedStyle(filters).position==='sticky'?filters.offsetHeight:0
+      list.scrollTop+=row.getBoundingClientRect().top-list.getBoundingClientRect().top-top
+      row.focus({preventScroll:true})
       break
     }
-    case 'go':message('길찾기 예시 · '+choice(s,'map')+'에서 '+seed[key].name+' 목적지 열기');break
+    case 'watchSort':s.watchPrice=!s.watchPrice;update(true);break
+    case 'undo':
+      if(removed&&!s.saved.includes(removed.id)){
+        s.saved.splice(removed.index,0,removed.id)
+        s.case='watch'
+      }
+      update()
+      break
+    case 'save':{
+      const saved=s.saved.includes(key)
+      if(saved&&s.tab==='watch')s.undo={id:key,index:s.saved.indexOf(key)}
+      s.saved=saved?s.saved.filter(id=>id!==key):[key,...s.saved]
+      if(s.tab==='watch'&&!s.saved.length)s.case='noSaved'
+      message(saved?'관심 주유소에서 지웠어요.':'관심 주유소에 저장했어요.')
+      break
+    }
+    case 'go':message(key.startsWith('DEMO-')?'예시 주유소는 길찾기를 지원하지 않아요':'길찾기 예시 · '+choice(s,'map')+'에서 '+seed[key].name+' 목적지 열기');break
   }
 }
 document.addEventListener('click',e=>{

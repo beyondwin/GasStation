@@ -34,7 +34,7 @@ const catalog = {
   fuel:['유종','주변과 관심 주유소에서 같은 유종의 가격을 비교해요.',['휘발유','경유','고급휘발유','등유','LPG']],
   brand:['주유소 브랜드','주변에서 보고 싶은 브랜드를 하나 고르세요.',['전체','SK에너지','GS칼텍스','현대오일뱅크','S-OIL','알뜰','E1','SK가스','자가상표']],
   sort:['정렬 기준','주변 주유소를 어떤 순서로 보여드릴까요?',['거리순','가격순']],
-  map:['길찾기 앱','주변 목록에서 주유소를 누르면 이 앱으로 길을 안내해요.',['티맵','카카오맵','네이버지도']]
+  map:['길찾기 앱','주변이나 관심 목록에서 주유소를 누르면 이 앱으로 길을 안내해요.',['티맵','카카오맵','네이버지도']]
 }
 const brands = ['ALL','SKE','GSC','HDO','SOL','RTX','E1G','SKG','ETC']
 const fuels = ['GASOLINE','DIESEL','PREMIUM_GASOLINE','KEROSENE','LPG']
@@ -57,7 +57,7 @@ function query(s,watch=false) {
     const station=seed[id], [value,change,radii=[]]=station.prices[fuel]||[]
     return {...station,id,value,change,radii,brand:station.brands?.[fuel]||station.brand}
   })
-  if(watch)return items
+  if(watch)return s.watchPrice ? items.sort((a,b)=>(a.value??Infinity)-(b.value??Infinity)) : items
   return items.filter(i=>i.radii.includes(s.radius+3)&&(!s.brand||group(i.brand)===brands[s.brand]))
     .sort((a,b)=>(s.sort && a.value-b.value)||a.meters-b.meters)
 }
@@ -66,23 +66,23 @@ function average(items){
   return priced.length?Math.round(priced.reduce((sum,i)=>sum+i.value,0)/priced.length):null
 }
 function stationRow(i,s,watch=false) {
-  const saved=s.saved.includes(i.id), type=watch?'div':'button'
+  const saved=s.saved.includes(i.id)
   return `<div class="station ${watch?'watched':''}">
-    <${type} class="stationInfo" ${watch?'':`data-do="go:${i.id}" title="${choice(s,'map')}으로 길찾기"`}>
+    <button class="stationInfo" data-do="go:${i.id}" title="${choice(s,'map')}으로 길찾기">
       ${logo(i.brand)}
       <span class="metrics">
         <span class="priced">${i.value?price(i.value)+delta(i.change):'<strong>가격 정보 없음</strong>'}</span>
         <span class="stationName">${i.name}</span>
         ${watch?`<span class="seen">${i.value?'4월 18일 17:45 확인':'선택한 유종의 기록이 없어요'}</span>`:''}
       </span>
-      <span class="distance">${watch?'':icon('route',14,true)}${(i.meters/1000).toFixed(1)}km</span>
-    </${type}>
+      ${s.located?`<span class="distance">${watch?'':icon('route',14,true)}${(i.meters/1000).toFixed(1)}km</span>`:''}
+    </button>
     <button class="bookmark" data-do="save:${i.id}" aria-pressed="${saved}" aria-label="${i.name} 관심 ${saved?'해제':'저장'}">${icon('save',24,saved)}</button>
   </div>`
 }
 const tabs = [['near','주변','pump'],['watch','관심','save'],['prefs','설정','settings']]
 function navigation(s) {
-  return `<nav class="tabs" aria-label="주요 화면" ${s.sheet?'inert':''}>${tabs.map(([key,title,glyph])=>`<button data-do="tab:${key}" aria-label="${title}" title="${title}" ${key==='watch'&&!s.located?'disabled aria-description="위치 확인 후 사용할 수 있어요"':''} ${key===s.tab?'aria-current="page"':''}><span>${icon(glyph,26,s.tab===key)}</span></button>`).join('')}</nav>`
+  return `<nav class="tabs" aria-label="주요 화면" ${s.sheet?'inert':''}>${tabs.map(([key,title,glyph])=>`<button data-do="tab:${key}" aria-label="${title}" title="${title}" ${key===s.tab?'aria-current="page"':''}><span>${icon(glyph,26,s.tab===key)}</span></button>`).join('')}</nav>`
 }
 function filters(s) {
   return `<div class="filters">${['fuel','radius','brand'].map(k=>`<button data-do="sheet:${k}" aria-label="${catalog[k][0]} ${choice(s,k)}" aria-haspopup="dialog"><span>${k==='brand'&&!s.brand?'전체 브랜드':choice(s,k)} ${icon('down',15)}</span></button>`).join('')}</div>`

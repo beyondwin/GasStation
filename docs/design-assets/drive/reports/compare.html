@@ -3,16 +3,62 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>주유주유소 · 시안과 Android 화면 44쌍</title>
+  <title>주유주유소 · Android 화면 변경 전후</title>
   <link rel="stylesheet" href="reports.css">
 </head>
 <body>
   <a class="up" href="#top">맨 위 ↑</a>
   <header id="top">
+    <strong>주유주유소　/　Android 17 · demo</strong>
+    <h1>달라진 화면 비교</h1>
+    <p>왼쪽은 12월 12일, 오른쪽은 12월 13일에 촬영했습니다. 저장한 주유소 수와 정렬은 장면별로 다릅니다.</p>
+    <a href="index.html">← Android 사용 안내</a>
+    <a href="#original">승인 시안과 구현 44쌍 ↓</a>
+  </header>
+  <h2>주변 가격과 관심 주유소</h2>
+  <section class="pairs">
+    <article>
+      <div><b>거리순 요약</b><p>최저가 주유소와 거리, 주유량별 차액을 표시합니다.</p></div>
+      <small>이전 · 2d9b72e</small><small>현재 · e20ef3f</small>
+      <a href="../evidence/walkthrough/42.webp"><img alt="거리순 요약 이전" loading="lazy" src="../evidence/walkthrough/42.webp"></a>
+      <a href="../evidence/current/near.webp"><img alt="거리순 요약 현재" loading="lazy" src="../evidence/current/near.webp"></a>
+    </article>
+    <article>
+      <div><b>반경 4km</b><p>가상 주유소 두 곳이 포함돼 44곳에서 46곳으로 늘었습니다.</p></div>
+      <small>이전 · 2d9b72e</small><small>현재 · e20ef3f</small>
+      <a href="../evidence/walkthrough/24.webp"><img alt="반경 4km 이전" loading="lazy" src="../evidence/walkthrough/24.webp"></a>
+      <a href="../evidence/current/four.webp"><img alt="반경 4km 현재" loading="lazy" src="../evidence/current/four.webp"></a>
+    </article>
+    <article>
+      <div><b>관심 정렬</b><p>저장순과 가격순을 전환하고 가격을 확인한 곳의 수를 볼 수 있습니다.</p></div>
+      <small>이전 · 2d9b72e</small><small>현재 · e20ef3f</small>
+      <a href="../evidence/walkthrough/44.webp"><img alt="관심 정렬 이전" loading="lazy" src="../evidence/walkthrough/44.webp"></a>
+      <a href="../evidence/current/sorted.webp"><img alt="관심 정렬 현재" loading="lazy" src="../evidence/current/sorted.webp"></a>
+    </article>
+    <article>
+      <div><b>관심 해제</b><p>해제 직후 실행 취소로 되돌릴 수 있습니다.</p></div>
+      <small>이전 · 2d9b72e</small><small>현재 · e20ef3f</small>
+      <a href="../evidence/walkthrough/45.webp"><img alt="관심 해제 이전" loading="lazy" src="../evidence/walkthrough/45.webp"></a>
+      <a href="../evidence/current/undo.webp"><img alt="관심 해제 현재" loading="lazy" src="../evidence/current/undo.webp"></a>
+    </article>
+    <article>
+      <div><b>야간 모드</b><p>주유량과 이동 비용 제외 안내를 함께 표시합니다.</p></div>
+      <small>이전 · 2d9b72e</small><small>현재 · e20ef3f</small>
+      <a href="../evidence/walkthrough/47.webp"><img alt="야간 모드 이전" loading="lazy" src="../evidence/walkthrough/47.webp"></a>
+      <a href="../evidence/current/dark-near.webp"><img alt="야간 모드 현재" loading="lazy" src="../evidence/current/dark-near.webp"></a>
+    </article>
+    <article>
+      <div><b>큰 글자</b><p>이전 주변 화면은 320dp, 현재 주변 화면은 360dp에서 글자를 200%로 키웠습니다.</p></div>
+      <small>이전 · 2d9b72e</small><small>현재 · e20ef3f</small>
+      <a href="../evidence/walkthrough/57.webp"><img alt="큰 글자 이전" loading="lazy" src="../evidence/walkthrough/57.webp"></a>
+      <a href="../evidence/current/large.webp"><img alt="큰 글자 현재" loading="lazy" src="../evidence/current/large.webp"></a>
+    </article>
+  </section>
+  <header id="original">
     <strong>주유주유소　/　Android 17 · API 37　/　2d9b72e</strong>
-    <h1>시안과 Android 화면 44쌍</h1>
-    <p>왼쪽은 승인 시안입니다. 오른쪽 26개는 이번에 촬영한 화면이고, 18개는 앱 조작으로 재현하지 못해 저장소의 Compose 테스트 이미지를 사용했습니다. 테스트 이미지에는 시스템 표시줄과 하단 탭이 없을 수 있습니다.</p>
-    <a href="index.html">← 실촬영 96장</a>
+    <h2>12월 12일 승인 시안과 구현 44쌍</h2>
+    <p>왼쪽은 승인 시안입니다. 오른쪽 26개는 당시 촬영한 화면이고, 18개는 앱 조작으로 재현하지 못해 저장소의 Compose 테스트 이미지를 사용했습니다. 테스트 이미지에는 시스템 표시줄과 하단 탭이 없을 수 있습니다.</p>
+    <a href="index.html#history">← 실촬영 96장</a>
   </header>
   <h2>에뮬레이터에서 직접 확인한 상태 26개</h2>
   <section class="pairs">
@@ -179,7 +225,7 @@
       <div><b>11　noAddress</b><p>주소 대신 현재 위치 주변 표시</p></div>
       <small>승인 시안</small><small>Compose 테스트</small>
       <a href="../evidence/reference/noAddress.png"><img alt="noAddress 시안" loading="lazy" src="../evidence/reference/noAddress.png"></a>
-      <a href="../../../../feature/station-list/src/test/snapshots/noAddress.png"><img alt="noAddress Compose 테스트" loading="lazy" src="../../../../feature/station-list/src/test/snapshots/noAddress.png"></a>
+      <a href="../evidence/archive/noAddress.png"><img alt="noAddress Compose 테스트" loading="lazy" src="../evidence/archive/noAddress.png"></a>
     </article>
     <article>
       <div><b>16　locWait</b><p>위치 확인 지연과 재시도</p></div>
@@ -203,7 +249,7 @@
       <div><b>20　stale</b><p>이전 가격과 마지막 갱신 시각</p></div>
       <small>승인 시안</small><small>Compose 테스트</small>
       <a href="../evidence/reference/stale.png"><img alt="stale 시안" loading="lazy" src="../evidence/reference/stale.png"></a>
-      <a href="../../../../feature/station-list/src/test/snapshots/stale.png"><img alt="stale Compose 테스트" loading="lazy" src="../../../../feature/station-list/src/test/snapshots/stale.png"></a>
+      <a href="../evidence/archive/stale.png"><img alt="stale Compose 테스트" loading="lazy" src="../evidence/archive/stale.png"></a>
     </article>
     <article>
       <div><b>21　timeout</b><p>시간 초과 안내와 재시도</p></div>
@@ -215,7 +261,7 @@
       <div><b>23　observe</b><p>이전 가격 위에 관찰 실패와 재시도</p></div>
       <small>승인 시안</small><small>Compose 테스트</small>
       <a href="../evidence/reference/observe.png"><img alt="observe 시안" loading="lazy" src="../evidence/reference/observe.png"></a>
-      <a href="../../../../feature/station-list/src/test/snapshots/observe.png"><img alt="observe Compose 테스트" loading="lazy" src="../../../../feature/station-list/src/test/snapshots/observe.png"></a>
+      <a href="../evidence/archive/observe.png"><img alt="observe Compose 테스트" loading="lazy" src="../evidence/archive/observe.png"></a>
     </article>
     <article>
       <div><b>24　cachedEmpty</b><p>저장된 결과 0곳과 관찰 오류 함께 표시 · Android 기본 조건</p></div>
@@ -233,19 +279,19 @@
       <div><b>26　mapFail</b><p>지도 실행 실패 안내와 기존 목록</p></div>
       <small>승인 시안</small><small>Compose 테스트</small>
       <a href="../evidence/reference/mapFail.png"><img alt="mapFail 시안" loading="lazy" src="../evidence/reference/mapFail.png"></a>
-      <a href="../../../../feature/station-list/src/test/snapshots/mapFail.png"><img alt="mapFail Compose 테스트" loading="lazy" src="../../../../feature/station-list/src/test/snapshots/mapFail.png"></a>
+      <a href="../evidence/archive/mapFail.png"><img alt="mapFail Compose 테스트" loading="lazy" src="../evidence/archive/mapFail.png"></a>
     </article>
     <article>
       <div><b>27　toggleFail</b><p>관심 저장 실패 안내와 기존 북마크</p></div>
       <small>승인 시안</small><small>Compose 테스트</small>
       <a href="../evidence/reference/toggleFail.png"><img alt="toggleFail 시안" loading="lazy" src="../evidence/reference/toggleFail.png"></a>
-      <a href="../../../../feature/station-list/src/test/snapshots/toggleFail.png"><img alt="toggleFail Compose 테스트" loading="lazy" src="../../../../feature/station-list/src/test/snapshots/toggleFail.png"></a>
+      <a href="../evidence/archive/toggleFail.png"><img alt="toggleFail Compose 테스트" loading="lazy" src="../evidence/archive/toggleFail.png"></a>
     </article>
     <article>
       <div><b>28　removeFail</b><p>해제 실패 안내와 저장한 행 유지</p></div>
       <small>승인 시안</small><small>Compose 테스트</small>
       <a href="../evidence/reference/removeFail.png"><img alt="removeFail 시안" loading="lazy" src="../evidence/reference/removeFail.png"></a>
-      <a href="../../../../feature/watchlist/src/test/snapshots/watchlist-remove-failure.png"><img alt="removeFail Compose 테스트" loading="lazy" src="../../../../feature/watchlist/src/test/snapshots/watchlist-remove-failure.png"></a>
+      <a href="../evidence/archive/watchlist-remove-failure.png"><img alt="removeFail Compose 테스트" loading="lazy" src="../evidence/archive/watchlist-remove-failure.png"></a>
     </article>
     <article>
       <div><b>33　watchLoad</b><p>관심 조회 대기 안내</p></div>

@@ -70,7 +70,7 @@
       "kind": "contract",
       "owner": "Android 디자인 기준과 브라우저 시안",
       "authoritativeSources": ["docs/design-assets/drive/PRODUCT.md", "docs/design-assets/drive/index.html", "core/designsystem/src/main"],
-      "reviewTriggers": ["승인 시안 또는 디자인 시스템 변경"],
+      "reviewTriggers": ["승인 시안 또는 디자인 시스템 변경", "웹 체험 동작 또는 데모 데이터 변경"],
       "verificationScope": "scripts/agent/verify.sh docs 실행 후 시안과 앱의 기본값 및 화면 차이를 확인"
     },
     {
@@ -94,7 +94,7 @@
       "kind": "evidence",
       "owner": "화면 상태별 재현 방법과 테스트",
       "authoritativeSources": ["docs/design-assets/drive/PLAN.md", "docs/design-assets/drive/reports/compare.html", "docs/design-assets/drive/evidence/reference"],
-      "reviewTriggers": ["비교 화면 또는 재현용 테스트 변경"],
+      "reviewTriggers": ["비교 화면 또는 재현용 테스트 변경", "README 이미지·화면 안내서·조작 영상 교체"],
       "verificationScope": "scripts/agent/verify.sh docs 실행 후 상태별 캡처 번호와 테스트 함수를 대조"
     },
     {

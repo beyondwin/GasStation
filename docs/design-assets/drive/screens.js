@@ -17,7 +17,7 @@ const notices={
 }
 function scene(id='near') {
   const s={tab:'near',case:id,detail:'',sheet:'',message:notices[id]||'',located:!blocked.includes(id),
-    radius:0,fuel:0,brand:0,sort:1,map:0,saved:['A0009835','A0000866','A0009861','A0009905','DEMO-RTO-001']}
+    radius:0,fuel:0,brand:0,sort:1,map:0,litres:40,watchPrice:false,undo:null,saved:['A0000866','A0009861','A0009906','A0009835','DEMO-RTO-001']}
   if(['watch','noSaved','missing','noPrice','watchLoad','watchFail','removeFail'].includes(id))s.tab='watch'
   if(['prefs','prefLoad','prefFail','saving','saveFail',...Object.keys(catalog)].includes(id))s.tab='prefs'
   if(Object.hasOwn(catalog,id))s.detail=id
@@ -73,20 +73,26 @@ function loading(text) {
 function summary(s,items){
   const low=Math.min(...items.map(i=>i.value))
   const avg=average(items),tie=items.filter(i=>i.value===low).length>1
-  return `<div class="summary"><div>
-    <div class="fuelLabel">${choice(s,'fuel')} ${tie?'공동 ':''}최저가</div>
+  const target=items.filter(i=>i.value===low).sort((a,b)=>a.meters-b.meters||a.id.localeCompare(b.id))[0]
+  return `<button class="lowest" data-do="jump:${target.id}" title="최저가 주유소로 이동">
+    <span class="summary"><span>
+    <span class="fuelLabel">${choice(s,'fuel')} ${tie?'공동 ':''}최저가</span>
     ${price(low,'원/L')}
-    ${items.length===1?'<div class="avg">검색 결과 1곳</div>':`<div class="avg">평균 ${won(avg)}${avg>low?`<b>${won(avg-low)} 저렴</b>`:''}</div>`}
-    </div>${art('station')}</div>`
+    ${items.length===1?'<span class="avg">검색 결과 1곳</span>':`<span class="avg">평균 ${won(avg)}${avg>low?`<b>${won(avg-low)} 저렴</b>`:''}</span>`}
+    </span>${art('station')}</span>
+    <span class="cheapest">${target.name} · ${(target.meters/1000).toFixed(1)}km ↓</span>
+  </button>
+  ${items.length>1?`<button class="volume" data-do="volume"><b>${s.litres}L 변경 · 평균 대비 ${won((avg-low)*s.litres)} 절약</b><span>이동 비용 제외</span></button>`:''}`
 }
 function nearby(s) {
   const items=query(s)
   const refreshButton=`<button class="refreshBtn" data-do="refresh" aria-label="새로고침" ${s.case==='refresh'?'disabled':''}>${icon('refresh',22)}</button>`
   if(s.case==='loading')return bar('주변 주유소')+loading('주변 주유소를 찾고 있어요')
   if(guides[s.case]&&s.case!=='empty')return bar('주변 주유소')+guide(s.case)
-  const area=s.case==='noAddress'?'현재 위치 주변':s.case==='approx'?'서울 강남구':'강남역 2번 출구'
+  const area=s.case==='noAddress'?'현재 위치 주변':s.case==='approx'?'서울 강남구':'서울특별시 역삼동'
   return `<div class="sunlit">
     ${bar(`<span class="location">${icon('pin',22,true)}${area}</span>`,refreshButton)}
+    <p class="example">고정 예시 가격 · 4월 18일 데모 자료</p>
     ${items.length?summary(s,items):''}
   </div><div class="paper">
     <div class="quickFilters">${filters(s)}</div>
@@ -98,14 +104,17 @@ function nearby(s) {
 function watchlist(s) {
   const items=query(s,true)
   const avg=average(items)
-  const head=bar(`관심 주유소 <span class="count">${items.length}</span>`)
+  const priced=items.filter(i=>i.value!=null).length
+  const head=bar(`관심 주유소 <span class="count">${items.length}</span>`,
+    items.length>1?`<button class="watchSort" data-do="watchSort">${s.watchPrice?'가격순':'저장순'}</button>`:'')
   if(s.case==='watchLoad')return bar('관심 주유소')+loading('관심 주유소를 불러오고 있어요')
   if(s.case==='watchFail')return bar('관심 주유소')+guide('watchFail')
   if(!items.length)return head+guide('noSaved')
   return head+`<section class="watchSummary">
     <div><strong>${choice(s,'fuel')} 평균</strong>
     ${avg?price(avg,'원/L'):'<b>가격 정보 없음</b>'}
-    <span>${avg?'최근 확인 4월 18일 17:45':'아직 확인한 기록이 없어요'}</span></div>${art('bookmark')}
+    <span class="coverage">저장 ${items.length}곳 중 가격 확인 ${priced}곳 · 오래됨 0곳</span>
+    <span>${avg?'고정 예시 · 4월 18일 17:45 기준':'아직 확인한 기록이 없어요'}</span></div>${art('bookmark')}
     </section><div class="rows">${items.map(i=>stationRow(i,s,true)).join('')}</div>`
 }
 function preference(s,key){
@@ -135,6 +144,6 @@ function screen(s,dark=false,large=false){
     ${showNav?navigation(s):''}
     <div class="gesture" aria-hidden="true"></div>
     ${s.sheet?sheet(s):''}
-    ${s.message?`<div class="snack" role="status"><span>${s.message}</span><button data-do="dismiss" aria-label="닫기">${icon('close',18)}</button></div>`:''}
+    ${s.message?`<div class="snack" role="status"><span>${s.message}</span>${s.undo?'<button class="undo" data-do="undo">실행 취소</button>':''}<button data-do="dismiss" aria-label="닫기">${icon('close',18)}</button></div>`:''}
   </div>`
 }

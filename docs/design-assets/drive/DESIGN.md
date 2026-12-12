@@ -2,22 +2,22 @@
 
 **한눈에 가격, 한 번에 길찾기.** 주유소에 들어가기 전 가장 먼저 확인하는 가격표와 지도 앱에서 보는 길찾기 화살표를 브랜드의 출발점으로 삼았다. 한 방울 안의 빈 공간이 진행 방향을 가리킨다.
 
-[브라우저에서 시안 열기](https://gasstation-demo.vercel.app/) · [시안 원본](index.html) · [앱 구현 계획](PLAN.md) · [19쪽 PDF](GasStation-Design.pdf) · [미리보기](preview.png) · [앱 아이콘 원본](assets/mark.svg) · [제품 기준](PRODUCT.md)
+[브라우저에서 시안 열기](https://gasstation-demo.vercel.app/) · [시안 원본](index.html) · [앱 구현 계획](PLAN.md) · [현재 화면 안내서](GasStation-Guide.pdf) · [승인 당시 19쪽 PDF](GasStation-Design.pdf) · [미리보기](preview.png) · [앱 아이콘 원본](assets/mark.svg) · [제품 기준](PRODUCT.md)
 
-2026년 12월 12일 승인한 디자인을 Android 앱의 `demo`와 `prod`에 적용했다. [화면 44종 비교](https://gasstation-demo.vercel.app/reports/compare.html)에서 시안과 구현을 나란히 볼 수 있다.
+2026년 12월 12일 승인한 디자인을 Android 앱의 `demo`와 `prod`에 적용했다. [변경 전후 6쌍과 승인 시안 44종 비교](https://gasstation-demo.vercel.app/reports/compare.html)에서 시안과 구현을 나란히 볼 수 있다.
 
 ## 검토 순서
 
 1. 위 링크로 시안을 열거나 저장소의 `index.html`을 브라우저에서 연다. ‘기존 화면 비교’에서 주변, 관심, 설정의 전후를 살펴본다. 왼쪽은 각 기능의 테스트 이미지여서 시스템 바와 앱 공통 탐색이 빠져 있다.
 2. 직접 써보기에서 휘발유를 경유로 바꾼 뒤 설정과 관심을 연다. 선택한 유종이 세 곳에 반영된다. 주변으로 돌아와 가격순을 누르면 거리순이 된다.
-3. 주변 행을 누르면 설정한 지도 이름과 목적지가 표시된다. 북마크는 관심 저장 또는 해제만 한다.
+3. 최저가 요약을 눌러 해당 행으로 이동한다. 주유량은 40 → 60 → 20L로 바뀐다. 주변과 관심에서 실제 주유소 행을 누르면 지도 이름과 목적지가 표시된다. 가상 주유소 두 곳은 안내만 표시한다. 관심에서 정렬을 바꾸거나 북마크로 해제한 뒤 실행 취소를 눌러 복원할 수 있다.
 4. 화면 모음에서 위치 권한 거부, 목록 갱신, 이전 결과가 빈 목록, 일부 가격 없음 등 44개 예시를 선택한다. 오류와 대기 화면은 비교를 위해 해당 상태에서 시작한다. 예시를 바꾸면 그 예시의 초기값을 다시 읽는다.
 5. 데스크톱 체험에서는 390×844와 360×800, 100%와 200% 글자, 주간과 야간을 전환할 수 있다. 모바일에서는 브라우저 폭을 쓴다. 선택 창은 바깥이나 닫기 버튼, Esc로 닫을 수 있다.
 
 ## 설계 원칙
 
 - 가격은 같은 열에 두고 거리 옆에는 길찾기 방향을 표시한다. 주변의 행 전체가 외부 지도를 열며 북마크는 별도의 터치 영역을 가진다. 관심에서도 행을 눌러 길찾기를 시작한다. 저장순이 기본이며 가격순으로 바꿀 수 있다. 가격 확인 수, 오래된 가격 수와 개별 시각을 함께 보여 준다.
-- Android에서는 최저가와 주유소 이름·거리를 눌러 해당 행으로 이동한다. 주유량 변경은 별도 터치 영역에서 처리한다. [주간 목록](../../../feature/station-list/src/test/snapshots/populated.png)과 [야간 관심](../../../feature/watchlist/src/test/snapshots/watchlist-five-rows-dark.png)은 현재 앱 테스트에서 생성한다. 아래 브라우저 예시와 비교 자료는 개편 당시 기록이다.
+- Android에서는 최저가와 주유소 이름·거리를 눌러 해당 행으로 이동한다. 주유량 변경은 별도 터치 영역에서 처리한다. [주간 목록](../../../feature/station-list/src/test/snapshots/populated.png)과 [야간 관심](../../../feature/watchlist/src/test/snapshots/watchlist-five-rows-dark.png)은 현재 앱 테스트에서 생성한다. [실제 앱 화면](reports/index.html)과 [24초 영상](evidence/current/demo.mp4)은 2026년 12월 13일 촬영했다.
 - 노란 영역에 현재 위치와 최저가를 놓는다. 필터는 관련 목록 바로 위에 두고, 일반 글자 크기에서는 목록을 내려도 보이게 한다. 설정에는 현재 값을 먼저 보여주고 설명은 선택 화면에 남긴다.
 - 입체 이미지는 위치 안내, 가격 요약, 관심 안내에 한정한다. 정유사 로고의 색과 비율을 유지한다. 목록에서 반복되는 브랜드명은 생략하고 선택 목록에는 이름과 로고를 함께 둔다.
 - ‘최고’, ‘추천’ 대신 어떤 유종의 가격인지, 평균과 얼마나 다른지 알려준다. 이력이 없을 때와 가격이 그대로일 때를 구분한다. 저장된 가격은 갱신 시각을 함께 읽을 수 있게 한다.
@@ -34,8 +34,8 @@
 
 ## 시안과 앱의 경계
 
-- `seed.js`는 저장소의 [강남역 데모 자료](../../../app/src/demo/assets/demo-station-seed.json)에서 2026년 4월 18일의 3개 반경과 5개 유종을 추린 값이다. 가격은 당시의 예시다. 거리와 직전 대비 변동을 미리 계산했다.
-- 브라우저 시안은 가격순으로 시작하며 관심 주유소 다섯 곳이 미리 저장돼 있다. Android 데모의 초기 정렬은 거리순이고 관심 목록은 비어 있다.
+- `seed.js`는 저장소의 [강남역 데모 자료](../../../app/src/demo/assets/demo-station-seed.json)에서 2026년 4월 18일의 3개 반경과 5개 유종을 추린 값이다. 가격은 당시의 예시다. 거리는 미리 계산했고 가상 주유소 두 곳은 3·4·5km 모두에 포함된다. 웹의 직전 대비 변동은 예시이며 확인 시각은 시드 기준으로 고정된다.
+- 브라우저 시안은 가격순으로 시작하며 관심 주유소 다섯 곳이 미리 저장돼 있다. 웹에서 위치를 허용하기 전에는 관심 목록에서 거리를 숨긴다. Android 데모의 초기 정렬은 거리순이고 관심 목록은 비어 있다.
 - 브라우저에서는 위치 권한, GPS, 캐시, 대기, 저장, 지도 연결을 화면으로만 재현한다. Android의 위치 권한 창은 [조작 기록 03번](https://gasstation-demo.vercel.app/reports#s0), 글자 크기별 화면은 [레이아웃 비교](LAYOUT.md), 접근성과 성능 측정 결과는 [검증 일지](PROGRESS.md)에 있다.
 - `app.css`, `components.js`, `screens.js`는 앱 시안이고 `studio.css`, `studio.js`는 제안서와 조작부다. 원본 로고와 비교용 이미지는 저장소 파일을 참조한다.
 - 입체 그림 세 점은 이번 시안용으로 생성했다. [Pretendard](https://github.com/orioncactus/pretendard)와 [Manrope](https://github.com/googlefonts/manrope)의 라이선스는 [Pretendard 원문](assets/pretendard-LICENSE.txt), [Manrope 원문](assets/manrope-LICENSE.txt)에 있다.

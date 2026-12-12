@@ -29,3 +29,18 @@ a:hover img { outline: 2px solid #ffcd00; }
   body { padding: 12px 3% 60px; }
   figcaption { font-size: 14px; }
 }
+
+header[id]:not(#top) { margin-top: 60px; background: #e4e7ec; }
+header h2 { margin-top: 6px; }
+.chapter > strong { display: none; }
+@media print {
+  @page { size: A4 landscape; margin: 0; }
+  body:has(.chapter) { padding: 0; background: white; }
+  body:has(.chapter) > :not(.chapter) { display: none; }
+  .chapter { padding: 11mm 14mm 0; break-after: page; }
+  .chapter > strong { display: block; border-left: 8px solid #ffdc00; padding-left: 12px; font-size: 13px; }
+  .chapter h2 { margin: 10px 0 0; font-size: 29px; }
+  .chapter p { margin: 0 0 16px; }
+  .chapter section { grid-template-columns: repeat(4,1fr); gap: 7mm; }
+  .chapter figcaption { font-size: 15px; }
+}
