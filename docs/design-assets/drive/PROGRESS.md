@@ -2,7 +2,9 @@
 
 기준은 main 5c37a85, 전용 브랜치는 redesign/drive. 승인 원본은 4716bbd에 보존했다. 각 단계의 구현과 검증 결과는 구분해 기록한다.
 
-[조작 기록 96장](WALKTHROUGH.md) · [데모 영상 39초](evidence/walkthrough/demo.mp4) · [최신 44종 대조](EVIDENCE.md)
+[에뮬레이터 조작 기록 96장](https://gasstation-demo.vercel.app/reports) · [시안과 Android 화면 44쌍](https://gasstation-demo.vercel.app/reports/compare.html) · [상태별 재현 방법](EVIDENCE.md)
+
+오프라인에서는 저장소를 내려받아 [조작 기록](reports/index.html)이나 [비교 화면](reports/compare.html)을 브라우저에서 연다. [39초 데모 영상](evidence/walkthrough/demo.mp4)은 가격순 상위 세 곳을 저장하는 과정을 별도로 녹화했다.
 
 ## 1. 기준과 조건 초기화
 
@@ -46,11 +48,11 @@
 
 ## 8. 통합 검수
 
-- [시안과 Android 44쌍](EVIDENCE.md)과 [글자 크기·기기 폭·언어별 실화면](LAYOUT.md)을 분리했다. API 37에서 demo 17개와 prod 프록시 모드 2개를 직접 촬영했다. 나머지 25개는 데이터와 오류 상태를 재현하는 실제 Compose 테스트의 결과다. 가격·주소·저장 순서·갱신 시각은 각 데이터 경로를 유지한다.
+- [첫 검수 자료](EVIDENCE.md#첫-검수-자료)와 [글자 크기·기기 폭·언어별 실화면](LAYOUT.md)을 분리했다. API 37에서 demo 17개와 prod 프록시 모드 2개를 직접 촬영했다. 나머지 25개는 데이터와 오류 상태를 재현하는 실제 Compose 테스트의 결과다. 가격·주소·저장 순서·갱신 시각은 각 데이터 경로를 유지한다.
 - 독립 디자인 검수에서 위치 동기화 전 권한 안내 노출, 3버튼 대비, 다섯 번째 관심 행 잘림, 빈 캐시 재시도 중복, 오류 안내 모양, 영문 단위, 야간 텍스트 대비를 수정했다. 단위와 가격의 영어 표기 및 전체 브랜드 선택 항목을 보완했다. 빈 결과에서 조건 초기화와 재시도가 서로 다른 동작이면 둘 다 유지한다.
 - 독립 코드 검수에서 설정 화면이 멈춘 동안 도착하는 저장 결과를 보존했다. 위치 접근이 바뀌면 전환 애니메이션에서 이전 주소를 제거한다. 48a3082에서 저장된 관심 원점과 외부 지도 명령의 출발점을 다시 검증한다. 목적지는 유지한다.
 - API 37에서 고정 여백이 있는 스플래시가 배경색만 남기는 현상을 재현했다. 승인 벡터 두 개를 하나의 뷰포트에 배치해 크기가 줄어도 함께 표시한다. 위치 전환 테스트에서 스냅샷 변경을 전달한 뒤 종료 애니메이션이 끝나기 전인 32ms에 기존 주소가 사라졌는지 확인한다.
-- Lint가 지적한 창 크기 계산을 실제 Compose 창 기준으로 고쳤고 가격 상승·하락은 Android 수량 리소스를 쓴다. 골든 기록은 모듈별로 분리했다. 변경 전 기준은 5c37a85와 1단계 원본에 보존했다.
+- Lint가 지적한 창 크기 계산을 실제 Compose 창 기준으로 고쳤고 가격 상승·하락은 Android 수량 리소스를 쓴다. 골든 기록은 모듈별로 분리했다. 변경 전 기준은 5c37a85와 1단계 원본에 보존했다. [교체 전 오류 화면](originals/obsolete-error.png)도 별도로 보관했다.
 
 ### 구현 이력
 
@@ -96,8 +98,12 @@
 
 [03번 위치 권한 창](evidence/walkthrough/03.webp)은 같은 데모 APK로 Android 14(API 34) 에뮬레이터에서 다시 촬영했다. 화면 폭은 411dp이고 노란색 시스템 테마를 적용했다. [65번](evidence/walkthrough/65.webp)은 Android 17에서 촬영한 원본이다.
 
-- `2d9b72e`에서 전용 API 37 에뮬레이터로 [조작 과정 96장](WALKTHROUGH.md)과 [데모 영상](evidence/walkthrough/demo.mp4)을 기록했다. `scripts/agent/verify.sh auto`가 통과했고 이 세션의 Android 충돌 로그는 비어 있었다.
+커밋 `2d9b72e`를 Android 17(API 37) 에뮬레이터에서 실행했다. 기본 조건은 한국어·360×800dp·글자 100%다. [53–62번](https://gasstation-demo.vercel.app/reports#s5)은 한국어 320dp·글자 200%, [94–96번](https://gasstation-demo.vercel.app/reports#s9)은 영어 430dp에서 촬영했다. [64–81번](https://gasstation-demo.vercel.app/reports#s7)은 `prodDebug` 로컬 프록시를 사용했고 나머지는 강남역 고정 좌표와 [데모 가격](../../../app/src/demo/assets/demo-station-seed.json)을 쓰는 `demoDebug`다.
+
+- `scripts/agent/verify.sh auto`가 통과했고 이 세션의 Android 충돌 로그는 비어 있었다.
+- [위치 권한 요청](https://gasstation-demo.vercel.app/reports#s0)에서 시안의 `permission`에 대응하는 화면은 앱 안내(02번)다. [앱 코드](../../../feature/station-list/src/main/kotlin/com/gasstation/feature/stationlist/StationListRoute.kt)가 정확한 위치와 대략적인 위치 권한을 함께 요청하면 [Android 권한 창](https://developer.android.com/develop/sensors-and-location/location/permissions/runtime?hl=ko)이 열린다(03·65번). 두 번 거부한 뒤 앱 설정에서 다시 허용했다.
 - 첫 검수에서 테스트로 비교했던 7개 상태를 기기에서 더 확인했다. [44종 대조](EVIDENCE.md)는 demo 24개, prod 로컬 프록시 2개, Roborazzi 18개로 구성된다. Android의 위치 권한 창과 Google Play 화면은 앱 디자인 상태 수에서 제외했다.
-- demo에서 유종 5개, 반경 3개, 브랜드 전체와 개별 항목 8개를 선택했다. 91–93번에서 조건 초기화 후 가격순·네이버지도·관심 3곳이 유지됐다. 데모 프로세스를 다시 시작하면 기본값으로 돌아가는 동작도 별도로 확인했다.
+- [관심 목록](https://gasstation-demo.vercel.app/reports#s1)에는 가격순 1·2·3·5·6번째 주유소를 저장했다. 경유 가격이 한 곳에 없고 LPG 가격이 다섯 곳 모두 없어도 목록에는 다섯 곳이 남았다.
+- demo에서 유종 5개, 반경 3개, 브랜드 전체와 개별 항목 8개를 선택했다. 91–93번에서 조건 초기화 후 가격순·네이버지도·관심 3곳이 유지됐다. [데모 프로세스를 다시 시작](https://gasstation-demo.vercel.app/reports#s3)하면 [시작 코드](../../../app/src/demo/kotlin/com/gasstation/startup/DemoSeedStartupHook.kt)가 기본 설정과 빈 관심 목록을 복원한다. 새로고침 버튼을 누르거나 목록을 아래로 당기면 같은 진행 화면이 나타났다.
 - prod에서는 위치 서비스를 다시 켜고 조회 실패 후 재시도를 눌렀다. 강제 종료 [전](evidence/walkthrough/73.webp)과 [후](evidence/walkthrough/74.webp)에 반경 5km·경유·네이버지도가 같았다. 운영 API 응답과 prod 관심 목록의 재시작 후 복원은 이 세션에서 확인하지 못했다.
-- 네이버지도 미설치 시 [Google Play로 이동](evidence/walkthrough/36.webp)했다. 실제 지도 앱의 길안내와 스토어 연결까지 실패하는 경우는 기기에서 재현하지 않았다.
+- 네이버지도 미설치 시 [Google Play로 이동](evidence/walkthrough/36.webp)했다. 실제 길안내는 확인하지 못했다. 지도 연결 실패 안내(`mapFail`)는 [Compose 테스트](EVIDENCE.md#저장과-지도-연결)에서 확인했다.

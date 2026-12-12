@@ -4,7 +4,7 @@
 
 [브라우저에서 시안 열기](https://gasstation-demo.vercel.app/) · [시안 원본](index.html) · [앱 구현 계획](PLAN.md) · [19쪽 PDF](GasStation-Design.pdf) · [미리보기](preview.png) · [앱 아이콘 원본](assets/mark.svg) · [제품 기준](PRODUCT.md)
 
-2026년 12월 12일 승인한 디자인을 Android 앱의 `demo`와 `prod`에 적용했다. [화면 44종 비교](EVIDENCE.md)에서 시안과 구현을 나란히 볼 수 있다.
+2026년 12월 12일 승인한 디자인을 Android 앱의 `demo`와 `prod`에 적용했다. [화면 44종 비교](https://gasstation-demo.vercel.app/reports/compare.html)에서 시안과 구현을 나란히 볼 수 있다.
 
 ## 검토 순서
 
@@ -35,6 +35,6 @@
 
 - `seed.js`는 저장소의 [강남역 데모 자료](../../../app/src/demo/assets/demo-station-seed.json)에서 2026년 4월 18일의 3개 반경과 5개 유종을 추린 값이다. 가격은 당시의 예시다. 거리와 직전 대비 변동을 미리 계산했다.
 - 브라우저 시안은 가격순으로 시작하며 관심 주유소 다섯 곳이 미리 저장돼 있다. Android 데모의 초기 정렬은 거리순이고 관심 목록은 비어 있다.
-- 브라우저에서는 위치 권한, GPS, 캐시, 대기, 저장, 지도 연결을 화면으로만 재현한다. Android의 위치 권한 창은 [조작 기록 03번](WALKTHROUGH.md), 글자 크기별 화면은 [레이아웃 비교](LAYOUT.md), 접근성과 성능 측정 결과는 [검증 일지](PROGRESS.md)에 있다.
+- 브라우저에서는 위치 권한, GPS, 캐시, 대기, 저장, 지도 연결을 화면으로만 재현한다. Android의 위치 권한 창은 [조작 기록 03번](https://gasstation-demo.vercel.app/reports#s0), 글자 크기별 화면은 [레이아웃 비교](LAYOUT.md), 접근성과 성능 측정 결과는 [검증 일지](PROGRESS.md)에 있다.
 - `app.css`, `components.js`, `screens.js`는 앱 시안이고 `studio.css`, `studio.js`는 제안서와 조작부다. 원본 로고와 비교용 이미지는 저장소 파일을 참조한다.
 - 입체 그림 세 점은 이번 시안용으로 생성했다. [Pretendard](https://github.com/orioncactus/pretendard)와 [Manrope](https://github.com/googlefonts/manrope)의 라이선스는 [Pretendard 원문](assets/pretendard-LICENSE.txt), [Manrope 원문](assets/manrope-LICENSE.txt)에 있다.

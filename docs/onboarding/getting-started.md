@@ -33,7 +33,7 @@ APK는 `app/build/outputs/apk/demo/debug/`에 생성된다. Android Studio에서
 
 1. 기기 위치 서비스를 켠다. 앱의 [위치 안내](../design-assets/drive/evidence/walkthrough/02.webp)에서 **위치 권한 요청**을 누르면 [Android 권한 창](../design-assets/drive/evidence/walkthrough/03.webp)이 열린다. 대략적인 위치와 정확한 위치 중 어느 쪽을 허용해도 데모는 강남역 2번 출구를 기준으로 검색한다.
 2. **주변** 탭에 반경 3km 안의 휘발유 판매 주유소 36곳이 거리순으로 표시된다. 주유소 이름을 누르면 기본 지도 앱인 티맵으로 목적지를 보낸다. 티맵을 실행할 수 없으면 스토어에서 앱을 찾는다. 지도 앱은 **설정**에서 바꿀 수 있다.
-3. [데모 영상](../design-assets/drive/evidence/walkthrough/demo.mp4)처럼 가격순으로 바꾼 뒤 처음 세 곳의 북마크를 누른다. 경유로 바꾸고 **관심** 탭을 열면 세 곳 모두 남아 있다. ‘가격 정보 없음’으로 표시된 곳은 평균에서 빠진다.
+3. [데모 영상](https://gasstation-demo.vercel.app/reports/walkthrough.mp4)처럼 가격순으로 바꾼 뒤 처음 세 곳의 북마크를 누른다. 경유로 바꾸고 **관심** 탭을 열면 세 곳 모두 남아 있다. ‘가격 정보 없음’으로 표시된 곳은 평균에서 빠진다.
 4. **주변**에서 LPG와 GS칼텍스를 함께 고르면 검색 결과가 없다. **조건 초기화**를 누르면 휘발유·3km·전체 브랜드로 돌아간다. 정렬 순서와 지도 앱, 관심 목록은 그대로다.
 
 탭을 옮길 때는 설정과 관심 목록이 유지된다. 데모 **프로세스가 새로 시작될 때마다** [DemoSeedStartupHook](../../app/src/demo/kotlin/com/gasstation/startup/DemoSeedStartupHook.kt)이 캐시와 가격 이력을 다시 채우고 관심 목록을 비운다. 설정도 [기본값](../../domain/settings/src/main/kotlin/com/gasstation/domain/settings/model/UserPreferences.kt)으로 돌아간다.
@@ -57,4 +57,4 @@ APK는 `app/build/outputs/apk/demo/debug/`에 생성된다. Android Studio에서
 
 키를 저장소에 커밋하지 않는다. 배포 시 주의할 점은 [키 관리](../security-trade-offs.md)와 [프록시 전환 결정](../adr/2026-05-18-backend-proxy-escalation.md)에 정리했다.
 
-[에뮬레이터 조작 기록](../design-assets/drive/WALKTHROUGH.md)의 73–74번에는 `prod`를 재시작해도 설정이 유지되는 모습이 담겨 있다. 이때는 조회 실패를 재현하기 위해 로컬 프록시 주소를 사용했고, 실시간 가격은 확인하지 않았다.
+[에뮬레이터 조작 기록](https://gasstation-demo.vercel.app/reports#s7)의 73–74번에는 `prod`를 재시작해도 설정이 유지되는 모습이 담겨 있다. 이때는 조회 실패를 재현하기 위해 로컬 프록시 주소를 사용했고, 실시간 가격은 확인하지 않았다.
