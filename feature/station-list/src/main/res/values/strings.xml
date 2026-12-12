@@ -98,4 +98,5 @@
     <string name="station_list_watch_save_failed">관심 상태를 저장하지 못했습니다. 다시 눌러주세요.</string>
     <string name="station_list_observation_failed_title">저장된 목록의 변경을 확인하지 못했습니다.</string>
     <string name="station_list_observation_failed_body">새로고침하거나 다시 시도해주세요.</string>
+    <string name="station_list_reset">조건 초기화</string>
 </resources>

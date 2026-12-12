@@ -25,3 +25,9 @@ data class StationListUiState(
     val lastUpdatedAt: Instant? = null,
     val pendingCommands: List<StationListUiCommand> = emptyList(),
 )
+
+internal val UserPreferences.hasCustomSearchFilters: Boolean
+    get() {
+        val defaults = UserPreferences.default()
+        return searchRadius != defaults.searchRadius || fuelType != defaults.fuelType || brandFilter != defaults.brandFilter
+    }

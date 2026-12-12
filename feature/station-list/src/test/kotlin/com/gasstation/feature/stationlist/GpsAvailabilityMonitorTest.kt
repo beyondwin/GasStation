@@ -199,6 +199,7 @@ private fun stationListViewModelForRouteTest(
         updateSearchRadius = settingsFixture.updateSearchRadius,
         updateFuelType = settingsFixture.updateFuelType,
         updateBrandFilter = settingsFixture.updateBrandFilter,
+        resetSearchFilters = settingsFixture.resetSearchFilters,
         locationStateMachine = locationStateMachine,
         refreshCoordinator = RefreshCoordinator(
             locationStateMachine = locationStateMachine,

@@ -89,7 +89,7 @@ function lab(){
     ${Object.entries(items).map(([k,v])=>`<button data-do="state:${k}" ${k===active?'aria-current="page"':''}>${v}</button>`).join('')}</details>`).join('')}</div>
     </div>`
 }
-const originals=['station-list/src/test/snapshots/populated','watchlist/src/test/snapshots/watchlist-five-rows','settings/src/test/snapshots/settings-overview']
+const originals=['populated','watchlist-five-rows','settings-overview']
 const changes=[
   ['가격이 가장 먼저 보이게','위치와 최저가를 한 영역에 모았습니다. 정렬은 목록 제목 옆으로 옮기고, 모든 행에 반복되던 유종은 상단에 한 번만 표시합니다.'],
   ['저장한 곳을 같은 자리에서 비교','관심 목록도 주변과 같은 열에 가격과 거리를 둡니다. 확인 시각은 각 행에 남겨 가격을 언제 봤는지 알 수 있게 했습니다.'],
@@ -105,7 +105,7 @@ function compare(){
       <small>기존 화면은 기능별 테스트 이미지입니다. 시스템 바와 하단 탭이 빠져 있으며 표시 데이터가 다릅니다.</small>
       ${goLabel('새 화면 체험','try/'+id)}
     </div>
-    <figure><div class="mini"><img alt="기존 ${titles[id]}" src="../../../feature/${originals[comparison]}.png"></div><figcaption>기존</figcaption></figure>
+    <figure><div class="mini"><img alt="기존 ${titles[id]}" src="originals/${originals[comparison]}.png"></div><figcaption>기존</figcaption></figure>
     <figure><div class="mini">${device(id)}</div><figcaption>제안</figcaption></figure>
   </section>`
 }

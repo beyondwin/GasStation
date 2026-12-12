@@ -117,13 +117,15 @@ internal fun FailureState(reason: StationListFailureReason, onAction: (StationLi
 }
 
 @Composable
-internal fun EmptyState(onAction: (StationListAction) -> Unit, modifier: Modifier = Modifier) {
+internal fun EmptyState(uiState: StationListUiState, onAction: (StationListAction) -> Unit, modifier: Modifier = Modifier) {
+    val reset = uiState.preferences?.hasCustomSearchFilters == true
     GasStationGuidanceCard(
         modifier = modifier,
         title = stringResource(R.string.station_list_empty_title),
         body = stringResource(R.string.station_list_empty_body),
-        actionLabel = stringResource(R.string.station_list_retry_action),
-        onAction = { onAction(StationListAction.RetryClicked) },
+        actionEnabled = !uiState.pendingPreferenceWrite,
+        actionLabel = stringResource(if (reset) R.string.station_list_reset else R.string.station_list_retry_action),
+        onAction = { onAction(if (reset) StationListAction.ResetSearchFiltersRequested else StationListAction.RetryClicked) },
     )
 }
 
