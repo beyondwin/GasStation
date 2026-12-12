@@ -79,4 +79,4 @@ Kotlin과 Jetpack Compose로 만든 앱입니다. [18개 모듈][18-module] 중 
 
 ## 버전
 
-[앱 빌드 설정](app/build.gradle.kts)의 버전은 `1.6.0` (`versionCode` 12)입니다. 현재 개발 중인 버전으로, 공개 APK는 [v1.5.0](https://github.com/beyondwin/GasStation/releases/tag/v1.5.0)입니다. [변경 사항](docs/release-notes/2026-12-13-v1.6.0.md)에서 가격 비교와 관심 목록 사용법을 확인하세요. 버전별 변경 내역은 [릴리스 노트](docs/release-notes/README.md)에서 확인하세요.
+[앱 빌드 설정](app/build.gradle.kts)의 버전은 `1.6.0` (`versionCode` 12)입니다. 설치용 데모 APK는 [GitHub Releases](https://github.com/beyondwin/GasStation/releases/latest)에서 받을 수 있습니다. [변경 사항](docs/release-notes/2026-12-13-v1.6.0.md)에서 가격 비교와 관심 목록 사용법을 확인하세요. 버전별 변경 내역은 [릴리스 노트](docs/release-notes/README.md)에서 확인하세요.
