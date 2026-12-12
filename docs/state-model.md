@@ -6,7 +6,7 @@
 
 | 층 | 대표 타입 | 유지 | 역할 |
 | --- | --- | --- | --- |
-| 영속 선호 | `UserPreferences` | 재시작 후에도 | 반경, 유종, 브랜드, 정렬, 지도 앱 |
+| 영속 선호 | `UserPreferences` | `prod`는 재시작 후에도 유지, `demo`는 프로세스 시작 시 초기화 | 반경, 유종, 브랜드, 정렬, 지도 앱 |
 | 목록 위치 | `LocationStateMachine` | ViewModel 동안 | 권한, GPS, 좌표, 주소 |
 | navigation 좌표 | `GasStationNavHost` | navigation graph 동안 | 관심 탭, 거리 기준 |
 | 목록 검색 | `StationSearchOrchestrator` | ViewModel 동안 | query, 캐시, 관찰 결과, 전면 실패 |

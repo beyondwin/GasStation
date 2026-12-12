@@ -47,11 +47,10 @@
 
 ## 헷갈릴 때
 
-- 새 설정: `UserPreferences` → datastore DTO → settings repository → `feature:settings`
-- 설정 쓰기: `domain/settings/usecase/*` → feature
-- 정렬/필터: `domain/station/model/*` → `DefaultStationRepository` → 필요 시 station-list
-- 위치: `domain:location` → `core:location` → station-list
-- 주소를 목록에 연결: station-list가 `StationQuery`를 만든다. `data:station`에 위치 타입을 넣지 않는다
+- 설정을 추가하면 `UserPreferences`, `StoredUserPreferences`, `DefaultSettingsRepository`의 양방향 매핑을 확인한다. 화면은 [설정 유스케이스](../domain/settings/src/main/kotlin/com/gasstation/domain/settings/usecase)를 호출한다.
+- 주변 검색 조건은 `StationQuery`에 둔다. 브랜드 필터와 정렬은 `DefaultStationRepository`가 읽은 결과를 [StationSearchResultAssembler.kt](../data/station/src/main/kotlin/com/gasstation/data/station/StationSearchResultAssembler.kt)에서 조합할 때 적용한다.
+- 위치 의존 방향은 `feature:station-list → domain:location ← core:location`이다. 두 모듈이 같은 계약을 쓰고 `app`이 구현을 연결한다.
+- 주변 목록은 좌표와 설정으로 `StationQuery`를 만든다. `data:station`은 Android 위치 객체나 표시용 주소를 입력받지 않는다.
 - 주소 표시: 정규화는 `AddressLabelNormalizer`, Android 변환은 `core:location`, 배치는 station-list
 - 목록 상태: 요청 세대는 `LocationStateMachine`, 관찰은 orchestrator, 새로고침은 coordinator, 명령 대기열은 queue, 화면 조합은 assembler, 연결만 ViewModel
 - 브랜드 아이콘: `Brand`/`BrandFilter`, `BrandIcon.kt`, `BrandLabels.kt`. 노출 정책은 각 feature

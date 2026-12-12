@@ -35,9 +35,9 @@ flowchart LR
     Data --> Core
 ```
 
-`core:location`은 위치 구현이라 `feature`가 직접 부르지 않는다. 위치는 `feature:station-list -> domain:location -> core:location`이다.
+`feature:station-list`는 `domain:location`의 유스케이스로 위치를 요청한다. `core:location`이 이 계약을 구현하고 `app`이 Hilt로 연결한다.
 
-사용자는 주변에서 가격과 거리를 비교한 뒤 주유소 행을 눌러 외부 지도로 길찾기를 시작한다. 북마크를 누르면 해당 주유소를 저장하고 관심 탭에서 다시 비교할 수 있다.
+주변 목록에서 주유소 행을 누르면 선택한 지도 앱으로 목적지를 보낸다. 북마크를 누르면 관심 목록에 저장한다. 관심 탭에서는 저장한 곳의 가격을 비교하고 저장을 해제할 수 있다.
 
 ## 데이터가 흐르는 길
 
@@ -49,19 +49,23 @@ sequenceDiagram
     participant List as 주변 목록
     participant Location as 위치 상태
     participant Search as 검색 관찰
+    participant Refresh as 새로고침
     participant Store as 저장소
     User->>List: 앱을 연다
     List->>Location: 권한 · GPS · 좌표
-    Location-->>List: 현재 좌표
-    List->>List: 좌표와 검색 조건으로 StationQuery 생성
+    Location-->>List: 사용 가능한 좌표
+    List->>List: 설정과 좌표로 StationQuery 생성
     List->>Search: 현재 조건으로 관찰
-    Search->>Store: 스냅샷 읽기 / 새로고침
-    Store-->>List: 가격 목록
+    Search->>Store: 스냅샷 구독
+    List->>Refresh: 새로고침 요청
+    Refresh->>Store: 현재 검색 조건으로 갱신
+    Store-->>Search: 스냅샷 전달
+    Search-->>List: 관찰한 결과
     User->>List: 관심 저장
     List->>Store: 주유소별 마지막 탭만 반영
 ```
 
-읽기는 `StationSearchOrchestrator`, 쓰기는 `RefreshCoordinator`, 화면 상태는 `StationListStateAssembler`가 맡는다.
+`StationSearchOrchestrator`가 검색 결과를 관찰하고 `RefreshCoordinator`가 위치 획득과 새로고침을 조율한다. `StationListStateAssembler`가 최종 화면 상태를 만든다.
 
 ## 모듈 그래프
 
@@ -121,7 +125,7 @@ flowchart LR
     benchmark["benchmark"] --> app
 ```
 
-그래프는 Gradle `implementation(project(...))`와 benchmark `targetProjectPath`를 따른다. `core:model`은 좌표·거리·가격·브랜드·유종 enum을 공유하므로 network, designsystem, settings가 `domain:station`을 거치지 않고 쓴다. 위치는 `feature:station-list -> domain:location -> core:location`만 탄다. `data:station`은 `core:location`을 모른다.
+화살표는 Gradle의 `implementation(project(...))`, `api(project(...))`와 benchmark의 `targetProjectPath`를 따른다. `feature:station-list`와 `core:location`이 모두 `domain:location`에 의존한다. `data:station`은 위치 구현을 참조하지 않고 `StationQuery`로 좌표를 받는다.
 
 위치 권한과 조회 결과는 `domain:location`의 `LocationPermissionState`, `LocationLookupResult`를 공통 계약으로 쓴다. `core:location` provider와 repository도 이 타입을 직접 사용하고, Android 위치 객체는 구현 경계에서 좌표 값 객체로 바꾼다.
 
@@ -161,7 +165,7 @@ flowchart LR
 
 주유소 행에는 로고만, 브랜드 선택 목록에는 로고와 이름을 함께 표시한다. RTO/RTX/NHO는 `ic_rtx`, ETC는 `ic_etc`를 쓴다. RTO/RTX/NHO의 개별 브랜드 값은 유지하고 필터에서만 `알뜰`로 묶는다.
 
-런처, 단색 아이콘, 시작 화면은 길찾기 화살표를 품은 물방울을 각각 `ic_brand_drop`, `ic_brand_drop_monochrome`, `ic_splash_foreground`로 그린다. `installSplashScreen()`은 `super.onCreate()` 전에 호출한다. 첫 프레임이 준비되면 180ms 동안 아이콘을 1.06배로 키우며 시작 화면을 투명하게 만든다. 시스템 애니메이션이 꺼져 있으면 바로 제거한다. 시작 화면은 권한·seed·네트워크를 기다리지 않는다.
+런처, 단색 아이콘, 시작 화면은 길찾기 화살표를 품은 물방울을 각각 `ic_brand_drop`, `ic_brand_drop_monochrome`, `ic_splash_foreground`로 그린다. `installSplashScreen()`은 `super.onCreate()` 전에 호출한다. 첫 프레임이 준비되면 180ms 동안 아이콘을 1.06배로 키우며 시작 화면을 투명하게 만든다. 시스템 애니메이션이 꺼져 있으면 바로 제거한다. `demo`의 시드 초기화는 `App.onCreate()`에서 끝난다. 시작 화면을 닫기 위해 별도로 권한이나 네트워크 응답을 기다리지 않는다.
 
 ## 런타임
 
@@ -170,7 +174,7 @@ flowchart LR
 1. `GasStationNavHost`가 주변 목록을 연다. 입장만으로 권한 창을 열지 않는다. 버튼이 요청하고, 거부가 반복되면 앱 설정으로 바뀐다.
 2. DataStore 첫 설정값이 오기 전에는 Nearby가 `UserPreferences.default()`를 쓰지 않는다.
 3. 권한, GPS, 좌표, 설정이 준비되면 `StationQuery`가 생긴다. 권한 거부는 demo 좌표나 캐시보다 먼저다.
-4. 읽기는 `StationSearchOrchestrator`가 관찰하고, 쓰기는 `RefreshCoordinator`가 한 번에 하나씩 한다.
+4. `StationSearchOrchestrator`가 현재 조건의 결과를 관찰하고 `RefreshCoordinator`는 한 번에 하나의 새로고침을 관리한다.
 5. 저장소는 마커와 행을 한 트랜잭션으로 읽어 `StationSearchResult`를 만든다. 캐시 정책은 [오프라인 전략](offline-strategy.md)이다.
 6. `StationListStateAssembler`가 최종 `StationListUiState`를 만든다. 본문 순서는 권한 → GPS → 설정 실패/로딩 → 스냅샷 없는 실패/로딩 → 결과다.
 
@@ -215,4 +219,4 @@ TMAP, 카카오맵, 네이버 지도 패키지를 명시한다. 앱이 없으면
 - 주소는 검색 입력이 아니라 표시용이다. 행정동까지만 보여준다.
 - `UserPreferences`는 Proto가 아니라 key-value DataStore다.
 - `StationEvent`는 새로고침, 관심, 비교, 지도, 실패, 재시도다. 로깅 예외가 사용자 흐름을 실패로 바꾸지 않는다.
-- release는 R8 minify를 켠다. 리소스 shrinking은 splash/icon 확인 전까지 보류한다.
+- [앱 빌드 설정](../app/build.gradle.kts)에서 `release`는 코드와 리소스 축소를 모두 켠다. `benchmark`는 이 설정을 상속하고 디버그 키로 서명한다.
