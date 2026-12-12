@@ -1,6 +1,7 @@
 package com.gasstation.feature.watchlist
 
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import com.gasstation.core.designsystem.GasStationTheme
 import com.gasstation.core.model.Brand
@@ -61,9 +62,10 @@ class WatchlistEnglishScreenTest {
                 }
             }
 
-            composeRule.onNodeWithText("Based on Gasoline").assertExists()
+            composeRule.onNodeWithText("Gasoline average").assertExists()
             composeRule.onNodeWithText("Last checked Jul 17, 11:00").assertExists()
-            composeRule.onNodeWithText("Up 14 won · Jul 17, 11:00").assertExists()
+            composeRule.onNodeWithContentDescription("Up 14 won").assertExists()
+            composeRule.onNodeWithText("Checked Jul 17, 11:00").assertExists()
         } finally {
             Locale.setDefault(originalLocale)
             TimeZone.setDefault(originalTimeZone)
@@ -105,7 +107,7 @@ class WatchlistEnglishScreenTest {
             }
         }
 
-        composeRule.onNodeWithText("Based on Diesel").assertExists()
-        composeRule.onNodeWithText("Selected fuel price unavailable").assertExists()
+        composeRule.onNodeWithText("Diesel average").assertExists()
+        composeRule.onNodeWithText("No record for this fuel").assertExists()
     }
 }

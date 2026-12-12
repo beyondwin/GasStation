@@ -31,3 +31,8 @@
 - OS 권한이 변경되는 프레임에서는 이전 좌표와 주소를 가리고 동기화 후에만 위치를 요청한다. API 30 시작 녹화에서 확인한 허용 후 권한 안내 깜박임과 3버튼 대비 문제를 수정했다.
 - 관찰 오류 배너에 관찰만 재개하는 다시 시도 버튼을 추가했다. 빈 캐시와 가격이 있는 캐시를 구분한다. 큰 글자에서 위치 안내와 실패 동작이 잘리지 않도록 스크롤을 지원한다.
 - `./gradlew :feature:station-list:testDebugUnitTest :app:assembleDemoDebug :app:assembleDemoDebugAndroidTest` 통과. 후속으로 권한 동기화 키를 추가했다. 기기 검사는 local-connected 인수를 붙여 재검증한다.
+
+## 6. 관심
+
+- 저장 순서, 가격이 있는 항목의 평균과 확인 시각, 선택 유종의 가격이 빠진 항목을 함께 표시한다. 조회·해제 실패와 빈 화면까지 7종을 확인했다.
+- `./gradlew :feature:watchlist:recordRoborazziDebug` 59개 통과(골든 15개). API 30 3버튼 환경에서 마지막 행 여백이 3dp 잘려 작은 제목 높이를 48dp로 줄이고 360×800 xxhdpi 회귀 검사를 추가했다. 200% 마지막 해제 동작도 확인했다.

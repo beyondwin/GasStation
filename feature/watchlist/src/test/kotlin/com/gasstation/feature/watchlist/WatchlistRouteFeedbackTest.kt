@@ -126,7 +126,7 @@ class WatchlistRouteFeedbackTest {
     }
 
     private fun failRemovalAndAssertFeedback(): Long {
-        composeRule.onNodeWithContentDescription("관심 주유소에서 제거").performClick()
+        composeRule.onNodeWithContentDescription("테스트 주유소 관심 해제").performClick()
         composeRule.onNodeWithText(FAILURE_MESSAGE).assertIsDisplayed()
         composeRule.onNodeWithText("테스트 주유소").assertIsDisplayed()
         return checkNotNull(viewModel.uiState.value.pendingRemovalFailureId)
@@ -141,7 +141,7 @@ class WatchlistRouteFeedbackTest {
     }
 }
 
-private const val FAILURE_MESSAGE = "관심 주유소에서 제거하지 못했습니다. 다시 눌러주세요."
+private const val FAILURE_MESSAGE = "관심 목록에서 지우지 못했어요. 다시 눌러 주세요."
 
 private class FailingRemovalRepository : StationRepository {
     private val summaries = MutableStateFlow(

@@ -153,6 +153,7 @@ class WatchlistItemUiModelTest {
             ),
         )
 
+        assertEquals(WatchlistPriceDeltaTone.Unavailable, item.priceDeltaTone)
         assertEquals(null, item.priceWon)
         assertEquals(null, item.priceLabel)
         assertEquals(null, item.priceNumberLabel)
