@@ -237,7 +237,7 @@ compiler/Test/Roborazzi convention 자체의 TestKit gate와 현재 strict modul
   --warning-mode fail
 ```
 
-API 30과 API 37 emulator에서 cold launch를 녹화하고 기본 animator scale과 0배를 각각 확인합니다. 두 API 모두 shared `ic_brand_drop`을 정적으로 표시하며, API 37은 v31 animated override를 두지 않습니다. 기본 scale은 기존 180ms app-owned exit로 콘텐츠에 연결되고 animations-off는 custom exit residue 없이 즉시 제거되어야 합니다. 최종 evidence는 `app/build/reports/app-icon-refinement/app-icon-api{30,37}-scale{0,1}.mp4`, 같은 이름의 contact sheet, 독립 PNG burst, `launcher-api30.png`, `launcher-api37.png`, `launcher-api37-themed-home.png`가 소유합니다. Adaptive/legacy mask와 themed monochrome에서 물방울이 중앙에 있고 잘리지 않으며 식별 가능해야 합니다.
+API 30과 API 37 emulator에서 cold launch를 녹화하고 기본 animator scale과 0배를 각각 확인합니다. 두 API 모두 `ic_brand_drop`과 동일한 물방울 경로와 한글 로고를 담은 정적 `ic_splash_foreground`를 표시합니다. API 37에는 v31 전용 애니메이션을 두지 않습니다. 기본 scale은 기존 180ms app-owned exit로 콘텐츠에 연결되고 animations-off는 custom exit residue 없이 즉시 제거되어야 합니다. 최종 evidence는 `app/build/reports/app-icon-refinement/app-icon-api{30,37}-scale{0,1}.mp4`, 같은 이름의 contact sheet, 독립 PNG burst, `launcher-api30.png`, `launcher-api37.png`, `launcher-api37-themed-home.png`가 소유합니다. Adaptive/legacy mask와 themed monochrome에서 물방울이 중앙에 있고 잘리지 않으며 식별 가능해야 합니다.
 
 Startup gate는 같은 cold-boot API 37-only 세션에서 pre-runtime commit과 최종 static HEAD를 각각 정확히 10회 측정한 matched pair를 사용합니다. `startupToFirstContent` median의 initial/full 어느 하나도 10%보다 느려지면 실패입니다. 최종 evidence는 `/tmp/gasstation-app-icon-before.json`과 `/tmp/gasstation-app-icon-after.json`이며, 2026-07-28 matched result는 initial 529.93ms → 432.01ms(-18.48%), full 721.12ms → 595.50ms(-17.42%)로 통과했습니다. 첫 비대응 측정은 외부 host 부하와 부팅 세션 차이로 분산이 커졌으므로 gate 판정에 사용하지 않고 별도 진단 JSON으로 보존합니다.
 
@@ -517,6 +517,8 @@ PR과 local changed 판정에는 `-Pgasstation.coverageBaseRef=<40-hex-base>`를
 Baseline 교체는 architecture commit의 exact 40-hex HEAD에서 새 evidence를 생성한 뒤 `verify_coverage.py capture --predecessor-commit <same HEAD>`로 수행합니다. 새 baseline은 그 HEAD의 기존 baseline/policy blob hash를 고정하며 ancestry와 policy lineage를 검증하고 floor 감소 또는 200bp 초과 인상을 거부합니다. 첫 baseline만 predecessor가 없습니다.
 
 2026-10-28 보완의 baseline은 `729bbfb8fb79fc3ee1edb4773480734bb7acd679`에서 측정·capture했다. `ProdSecretsStartupHook`의 임시 누락 키 목록을 실제 선택된 network config 검사로 바꾸면서 `:app|assembly` 실행 가능 라인은 589→586, 분기는 126→130이 됐다. 이 코드 감소와 새 복구 경로의 측정값을 반영했으며 source 제외, coverage policy, 모든 line/branch floor는 변경하지 않았다. 이전 baseline과 policy의 hash는 predecessor로 보존한다.
+
+Drive 변경 후 `dc31f6f`에서 18개 보고서와 20개 단위의 기준을 다시 측정했다. 공통 선택 행을 사용하고 설정 상태를 정리하면서 설정 UI의 실행 가능 줄은 389→257, 상태는 217→183으로 줄었다. 주변 목록 UI는 948→890줄이 됐고 관심 UI와 상태의 클래스는 각각 9→8개, 17→16개가 됐다. 기존 검사에서 실패한 항목은 측정 대상 수 감소뿐이었다. 제외 대상과 정책, 줄·분기 하한을 유지했으며 이전 기준과 정책의 해시는 새 기준에 보존했다.
 
 ## CI 연결
 
