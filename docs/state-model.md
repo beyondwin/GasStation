@@ -21,7 +21,7 @@
 
 ## 영속 선호
 
-원천은 `UserPreferences` 하나다. 저장은 `core:datastore`, 매핑은 `data:settings`. Nearby와 Settings는 DataStore 첫 값이 오기 전에 `UserPreferences.default()`를 쓰지 않는다. default는 새 저장소 fallback과 demo 초기화에만 쓴다.
+원천은 `UserPreferences` 하나다. 저장은 `core:datastore`, 매핑은 `data:settings`. Nearby와 Settings는 DataStore 첫 값이 오기 전에 `UserPreferences.default()`를 쓰지 않는다. 기본값은 새 저장소와 demo 초기화에 쓰고, 설정을 읽은 뒤에는 검색 조건의 변경 여부를 판단하거나 사용자가 조건을 초기화할 때도 쓴다.
 
 포함하는 값: `searchRadius`, `fuelType`, `brandFilter`, `sortOrder`, `mapProvider`.
 
@@ -42,9 +42,15 @@
 
 권한 dialog는 CTA에서만 연다. 거부는 demo 좌표나 캐시보다 먼저다. 정밀 권한이 대략으로 낮아지면 좌표와 주소를 지운다. GPS 꺼짐은 권한 거부와 다른 안내다.
 
-저장소 예외나 예기치 않은 관찰 종료는 현재 session의 `observationFailed`가 된다. 캐시가 있으면 기존 결과와 오류 배너를 함께 보여주고, 없으면 다시 시도할 수 있는 실패 화면을 보여준다. 같은 query의 `RetryClicked`는 관찰만 다시 구독한다. 상단·당겨서 새로고침은 실패한 관찰을 다시 구독한 뒤 위치와 원격 refresh를 진행한다. 캐시 의미는 `hasCachedSnapshot`만 쓴다.
+앱은 관심 탭의 기준 좌표와 함께 위치 권한 수준을 보관한다. 탭 복원과 앱 복귀 시 권한이 달라지면 좌표와 이전 관심 경로를 지운다. 이미 저장된 관심 주유소는 유지된다. 대기하던 지도 명령의 출발점은 실행 당시에도 위치를 사용할 수 있고 좌표가 일치할 때만 전달한다. 목적지와 지도 앱 선택은 유지한다.
+
+저장소 예외나 예기치 않은 관찰 종료는 현재 session의 `observationFailed`가 된다. 캐시가 있으면 기존 결과와 오류 배너를 함께 보여주고, 없으면 다시 시도할 수 있는 실패 화면을 보여준다. `RetryClicked`는 설정 읽기가 실패했으면 설정을 다시 읽고, 검색 관찰이 실패했으면 같은 query를 다시 구독한다. 그 밖에는 위치부터 새로고침한다. 상단·당겨서 새로고침은 실패한 관찰을 다시 구독한 뒤 위치와 원격 refresh를 진행한다. 캐시 의미는 `hasCachedSnapshot`만 쓴다.
 
 Nearby는 권한, GPS, 좌표, 설정이 준비된 뒤에만 `StationQuery`를 만든다. 좌표가 있는 상태에서 반경·유종·브랜드·정렬이 바뀌면 refresh를 다시 요청한다. 브랜드·정렬은 캐시 키가 아니지만 읽기 모델에는 들어간다.
+
+`StationListDecisionSummary`는 현재 조건에 맞는 모든 결과에서 최저가를 찾는다. 거리순에서도 같은 최저가를 보여준다. 결과가 없으면 요약을 숨기고, 한 곳이면 평균과 차액을 생략한다. 두 곳 이상이면 평균을 원 단위로 반올림하고 최저가와의 차액이 양수일 때만 표시한다. 최저가가 같은 곳이 여럿이면 `공동 최저가`라고 표시한다.
+
+빈 결과에서 반경·유종·브랜드 중 하나라도 기본값과 다르면 `조건 초기화`, 같으면 다시 시도를 제공한다. `ResetSearchFiltersRequested`는 `ResetSearchFiltersUseCase`로 3km·휘발유·전체 브랜드를 한 번에 저장한다. 정렬·길찾기 앱·관심 목록은 유지한다. 설정을 읽기 전이거나 이미 기본 조건이면 초기화를 건너뛴다. 주변에서 설정을 쓰는 동안 `pendingPreferenceWrite`로 조건과 정렬의 중복 변경을 막고, 실패하면 저장된 조건을 유지한 채 안내한다.
 
 `StationSearchResult`:
 
@@ -63,13 +69,20 @@ Nearby는 권한, GPS, 좌표, 설정이 준비된 뒤에만 `StationQuery`를 �
 
 ## 관심
 
-별도 세션 리듀서가 없다. 좌표는 `SavedStateHandle`, 유종은 설정 첫 값 이후다. 가격이 없어도 행을 지우지 않고 `선택 유종 가격 없음`을 보여준다. 반경·브랜드·Nearby 정렬은 포함 여부와 순서를 바꾸지 않는다.
+좌표는 `SavedStateHandle`에서 읽고 유종은 설정 첫 값을 기다린다. 저장 시각이 최신인 순서로, 같은 시각이면 주유소 ID 오름차순으로 보여준다. 반경·브랜드·주변 정렬은 포함 여부와 순서를 바꾸지 않는다.
+
+`WatchlistSummaryUiModel`은 저장한 모든 곳을 세고 선택 유종의 가격이 있는 곳만 평균에 넣는다. 가격이 없는 행은 `가격 정보 없음`으로 남기고 모두 없으면 평균을 0원으로 표시하지 않는다. 최근 확인 시각은 각 행의 확인 시각 중 가장 늦은 값이다. 모두 없으면 `아직 확인한 기록이 없어요`를 보여준다.
 
 watch 변경은 station ID별 마지막 의도만 Room에 들어간다. 반복 ON은 처음 `watchedAt`을 지킨다. `WatchToggled`는 `Committed`만 기록한다. 저장·해제 실패는 이전 관심 상태를 유지하고 다시 시도 안내를 보여준다. cancellation은 사용자 오류로 바꾸지 않는다. 관심 화면의 제거 실패 안내는 ViewModel에 ID로 남겨, 화면이 다시 활성화되어 snackbar 표시를 마친 뒤 같은 ID를 확인했을 때만 지운다.
 
 ## 설정
 
-요약과 상세가 같은 ViewModel을 쓴다. 첫 설정값 전에는 Loading만 보여준다. 상세는 저장 성공 뒤에만 돌아간다. 실패하면 이전 값을 유지한다.
+요약과 상세 다섯 곳은 같은 `SettingsViewModel`을 쓴다. 첫 설정값을 기다리는 동안 `Loading`, 읽기에 실패하면 `LoadFailed`를 보여준다. `RetryLoad`는 설정을 다시 구독한다.
+
+`Ready.preferences`는 저장된 값이고 `pendingSelection`은 저장을 요청한 선택지다. 해당 행에만 `저장 중`을 표시하고 중복 선택과 뒤로 가기를 막는다. 저장 중 설정 관찰이 끊기면 쓰기가 끝난 뒤 다시 구독한다.
+
+- 성공하면 저장 결과를 반영하고 `SelectionSaved(section, id)`을 받은 해당 상세에서 요약으로 돌아간다.
+- 실패하면 대기 중인 선택을 지우고 최근에 읽은 설정을 유지한다. `SaveFailed(section, id)`을 받은 해당 상세에서 안내를 보고 다시 선택할 수 있다.
 
 ## UI command
 
