@@ -74,3 +74,18 @@
 - [TalkBack 초점 이동](evidence/platform/talkback.webp)에서 가격을 누르면 행 전체, 북마크를 누르면 별도 버튼이 선택된다. 브랜드 버튼에서 선택 창 제목으로 이동한 뒤 시스템 뒤로가기로 같은 버튼에 초점이 돌아온다. 처음에는 가격에 별도 초점이 잡혀 행 안에서만 가격과 단위의 독립 읽기를 해제했다. API 37에서 TalkBack 서비스를 켜고 확인 후 원복했다. 오디오를 끈 에뮬레이터이므로 실제 발화 품질은 확인하지 못했다.
 - `prodDebug` 기본 direct 구성은 키가 없어 설치 후 `ProdSecretsStartupHook`에서 중단됐다. 이 검사는 유지했다. 별도로 `./gradlew :app:assembleProdDebug -Pgasstation.stationEndpointMode=proxy -Pgasstation.proxyBaseUrl=https://127.0.0.1:18443/`로 빌드한 뒤 같은 에뮬레이터에서 권한 안내, [위치 서비스 꺼짐](evidence/device/gps.png), [조회 실패와 재시도](evidence/device/failure.png)를 확인했다. 로컬 주소에 서버를 두지 않아 외부 전송 없이 실패 경로를 재현했다. 발급 키와 운영 프록시 주소가 없어 실가격 응답은 확인하지 못했다.
 - 지도 앱 미설치 대상이므로 실제 목적지 화면은 확인하지 못했다. 기기 테스트는 기록용 런처를 사용하며 외부 지도 단위 테스트에서 패키지, 목적지, 스토어 대체 경로를 검증한다. macOS arm64에서는 Linux KVM 전용 API 24·28·36 정규 CI 경로를 실행하지 않았다.
+
+### 최종 검증
+
+앱·테스트 소스는 `dc31f6f`까지 반영했다. `ee7d867`에서 스플래시의 기본 크기를 192dp로 지정하고 시스템이 배치하는 288dp 뷰포트 안에 로고를 유지했다. API 24·30에서 로고 중앙 영역의 RGB 값이 변경 전과 일치했고 API 37에서도 기본·0배 모두 로고에서 목록으로 전환됐다. 144·192·288px에서 물방울과 글자 모두 마스크 안에 있는지 테스트한다.
+
+- `scripts/agent/verify.sh auto`의 최종 대상은 `c107eb8`이다. docs, release, app, tooling, data, ui를 포함한다. 18개 보고서의 테스트 XML 합계는 858건이며 그중 71건이 네 모듈의 Roborazzi 검사다. 건너뜀·오류·실패가 없다.
+- `./gradlew :app:lintDemoDebug :app:lintProdDebug lint`를 `-Pgasstation.lintTestSources=false`와 `true` 각각 실행했다. 두 경우 모두 `--warning-mode fail --continue`로 통과했다. 모듈 경계, Compose 테스트 API, Robolectric 환경과 Spotless 검사도 통과했다.
+- 설정의 선택 행을 공통화하고 상태 모델을 줄이면서 일부 클래스와 실행 가능 줄 수가 감소했다. 이전 커버리지 검사에서 하한 미달 없이 대상 수 감소 8건이 남았다. `dc31f6f`의 보고서로 [기준 재측정 절차](../../verification-matrix.md)를 적용한 커밋이 `c107eb8`이다. 측정 대상 분류와 하한은 유지했다.
+- `./gradlew :app:assembleDemoDebug :app:assembleProdDebug :app:assembleDemoRelease :app:assembleProdRelease :app:assembleDemoBenchmark :benchmark:assembleBenchmark :tools:demo-seed:verifyDemoSeedAsset :app:compileDemoDebugAndroidTestKotlin`을 통과했다. release 두 종류는 로컬 unsigned 빌드다.
+- API 37에서 `./gradlew :app:connectedDemoDebugAndroidTest :core:database:connectedDebugAndroidTest :core:location:connectedDebugAndroidTest`를 `local-connected`로 실행했다. 앱 10건, Room 7건, 위치 1건이 통과했다. 앱에는 권한 거부·허용부터 조건 변경, 관심 저장과 유종 변경, 선택한 지도로 목적지 전달까지 이어지는 `StationPortfolioFlowTest`가 포함된다.
+- demo 디버그 APK는 22,907,573 → 24,305,085바이트, 축소된 benchmark APK는 2,222,558 → 3,277,431바이트다. 직접 포함한 글꼴과 이미지가 용량 증가의 주된 원인이다.
+- 커버리지 18개 보고서·20개 단위에 위반이 없다. 변경 줄과 분기 하한은 각각 80%, 70%다. 두 app 변형은 79/95줄과 49/62분기, 디자인 시스템은 213/213줄과 102/112분기를 실행했다. 자동 검증에 포함된 도구 테스트는 정책 21건, 문서 93건, 품질 251건이 통과했다.
+- API 37 같은 부팅 세션에서 5c37a85와 최종 demoBenchmark를 동일한 테스트 APK로 비교했다. `StationListBenchmark`를 각 앱에서 실행해 콜드 스타트 10회, 스크롤·갱신·관심 진입 각 5회의 Perfetto 트레이스를 확인했다. 첫 표시와 전체 표시 중앙값 모두 10% 회귀 기준을 통과했다. 스크롤 CPU 중앙값은 조금 늘었고 P95와 프레임 초과 시간은 줄었다. 변경 전 시작 시간의 편차가 커서 실제 기기 성능 개선으로 해석하지 않는다.
+- 로컬 보고서는 `app/build/reports/app-icon-refinement/performance/REPORT.md`에 있다. 개별 측정값, APK 크기, 환경과 SHA-256을 원본 JSON과 함께 보관했다. 물리 기기가 연결되지 않아 저장소의 실기기 성능 표는 유지했다. 보고서와 영상은 빌드 산출물이므로 Git에 포함하지 않는다.
+- [44종 대조표](EVIDENCE.md), [기기별 검수](LAYOUT.md), README의 로컬 이미지와 링크를 점검했다. 상태 키 44개와 시안 PNG 44개는 일대일로 일치한다. `git diff --check 5c37a85`와 `scripts/agent/verify.sh docs`를 실행했다.
