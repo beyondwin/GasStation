@@ -50,9 +50,9 @@
     <string name="watchlist_load_failed_body">Check your saved stations and prices again.</string>
     <string name="watchlist_retry">Try again</string>
     <string name="watchlist_remove_failed">Could not remove the saved station. Please try again.</string>
-    <string name="watchlist_coverage">%2$d of %1$d priced</string>
-    <string name="watchlist_all_priced">%1$d priced</string>
-    <string name="watchlist_stale">%1$d stale</string>
+    <string name="watchlist_coverage">Priced %2$d/%1$d</string>
+    <string name="watchlist_all_priced">Priced %1$d</string>
+    <string name="watchlist_stale">Stale %1$d</string>
     <string name="watchlist_demo_loaded">Loaded %1$s</string>
     <string name="watchlist_price_order">Price</string>
     <string name="watchlist_saved_order">Saved</string>
