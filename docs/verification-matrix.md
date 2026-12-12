@@ -694,7 +694,8 @@ find benchmark/build/outputs/connected_android_test_additional_output -name '*.p
 일반 검사와 주간 검사 모두 `ubuntu-24.04`의 Linux x86_64 환경에서 실행한다. `ImageOS=ubuntu24`와 이미지 버전을 먼저 확인한다.
 
 - 기준 이미지 `20260816.277.1`은 runner-images의 `ubuntu24/20260816.277` 태그, 커밋 `3b5f596ffecb076aa5f3c3ded95b145f6daeb016`에 해당한다. `internal.ubuntu24.json`의 SHA-256은 `35b3696018cc49cc1b307943091be1578a18771ee3e375632495d3a027216f19`다.
-- [허용 목록](../config/quality/linux-runner-image-successors.json)에 있는 `20260823.283.1`과 `20260907.300.1`도 기준을 다시 측정하지 않고 쓸 수 있다.
+- [허용 목록](../config/quality/linux-runner-image-successors.json)에 있는 `20260823.283.1`, `20260907.300.1`, `20261129.29.1`도 기준을 다시 측정하지 않고 쓸 수 있다.
+- 2026년 12월 13일 [변이 테스트 러너](https://github.com/beyondwin/GasStation/actions/runs/48993877505/job/150694405230)의 Ubuntu 24.04.5와 이미지 버전 `20261129.29.1`을 [공식 릴리스](https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29)와 대조했다. 태그 커밋은 `869a8c5bac4db14fb1aa56a3a3aa28db5b23e253`, `internal.ubuntu24.json`의 SHA-256은 `61afc212989a8f7ab349192de48db474e644c6ee1d63148a84a10e9e077f9b26`이다. 목록에 기재된 Bash 5.2.21, Python 3.12.3, Git 2.56.1과 별도로 실행 시 도구를 검사한다.
 - `/usr/bin/python3`가 `python3.12`를 가리키는지 확인한 뒤 `/usr/bin/python3.12`만 실행한다. Linux에서는 도구의 파일 권한과 내용·버전 해시를 실행할 때마다 기록한다. macOS에서는 별도로 검토한 고정 해시를 사용한다.
 
 두 워크플로는 `CI_JAVA_TOOLCHAIN_VERSION: "17.0.20+8"`과 `CI_JAVA_VERSION: "21.0.12.1+1"`을 선언한다. `.github/actions/setup-build-inputs/action.yml`이 지정된 Temurin 압축 파일을 검증·설치하고 컴파일과 실행에 쓸 JDK 경로를 제공한다. `verifyCiRobolectricRuntime`은 Android CI에서 Java와 Robolectric의 호환성을 확인한다. 변이 테스트와 빌드 입력 검사기는 JDK 설치 절차도 확인한다.
