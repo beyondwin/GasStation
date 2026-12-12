@@ -28,3 +28,18 @@ internal fun StationListUiState.watchlistCoordinatesOrNull(): Coordinates? = cur
 // While the OS grant changes, hide results obtained with the previous grant.
 internal fun StationListUiState.forPermission(actual: LocationPermissionState): StationListUiState =
     if (permissionState == actual) this else StationListUiState(permissionState = actual, isLoading = true)
+
+// A command may wait behind a snackbar while location access changes.
+internal fun StationListUiState.mapCommandForCurrentLocation(
+    command: StationListCommandPayload.OpenExternalMap,
+): StationListCommandPayload.OpenExternalMap {
+    val origin = watchlistCoordinatesOrNull()
+    return if (
+        isAvailabilityKnown && !needsRecoveryRefresh && origin != null &&
+        command.originLatitude == origin.latitude && command.originLongitude == origin.longitude
+    ) {
+        command
+    } else {
+        command.copy(originLatitude = null, originLongitude = null)
+    }
+}

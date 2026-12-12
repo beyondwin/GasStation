@@ -1,6 +1,7 @@
 package com.gasstation.feature.stationlist
 
 import com.gasstation.core.model.Coordinates
+import com.gasstation.core.model.MapProvider
 import com.gasstation.domain.location.LocationPermissionState
 import com.gasstation.domain.settings.model.UserPreferences
 import org.junit.Assert.assertEquals
@@ -143,6 +144,38 @@ class StationListRoutePolicyTest {
                 permissionState = LocationPermissionState.Denied,
             ).watchlistCoordinatesOrNull(),
         )
+    }
+
+    @Test
+    fun `a queued map command preserves its destination but drops an invalidated origin`() {
+        val ready = StationListUiState(
+            currentCoordinates = coordinates,
+            permissionState = LocationPermissionState.PreciseGranted,
+            isAvailabilityKnown = true,
+        )
+        val command = StationListCommandPayload.OpenExternalMap(
+            provider = MapProvider.KAKAO_MAP,
+            stationName = "테스트 주유소",
+            originLatitude = coordinates.latitude,
+            originLongitude = coordinates.longitude,
+            latitude = 37.498095,
+            longitude = 127.02761,
+        )
+        val destinationOnly = command.copy(originLatitude = null, originLongitude = null)
+
+        assertEquals(command, ready.mapCommandForCurrentLocation(command))
+        assertEquals(destinationOnly, ready.mapCommandForCurrentLocation(destinationOnly))
+        listOf(
+            ready.forPermission(LocationPermissionState.ApproximateGranted),
+            ready.copy(permissionState = LocationPermissionState.Denied),
+            ready.copy(isGpsEnabled = false),
+            ready.copy(isAvailabilityKnown = false),
+            ready.copy(needsRecoveryRefresh = true),
+            ready.copy(currentCoordinates = coordinates.copy(latitude = 37.5)),
+            ready.copy(currentCoordinates = coordinates.copy(longitude = 127.1)),
+        ).forEach { state ->
+            assertEquals(destinationOnly, state.mapCommandForCurrentLocation(command))
+        }
     }
 
     @Test
