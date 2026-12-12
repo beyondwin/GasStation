@@ -249,6 +249,16 @@ class GasStationTopLevelNavigationTest {
         assertNull(restored(fine, null))
         assertNull(restored(null, null))
         assertNull(restored(null, fine))
+        assertNull(validWatchlistOrigin(null, FIRST_ORIGIN.longitude, fine, fine))
+        assertNull(validWatchlistOrigin(FIRST_ORIGIN.latitude, null, fine, fine))
+    }
+
+    @Test
+    fun `discard before a saved route exists leaves the active destination untouched`() {
+        val controller = createNavController()
+        val nearby = controller.currentBackStackEntry!!.id
+        discardWatchlistRoute(controller, null)
+        assertEquals(nearby, controller.currentBackStackEntry!!.id)
     }
 
     @Test
