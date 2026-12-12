@@ -102,7 +102,7 @@ fun GasStationGuidanceCard(
         Text(
             content.body,
             modifier = Modifier.padding(top = 11.dp),
-            style = GasStationTheme.typography.body.copy(lineHeight = 25.sp),
+            style = GasStationTheme.typography.body.copy(lineHeight = 25.sp, lineBreak = androidx.compose.ui.text.style.LineBreak.Heading),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
         )

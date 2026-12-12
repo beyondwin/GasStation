@@ -65,7 +65,14 @@ internal fun StationCard(
         is StationListPriceHistoryUiModel.Decreased -> stringResource(R.string.station_list_down, delta.amountWon)
         else -> history.label
     }
-    val description = listOf(station.priceLabel, station.distanceLabel, station.name, station.brandLabel, fuelTypeLabel, change).joinToString(", ")
+    val description = listOf(
+        station.priceLabel,
+        station.distanceLabel,
+        station.name,
+        station.brandLabel,
+        fuelTypeLabel,
+        change,
+    ).joinToString(", ")
     val info = @Composable {
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(if (small) 5.dp else 8.dp)) {
@@ -85,7 +92,12 @@ internal fun StationCard(
             Text(
                 station.name,
                 Modifier.testTag(STATION_LIST_CARD_TITLE_TAG),
-                style = GasStationTheme.typography.body.copy(fontSize = 15.sp, lineHeight = 20.sp, lineBreak = androidx.compose.ui.text.style.LineBreak.Heading, fontWeight = FontWeight.Medium),
+                style = GasStationTheme.typography.body.copy(
+                    fontSize = 15.sp,
+                    lineHeight = 20.sp,
+                    lineBreak = androidx.compose.ui.text.style.LineBreak.Heading,
+                    fontWeight = FontWeight.Medium,
+                ),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }

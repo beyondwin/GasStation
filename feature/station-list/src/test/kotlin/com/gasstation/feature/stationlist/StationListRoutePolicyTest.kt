@@ -13,6 +13,18 @@ class StationListRoutePolicyTest {
     private val coordinates = Coordinates(37.497927, 127.027583)
 
     @Test
+    fun `permission sync never flashes a denial or the previous precise result`() {
+        val initial = StationListUiState().forPermission(LocationPermissionState.PreciseGranted)
+        assertEquals(StationListBodyState.InitialLoading, initial.toBodyState())
+        val ready = initial.copy(currentCoordinates = coordinates, currentAddressLabel = "역삼동", hasCachedSnapshot = true)
+        val reduced = ready.forPermission(LocationPermissionState.ApproximateGranted)
+        assertNull(reduced.watchlistCoordinatesOrNull())
+        assertNull(reduced.currentAddressLabel)
+        assertFalse(reduced.hasCachedSnapshot)
+        assertEquals(StationListBodyState.PermissionRequired, ready.forPermission(LocationPermissionState.Denied).toBodyState())
+    }
+
+    @Test
     fun `permission action requests initially and opens settings after repeated terminal denial`() {
         assertEquals(
             PermissionAction.Request,

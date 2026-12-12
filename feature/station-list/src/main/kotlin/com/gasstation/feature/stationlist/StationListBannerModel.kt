@@ -26,7 +26,11 @@ data class StationListBannerModel(
                 add(
                     StationListBannerModel(
                         titleResId = R.string.station_list_observation_failed_title,
-                        detailResId = R.string.station_list_observation_failed_body,
+                        detailResId = if (uiState.stations.isEmpty()) {
+                            R.string.station_list_cached_empty
+                        } else {
+                            R.string.station_list_cached_results
+                        },
                         tone = StationListBannerTone.Error,
                     ),
                 )

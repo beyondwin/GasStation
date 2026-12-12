@@ -207,6 +207,7 @@ fun GasStationStatusBanner(
     modifier: Modifier = Modifier,
     detail: String? = null,
     tone: GasStationStatusTone = GasStationStatusTone.Neutral,
+    action: (@Composable () -> Unit)? = null,
 ) {
     val content = StatusBannerContent(
         title = text,
@@ -261,6 +262,7 @@ fun GasStationStatusBanner(
                         color = visual.contentColor.copy(alpha = 0.8f),
                     )
                 }
+                action?.invoke()
             }
         }
     }

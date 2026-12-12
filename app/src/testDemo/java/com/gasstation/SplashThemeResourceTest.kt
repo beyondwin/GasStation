@@ -21,6 +21,29 @@ import androidx.core.splashscreen.R as SplashScreenR
 @RunWith(RobolectricTestRunner::class)
 class SplashThemeResourceTest {
     @Test
+    @Config(sdk = [24], application = android.app.Application::class)
+    @Suppress("DEPRECATION")
+    fun `legacy splash keeps white navigation buttons on ink`() {
+        assertThemeResource(
+            launcherThemedContext(),
+            android.R.attr.navigationBarColor,
+            R.color.ic_launcher_foreground_fill,
+        )
+    }
+
+    @Test
+    @SdkSuppress(minSdkVersion = Build.VERSION_CODES.O_MR1)
+    @Config(sdk = [30, 31], application = android.app.Application::class)
+    fun `splash uses dark system icons over yellow`() {
+        val theme = launcherThemedContext().theme
+        for (attribute in listOf(android.R.attr.windowLightStatusBar, android.R.attr.windowLightNavigationBar)) {
+            val value = TypedValue()
+            assertTrue(theme.resolveAttribute(attribute, value, true))
+            assertTrue(value.data != 0)
+        }
+    }
+
+    @Test
     @Config(sdk = [30, 31], application = android.app.Application::class)
     fun `splash uses a static drop and wordmark within the system mask`() {
         val context = ApplicationProvider.getApplicationContext<Context>()
