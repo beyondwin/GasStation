@@ -4,7 +4,7 @@ GitHub Release에는 설치 가능한 데모 APK와 서명 전 운영 APK를 올
 
 ## CI 운영 상태
 
-2026년 12월 12일 GitHub에서 확인한 상태다.
+2026년 12월 13일 GitHub에서 확인한 상태다. v1.6.0은 준비 중이며 [공개 릴리스](https://github.com/beyondwin/GasStation/releases)는 v1.5.0까지다.
 
 | 워크플로 | 상태 |
 | --- | --- |

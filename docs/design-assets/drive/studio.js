@@ -141,7 +141,7 @@ function brand(){
       <div>${price(1968,'원/L')}<small>Manrope 800 · 최저가 49sp / 행 가격 29sp</small></div>
       <div><b>강남역 2번 출구</b><small>Pretendard · 제목 25sp / 본문 16sp / 보조 13sp</small></div>
     </div>
-    <div class="notes"><h2>짧게 말하고, 근거를 남기기</h2><p>‘가장 좋은 주유소’ 대신 ‘휘발유 최저가’처럼 비교한 기준을 씁니다. 조회가 늦어지면 ‘저장된 가격을 보고 있어요’라고 알리고 마지막 갱신 시각을 붙입니다.</p></div>
+    <div class="notes"><h2>짧게 말하고, 근거를 남기기</h2><p>‘가장 좋은 주유소’ 대신 ‘휘발유 최저가’처럼 비교한 기준을 씁니다. 조회가 늦어지면 ‘저장된 가격이에요’라고 알리고 마지막 갱신 시각을 붙입니다.</p></div>
     <div class="artLine">${['station','bookmark','location'].map(a=>art(a)).join('')}</div>
     <div class="notes"><h2>작은 주유소 한 채</h2><p>입체 그림은 가격 요약과 안내에만 둡니다. 주유소 행에는 실제 브랜드 로고를 써서 찾는 곳을 빠르게 구분할 수 있게 했습니다.</p></div>
     ${goLabel('컴포넌트 보기','system')}</section>`

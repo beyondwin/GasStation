@@ -10,10 +10,10 @@ const titles=Object.assign({},...groups.map(g=>g[1]))
 const pages=Object.keys(titles)
 const blocked=['permission','denied','gps','locWait','locFail','readFail','loading']
 const notices={
-  saveFail:'설정을 저장하지 못했어요. 다시 선택해 주세요.',
-  mapFail:'지도 앱을 열 수 없어요. 설치 상태를 확인해 주세요.',
-  toggleFail:'관심 목록에 저장하지 못했어요. 다시 눌러 주세요.',
-  removeFail:'관심 목록에서 지우지 못했어요. 다시 눌러 주세요.'
+  saveFail:'저장 실패 · 다시 선택해 주세요.',
+  mapFail:'지도 앱 설치를 확인해 주세요.',
+  toggleFail:'관심 변경 실패 · 다시 눌러 주세요.',
+  removeFail:'관심 해제 실패 · 다시 눌러 주세요.'
 }
 function scene(id='near') {
   const s={tab:'near',case:id,detail:'',sheet:'',message:notices[id]||'',located:!blocked.includes(id),
@@ -36,19 +36,19 @@ const art = (name,cls='')=>`<img class="art ${cls}" alt="" src="assets/${name}.w
 const bar=(title,act='')=>`<div class="bar"><h2>${title}</h2>${act}</div>`
 const retry='다시 시도'
 const guides={
-  permission:['location','주변 가격을 보려면\n위치를 알려주세요','현재 위치를 기준으로 주유소를 찾고 거리를 계산해요.','위치 권한 요청','allow'],
-  denied:['location','위치 권한이 필요해요','앱 설정에서 위치 접근을 허용하면 주변 주유소와 거리를 볼 수 있어요.','앱 설정 열기','allow'],
-  gps:['location','위치 서비스가 꺼져 있어요','기기 설정에서 위치 서비스를 켜면 주변 주유소를 찾을 수 있어요.','위치 설정 열기','allow'],
-  locWait:['location','위치 확인이 늦어지고 있어요','GPS 신호와 네트워크 연결을 확인해 주세요.',retry],
-  locFail:['location','현재 위치를 찾지 못했어요','위치 권한과 기기 위치 설정을 확인해 주세요.',retry],
-  readFail:['error','검색 조건을 읽지 못했어요','잠시 후 저장한 조건을 다시 불러와 주세요.',retry],
-  timeout:['clock','응답이 늦어지고 있어요','잠시 후 같은 조건으로 다시 검색해 주세요.',retry],
-  failure:['error','가격을 불러오지 못했어요','네트워크 연결을 확인한 뒤 다시 시도해 주세요.',retry],
-  lost:['error','목록을 확인할 수 없어요','저장된 목록을 다시 불러와 주세요.',retry],
-  empty:['search','조건에 맞는 주유소가 없어요','검색 반경을 넓히거나 유종과 브랜드를 바꿔 보세요.','조건 초기화','clear'],
-  noSaved:['bookmark','관심 주유소를 모아보세요','주변 목록에서 북마크를 누르면 자주 가는 곳의 가격을 한눈에 볼 수 있어요.','주변 주유소 보기','tab:near'],
-  watchFail:['error','관심 목록을 불러오지 못했어요','저장한 주유소와 가격을 다시 확인해 주세요.',retry],
-  prefFail:['error','설정을 불러오지 못했어요','저장한 설정을 다시 불러와 주세요.',retry],
+  permission:['location','위치 권한이 필요해요','주변 주유소까지 거리를 계산해요.','위치 권한 요청','allow'],
+  denied:['location','위치 권한이 필요해요','앱 설정에서 위치를 허용해 주세요.','앱 설정 열기','allow'],
+  gps:['location','위치 서비스가 꺼져 있어요','주변 검색을 위해 위치를 켜 주세요.','위치 설정 열기','allow'],
+  locWait:['location','위치 확인이 늦어지고 있어요','GPS와 인터넷 연결을 확인하세요.',retry],
+  locFail:['location','현재 위치를 찾지 못했어요','위치 권한과 설정을 확인하세요.',retry],
+  readFail:['error','검색 조건을 읽지 못했어요','잠시 후 다시 시도해 주세요.',retry],
+  timeout:['clock','응답이 늦어지고 있어요','잠시 후 다시 검색해 주세요.',retry],
+  failure:['error','가격을 불러오지 못했어요','인터넷 연결을 확인해 주세요.',retry],
+  lost:['error','목록을 확인할 수 없어요','목록을 다시 불러와 주세요.',retry],
+  empty:['search','조건에 맞는 주유소가 없어요','반경을 넓히거나 필터를 바꿔 보세요.','조건 초기화','clear'],
+  noSaved:['bookmark','저장한 주유소가 없어요','주변에서 북마크를 눌러 저장하세요.','주변 주유소 보기','tab:near'],
+  watchFail:['error','관심 목록을 불러오지 못했어요','잠시 후 다시 시도해 주세요.',retry],
+  prefFail:['error','설정을 불러오지 못했어요','잠시 후 다시 시도해 주세요.',retry],
 }
 function guide(key) {
   const [symbol,title,body,label,act='retry']=guides[key]
@@ -56,11 +56,11 @@ function guide(key) {
     <h2>${title}</h2><p>${body}</p><button class="primary" data-do="${act}">${label}</button></section>`
 }
 const alerts={
-  approx:['radius','대략적인 위치 기준이에요','거리 비교가 필요하면 정확한 위치를 허용해 주세요.'],
-  stale:['clock','저장된 가격을 보고 있어요','마지막 갱신 4월 18일 17:45'],
-  observe:['error','목록 변경을 확인하지 못했어요','이전에 불러온 가격을 표시해요.'],
-  cachedEmpty:['error','목록 변경을 확인하지 못했어요','지난 조회 결과는 0곳이에요.'],
-  refresh:['refresh','가격 확인 중','현재 조건으로 가격을 다시 불러오고 있어요.']
+  approx:['radius','대략적인 위치 기준이에요','정확한 위치를 허용하면 오차가 줄어요.'],
+  stale:['clock','저장된 가격이에요','마지막 갱신 4월 18일 17:45'],
+  observe:['error','목록 변경을 확인하지 못했어요','이전 가격을 표시해요.'],
+  cachedEmpty:['error','목록 변경을 확인하지 못했어요','이전 결과 0곳'],
+  refresh:['refresh','가격 확인 중','기존 가격을 먼저 보여드려요.']
 }
 function alertLine(key){
   const [symbol,title,body]=alerts[key]
@@ -92,7 +92,7 @@ function nearby(s) {
   const area=s.case==='noAddress'?'현재 위치 주변':s.case==='approx'?'서울 강남구':'서울특별시 역삼동'
   return `<div class="sunlit">
     ${bar(`<span class="location">${icon('pin',22,true)}${area}</span>`,refreshButton)}
-    <p class="example">고정 예시 가격 · 4월 18일 데모 자료</p>
+    <p class="example">데모 가격 · 4월 18일 기준</p>
     ${items.length?summary(s,items):''}
   </div><div class="paper">
     <div class="quickFilters">${filters(s)}</div>
@@ -106,15 +106,14 @@ function watchlist(s) {
   const avg=average(items)
   const priced=items.filter(i=>i.value!=null).length
   const head=bar(`관심 주유소 <span class="count">${items.length}</span>`,
-    items.length>1?`<button class="watchSort" data-do="watchSort">${s.watchPrice?'가격순':'저장순'}</button>`:'')
+    items.length>1?`<button class="watchSort" data-do="watchSort" aria-label="${s.watchPrice?'가격순 · 저장순':'저장순 · 가격순'}으로 전환">${icon('sort',16)}${s.watchPrice?'가격순':'저장순'}</button>`:'')
   if(s.case==='watchLoad')return bar('관심 주유소')+loading('관심 주유소를 불러오고 있어요')
   if(s.case==='watchFail')return bar('관심 주유소')+guide('watchFail')
   if(!items.length)return head+guide('noSaved')
   return head+`<section class="watchSummary">
     <div><strong>${choice(s,'fuel')} 평균</strong>
     ${avg?price(avg,'원/L'):'<b>가격 정보 없음</b>'}
-    <span class="coverage">저장 ${items.length}곳 중 가격 확인 ${priced}곳 · 오래됨 0곳</span>
-    <span>${avg?'고정 예시 · 4월 18일 17:45 기준':'아직 확인한 기록이 없어요'}</span></div>${art('bookmark')}
+    <span class="coverage">${priced ? (priced===items.length?'':items.length+'곳 중 ')+priced+'곳 기준 · ':''}데모 가격</span></div>${art('bookmark')}
     </section><div class="rows">${items.map(i=>stationRow(i,s,true)).join('')}</div>`
 }
 function preference(s,key){
