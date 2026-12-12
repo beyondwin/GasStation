@@ -9,8 +9,23 @@
         <item quantity="one">%1$d saved</item>
         <item quantity="other">%1$d saved</item>
     </plurals>
-    <string name="watchlist_summary_latest_seen">Latest price check %1$s</string>
+    <string name="watchlist_summary_latest_seen">Last checked · %1$s</string>
     <string name="watchlist_summary_no_seen">No check history</string>
+
+    <string name="watchlist_just_now">Just now</string>
+    <string name="watchlist_yesterday">Yesterday</string>
+    <plurals name="watchlist_minutes_ago">
+        <item quantity="one">%1$d minute ago</item>
+        <item quantity="other">%1$d minutes ago</item>
+    </plurals>
+    <plurals name="watchlist_hours_ago">
+        <item quantity="one">%1$d hour ago</item>
+        <item quantity="other">%1$d hours ago</item>
+    </plurals>
+    <plurals name="watchlist_days_ago">
+        <item quantity="one">%1$d day ago</item>
+        <item quantity="other">%1$d days ago</item>
+    </plurals>
 
     <!-- Row semantics and metadata -->
     <string name="watchlist_last_seen">Checked %1$s</string>
@@ -53,7 +68,6 @@
     <string name="watchlist_coverage">Priced %2$d/%1$d</string>
     <string name="watchlist_all_priced">Priced %1$d</string>
     <string name="watchlist_stale">Stale %1$d</string>
-    <string name="watchlist_demo_loaded">Loaded %1$s</string>
     <string name="watchlist_price_order">Price</string>
     <string name="watchlist_saved_order">Saved</string>
     <string name="watchlist_directions">Directions</string>

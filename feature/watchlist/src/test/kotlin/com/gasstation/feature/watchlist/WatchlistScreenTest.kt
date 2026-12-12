@@ -46,7 +46,10 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import java.time.Clock
+import java.time.Duration
 import java.time.Instant
+import java.time.ZoneId
 import java.util.TimeZone
 
 @RunWith(RobolectricTestRunner::class)
@@ -137,7 +140,7 @@ class WatchlistScreenTest {
         composeRule.onNodeWithContentDescription("저장한 5곳").assertExists()
         composeRule.onNodeWithText("원/L").assertExists()
         composeRule.onAllNodesWithText("1,700").assertCountEquals(2)
-        composeRule.onNodeWithText("최근 확인 7월 17일 11:00").assertExists()
+        composeRule.onNodeWithText("최근 확인 3분 전").assertExists()
     }
 
     @Test
@@ -156,11 +159,11 @@ class WatchlistScreenTest {
         composeRule.onNodeWithContentDescription("하락 27원").assertExists()
         composeRule.onNodeWithText("변동 없음").assertExists()
         composeRule.onNodeWithText("이력 없음").assertExists()
-        composeRule.onAllNodesWithText("7월 17일 11:00 확인").assertCountEquals(4)
+        composeRule.onAllNodesWithText("7월 17일", substring = true).assertCountEquals(0)
     }
 
     @Test
-    fun `demo distinguishes sample loads and skips zero stale counts`() {
+    fun `demo never shows a sample load as a price check`() {
         composeRule.setContent {
             GasStationTheme {
                 WatchlistScreen(fiveRowState().copy(demo = true), onAction = {}, onNavigateNearby = {})
@@ -169,7 +172,8 @@ class WatchlistScreenTest {
 
         composeRule.onNodeWithText("5곳 기준 · 데모 가격").assertIsDisplayed()
         composeRule.onAllNodesWithText("오래된 가격", substring = true).assertCountEquals(0)
-        composeRule.onAllNodesWithText("7월 17일 11:00 불러옴").assertCountEquals(5)
+        composeRule.onAllNodesWithText("불러옴", substring = true).assertCountEquals(0)
+        composeRule.onAllNodesWithText("최근 확인", substring = true).assertCountEquals(0)
     }
 
     @Test
@@ -190,7 +194,7 @@ class WatchlistScreenTest {
 
         composeRule.onNodeWithText("5곳 중 4곳 기준 · 오래된 가격 1곳").assertIsDisplayed()
         composeRule.onNodeWithText("가격 정보 없음").assertIsDisplayed()
-        composeRule.onAllNodesWithText("7월 17일 11:00 확인").assertCountEquals(4)
+        composeRule.onAllNodesWithText("7월 17일", substring = true).assertCountEquals(0)
     }
 
     @Test
@@ -379,15 +383,49 @@ class WatchlistScreenTest {
         assertEquals(WATCHLIST_ROW_TAG, WATCHLIST_CARD_TEST_TAG)
     }
 
+    @Test
+    fun `only older prices display a separate age while the summary ticks without new data`() {
+        val state = fiveRowState()
+        val items = state.stations.toMutableList()
+        val latest = requireNotNull(state.summary.latestSeenAt)
+        val earlier = latest.minus(Duration.ofHours(2))
+        items[1] = items[1].copy(lastSeenAt = earlier, lastSeenLabel = earlier.toWatchlistLastSeenLabel(), isStale = true)
+        items[2] = items[2].copy(lastSeenAt = null, lastSeenLabel = "-")
+        val mixed = state.copy(stations = items, summary = WatchlistSummaryUiModel.from(items))
+        var current = latest.plusSeconds(59)
+        val clock = object : Clock() {
+            override fun getZone(): ZoneId = ZoneId.of("Asia/Seoul")
+            override fun withZone(zone: ZoneId): Clock = fixed(current, zone)
+            override fun instant(): Instant = current
+        }
+        composeRule.setContent {
+            CompositionLocalProvider(LocalWatchlistClock provides clock) {
+                GasStationTheme {
+                    WatchlistScreen(mixed, onAction = {}, onNavigateNearby = {})
+                }
+            }
+        }
+        composeRule.onNodeWithText("최근 확인 방금 전").assertIsDisplayed()
+        composeRule.onNodeWithText("방금 전").assertDoesNotExist()
+        composeRule.onNodeWithContentDescription("7월 17일 09:00 확인").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("확인 시각 없음").assertIsDisplayed()
+        current = latest.plusSeconds(60)
+        composeRule.mainClock.advanceTimeBy(1_100)
+        composeRule.onNodeWithText("최근 확인 1분 전").assertIsDisplayed()
+    }
+
     private fun renderFiveRows(onAction: (WatchlistAction) -> Unit = {}) {
         composeRule.setContent {
-            GasStationTheme {
-                Box(modifier = Modifier.size(width = 360.dp, height = 800.dp)) {
-                    WatchlistScreen(
-                        uiState = fiveRowState(),
-                        onAction = onAction,
-                        onNavigateNearby = {},
-                    )
+            val clock = Clock.fixed(Instant.parse("2026-07-17T02:03:00Z"), ZoneId.of("Asia/Seoul"))
+            CompositionLocalProvider(LocalWatchlistClock provides clock) {
+                GasStationTheme {
+                    Box(modifier = Modifier.size(width = 360.dp, height = 800.dp)) {
+                        WatchlistScreen(
+                            uiState = fiveRowState(),
+                            onAction = onAction,
+                            onNavigateNearby = {},
+                        )
+                    }
                 }
             }
         }

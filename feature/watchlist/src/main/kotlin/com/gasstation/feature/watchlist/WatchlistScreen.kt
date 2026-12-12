@@ -37,6 +37,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -171,17 +172,24 @@ private fun SavedStations(
 ) {
     val edge = driveEdge()
     val fuel = checkNotNull(uiState.fuelType).gasStationFuelTypeLabel().resolve(LocalContext.current)
+    val latest = uiState.summary.latestSeenAt
+    val now = if (!uiState.demo && latest != null) watchlistNow(latest) else null
+    val latestAge = if (now != null && latest != null) LocalResources.current.checkAge(latest, now) else null
     LazyColumn(
         modifier = modifier.testTag(WATCHLIST_LIST_TAG),
         contentPadding = PaddingValues(bottom = 8.dp),
     ) {
         item(key = "watchlist-summary") {
-            WatchlistSummary(uiState.summary, fuel, compact, uiState.demo, Modifier.padding(horizontal = edge))
+            WatchlistSummary(uiState.summary, fuel, compact, uiState.demo, latestAge, Modifier.padding(horizontal = edge))
         }
         itemsIndexed(uiState.stations, key = { _, station -> station.id }) { index, station ->
             WatchlistRow(
                 station = station,
-                demo = uiState.demo,
+                checkAge = when {
+                    now == null || station.priceWon == null -> null
+                    station.lastSeenAt == null -> stringResource(R.string.watchlist_summary_no_seen)
+                    else -> LocalResources.current.checkAge(station.lastSeenAt, now).takeUnless { it == latestAge }
+                },
                 onDirections = { onDirections(station) },
                 onRemove = { onAction(WatchlistAction.RemoveClicked(station.id)) },
                 modifier = Modifier.animateItem(
@@ -201,6 +209,7 @@ private fun WatchlistSummary(
     fuel: String,
     compact: Boolean,
     demo: Boolean,
+    latestAge: String?,
     modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
@@ -240,7 +249,7 @@ private fun WatchlistSummary(
                     summary.count -> stringResource(R.string.watchlist_all_priced, summary.count)
                     else -> stringResource(R.string.watchlist_coverage, summary.count, summary.pricedCount)
                 },
-                if (summary.staleCount > 0) stringResource(R.string.watchlist_stale, summary.staleCount) else null,
+                if (!demo && summary.staleCount > 0) stringResource(R.string.watchlist_stale, summary.staleCount) else null,
                 if (demo) stringResource(R.string.watchlist_demo) else null,
             )
             if (details.isNotEmpty()) {
@@ -248,8 +257,8 @@ private fun WatchlistSummary(
             }
             if (!demo && summary.pricedCount > 0) {
                 Text(
-                    text = summary.latestSeenAt?.let { latest ->
-                        stringResource(R.string.watchlist_summary_latest_seen, latest.toWatchlistLastSeenLabel())
+                    text = latestAge?.let { age ->
+                        stringResource(R.string.watchlist_summary_latest_seen, age)
                     } ?: stringResource(R.string.watchlist_summary_no_seen),
                     color = colors.onSurfaceVariant,
                     style = detailStyle,
@@ -264,7 +273,7 @@ private fun WatchlistSummary(
 internal fun WatchlistRow(
     station: WatchlistItemUiModel,
     onRemove: () -> Unit,
-    demo: Boolean,
+    checkAge: String?,
     modifier: Modifier = Modifier,
     onDirections: () -> Unit = {},
 ) {
@@ -281,12 +290,12 @@ internal fun WatchlistRow(
         if (stacked) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 SavedBrand(station, compact)
-                StationMetrics(station, demo)
+                StationMetrics(station, checkAge)
                 Distance(station)
             }
         } else {
             SavedBrand(station, compact)
-            StationMetrics(station, demo, Modifier.weight(1f).padding(horizontal = if (compact) 9.dp else 12.dp))
+            StationMetrics(station, checkAge, Modifier.weight(1f).padding(horizontal = if (compact) 9.dp else 12.dp))
             Distance(station)
         }
         val saved = stringResource(R.string.watchlist_saved_state_description)
@@ -330,7 +339,7 @@ private fun Distance(station: WatchlistItemUiModel) {
 }
 
 @Composable
-private fun StationMetrics(station: WatchlistItemUiModel, demo: Boolean, modifier: Modifier = Modifier) {
+private fun StationMetrics(station: WatchlistItemUiModel, checkAge: String?, modifier: Modifier = Modifier) {
     val width = LocalWindowInfo.current.containerDpSize.width
     Column(modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
         if (station.priceNumberLabel == null) {
@@ -356,13 +365,15 @@ private fun StationMetrics(station: WatchlistItemUiModel, demo: Boolean, modifie
             style = GasStationTheme.typography.body.copy(fontWeight = FontWeight.Bold, lineBreak = LineBreak.Heading),
             color = MaterialTheme.colorScheme.onSurface,
         )
-        if (station.priceWon != null) {
+        if (checkAge != null) {
+            val description = if (station.lastSeenAt != null) {
+                stringResource(R.string.watchlist_last_seen, station.lastSeenLabel)
+            } else {
+                checkAge
+            }
             Text(
-                text = when {
-                    station.lastSeenAt == null -> stringResource(R.string.watchlist_summary_no_seen)
-                    demo -> stringResource(R.string.watchlist_demo_loaded, station.lastSeenLabel)
-                    else -> stringResource(R.string.watchlist_last_seen, station.lastSeenLabel)
-                },
+                text = checkAge,
+                modifier = Modifier.clearAndSetSemantics { contentDescription = description },
                 style = GasStationTheme.typography.bannerBody,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
