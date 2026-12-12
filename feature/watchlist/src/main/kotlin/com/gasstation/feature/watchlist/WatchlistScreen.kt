@@ -31,9 +31,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -61,7 +61,7 @@ fun WatchlistScreen(
     onNavigateNearby: () -> Unit,
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
 ) {
-    val compact = LocalConfiguration.current.screenHeightDp <= 833 && LocalDensity.current.fontScale <= 1.15f
+    val compact = LocalWindowInfo.current.containerDpSize.height <= 833.dp && LocalDensity.current.fontScale <= 1.15f
     Scaffold(
         modifier = Modifier.testTag(WATCHLIST_ROOT_TAG).semantics { testTagsAsResourceId = true },
         snackbarHost = {

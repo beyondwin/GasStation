@@ -4,20 +4,26 @@ import android.graphics.BitmapFactory
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.get
-import com.gasstation.core.designsystem.ColorBlack
+import com.gasstation.core.designsystem.ColorSurfaceRaised
 import com.gasstation.core.designsystem.GasStationTheme
 import com.gasstation.core.model.Brand
 import com.gasstation.core.model.BrandFilter
@@ -235,12 +241,12 @@ class RoborazziStationListScreenTest {
         composeRule.onNodeWithTag(alteulTag).assertIsDisplayed()
         composeRule.onNodeWithTag(etcTag).assertIsDisplayed()
 
-        captureAndAssertTopBar("brand-menu-open.png")
+        captureSheet("brand-menu-open.png")
     }
 
     @Test
     fun empty_state() {
-        renderAndCapture("empty.png", emptyState)
+        renderAndCapture("empty.png", emptyState.copy(preferences = UserPreferences.default().copy(brandFilter = BrandFilter.E1G)))
     }
 
     @Test
@@ -268,6 +274,137 @@ class RoborazziStationListScreenTest {
         renderAndCapture("failure.png", failureState)
     }
 
+    @Test
+    fun single() {
+        setContent(populatedState.copy(stations = cachedStations.take(1)))
+        captureAndAssertTopBar("single.png")
+    }
+
+    @Test
+    fun tie() {
+        setContent(
+            populatedState.copy(stations = listOf(cachedStations.first(), cachedStations.first().copy(id = "tied", name = "공동 최저 주유소"))),
+        )
+        captureAndAssertTopBar("tie.png")
+    }
+
+    @Test
+    fun denied() {
+        setContent(permissionState, permission = PermissionAction.OpenAppSettings)
+        captureAndAssertTopBar("denied.png")
+    }
+
+    @Test
+    fun approx() {
+        setContent(populatedState.copy(permissionState = LocationPermissionState.ApproximateGranted, currentAddressLabel = "서울 강남구"))
+        captureAndAssertTopBar("approx.png")
+    }
+
+    @Test
+    fun locWait() {
+        setContent(failureState.copy(blockingFailure = StationListFailureReason.LocationTimedOut))
+        captureAndAssertTopBar("locWait.png")
+    }
+
+    @Test
+    fun locFail() {
+        setContent(failureState.copy(blockingFailure = StationListFailureReason.LocationFailed))
+        captureAndAssertTopBar("locFail.png")
+    }
+
+    @Test
+    fun noAddress() {
+        setContent(populatedState.copy(currentAddressLabel = null))
+        captureAndAssertTopBar("noAddress.png")
+    }
+
+    @Test
+    fun loading() {
+        setContent(emptyState.copy(hasCachedSnapshot = false, isLoading = true))
+        captureAndAssertTopBar("loading.png")
+    }
+
+    @Test
+    fun refresh() {
+        setContent(populatedState.copy(isRefreshing = true))
+        captureAndAssertTopBar("refresh.png")
+    }
+
+    @Test
+    fun timeout() {
+        setContent(failureState.copy(blockingFailure = StationListFailureReason.RefreshTimedOut))
+        captureAndAssertTopBar("timeout.png")
+    }
+
+    @Test
+    fun observe() {
+        setContent(populatedState.copy(observationFailed = true))
+        captureAndAssertTopBar("observe.png")
+    }
+
+    @Test
+    fun cachedEmpty() {
+        setContent(emptyState.copy(observationFailed = true))
+        captureAndAssertTopBar("cachedEmpty.png")
+    }
+
+    @Test
+    fun lost() {
+        setContent(failureState.copy(observationFailed = true))
+        captureAndAssertTopBar("lost.png")
+    }
+
+    @Test
+    fun readFail() {
+        setContent(failureState.copy(preferences = null, preferenceLoadFailed = true))
+        captureAndAssertTopBar("readFail.png")
+    }
+
+    @Test
+    fun mapFail() {
+        setContent(populatedState, messageId = R.string.station_list_external_map_failed)
+        captureAndAssertTopBar("mapFail.png")
+    }
+
+    @Test
+    fun toggleFail() {
+        setContent(populatedState, messageId = R.string.station_list_watch_save_failed)
+        captureAndAssertTopBar("toggleFail.png")
+    }
+
+    @Test
+    fun large() {
+        setContent(populatedState, scale = 2f)
+        captureAndAssertTopBar("large.png")
+    }
+
+    @Test
+    @Config(qualifiers = "ko-rKR-w390dp-h844dp-xhdpi")
+    fun largeDark() {
+        setContent(populatedState, darkTheme = true, scale = 2f)
+        captureAndAssertTopBar("largeDark.png")
+    }
+
+    @Test
+    fun permissionLarge() {
+        setContent(permissionState, darkTheme = true, scale = 2f)
+        captureAndAssertTopBar("permissionLarge.png")
+    }
+
+    @Test
+    @Config(qualifiers = "ko-rKR-w430dp-h900dp-xhdpi")
+    fun longName() {
+        setContent(populatedState.copy(stations = listOf(cachedStations.first().copy(name = "강남대로 에너지플러스 직영 셀프 주유소"))))
+        captureAndAssertTopBar("longName.png")
+    }
+
+    @Test
+    @Config(qualifiers = "en-rUS-w320dp-h720dp-xhdpi")
+    fun smallEnglish() {
+        setContent(populatedState, scale = 2f)
+        captureAndAssertTopBar("smallEnglish.png")
+    }
+
     private fun renderAndCapture(name: String, uiState: StationListUiState, darkTheme: Boolean = false) {
         setContent(uiState = uiState, darkTheme = darkTheme)
         captureAndAssertTopBar(name)
@@ -278,28 +415,47 @@ class RoborazziStationListScreenTest {
         composeRule.onNodeWithTag(filterTag).performClick()
         settleAnimations()
         composeRule.onNodeWithTag(STATION_LIST_FILTER_MENU_TAG).assertIsDisplayed()
-        captureAndAssertTopBar(name)
+        captureSheet(name)
+    }
+
+    private fun captureSheet(name: String) {
+        composeRule.onNodeWithTag(STATION_LIST_FILTER_MENU_TAG).captureRoboImage("src/test/snapshots/$name")
     }
 
     private fun setPopulatedContent() {
         setContent(uiState = populatedState)
     }
 
-    private fun setContent(uiState: StationListUiState, darkTheme: Boolean = false) {
+    private fun setContent(
+        uiState: StationListUiState,
+        darkTheme: Boolean = false,
+        scale: Float = 1f,
+        permission: PermissionAction = PermissionAction.Request,
+        messageId: Int? = null,
+    ) {
         val snackbarHostState = SnackbarHostState()
         // Robolectric's native canvas can retain pixels between screenshot tests. An opaque,
         // conspicuous staging frame forces a full redraw and makes any incomplete redraw visible.
         val showContent = mutableStateOf(false)
         composeRule.setContent {
             if (showContent.value) {
-                GasStationTheme(darkTheme = darkTheme) {
-                    StationListScreen(
-                        uiState = uiState,
-                        snackbarHostState = snackbarHostState,
-                        onAction = {},
-                        onPermissionAction = {},
-                        onOpenLocationSettings = {},
-                    )
+                CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, scale)) {
+                    GasStationTheme(darkTheme = darkTheme) {
+                        if (messageId != null) {
+                            val message = stringResource(messageId)
+                            LaunchedEffect(message) {
+                                snackbarHostState.showSnackbar(message, duration = SnackbarDuration.Indefinite)
+                            }
+                        }
+                        StationListScreen(
+                            uiState = uiState,
+                            permissionAction = permission,
+                            snackbarHostState = snackbarHostState,
+                            onAction = {},
+                            onPermissionAction = {},
+                            onOpenLocationSettings = {},
+                        )
+                    }
                 }
             } else {
                 Box(Modifier.fillMaxSize().background(Color.Magenta))
@@ -330,15 +486,15 @@ class RoborazziStationListScreenTest {
             .boundsInRoot
         val clearancePx = with(composeRule.density) { 8.dp.roundToPx() }
         val sampleY = railBounds.center.y.toInt()
-        val sampleEnd = railBounds.right.toInt()
-        val blackPixelCount = (sampleEnd - clearancePx until sampleEnd).count { x ->
-            bitmap[x, sampleY] == ColorBlack.toArgb()
+        val sampleEnd = bitmap.width
+        val fillPixelCount = (sampleEnd - clearancePx until sampleEnd).count { x ->
+            bitmap[x, sampleY] == ColorSurfaceRaised.toArgb()
         }
 
         assertEquals(
             "Expected at least 8dp of clear canvas after the trailing brand filter.",
             0,
-            blackPixelCount,
+            fillPixelCount,
         )
     }
 
@@ -352,17 +508,17 @@ class RoborazziStationListScreenTest {
         val brandBounds = composeRule.onNodeWithTag(STATION_LIST_BRAND_FILTER_TAG, useUnmergedTree = true)
             .fetchSemanticsNode()
             .boundsInRoot
-        val expectedVisualHeightPx = with(composeRule.density) { 40.dp.roundToPx() }
-        val maxBlackHeightPx = (brandBounds.left.toInt() until brandBounds.right.toInt()).maxOf { x ->
+        val expectedVisualHeightPx = with(composeRule.density) { 38.dp.roundToPx() }
+        val maxFillHeightPx = (brandBounds.left.toInt() until brandBounds.right.toInt()).maxOf { x ->
             (railBounds.top.toInt() until railBounds.bottom.toInt()).count { y ->
-                bitmap[x, y] == ColorBlack.toArgb()
+                bitmap[x, y] == ColorSurfaceRaised.toArgb()
             }
         }
 
         assertEquals(
-            "Expected the visible brand filter surface to be 40dp high.",
+            "Expected the visible brand filter surface to be 38dp high.",
             expectedVisualHeightPx,
-            maxBlackHeightPx,
+            maxFillHeightPx,
         )
     }
 
@@ -372,29 +528,11 @@ class RoborazziStationListScreenTest {
         ) {
             "Unable to read recorded snapshot: $snapshotPath"
         }
-        val topBarBottom = bitmap.height * 8 / 100
-        val titleYellowPixelCount = (0 until bitmap.width * 2 / 3).sumOf { x ->
-            (0 until topBarBottom).count { y ->
-                val pixel = bitmap[x, y]
-                android.graphics.Color.alpha(pixel) > 200 &&
-                    android.graphics.Color.red(pixel) > 200 &&
-                    android.graphics.Color.green(pixel) > 170 &&
-                    android.graphics.Color.blue(pixel) < 80
-            }
+        val header = composeRule.onNodeWithTag(STATION_LIST_TITLE_TAG, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+        val background = bitmap[1, header.center.y.toInt()]
+        val textPixels = (header.left.toInt() until header.right.toInt()).sumOf { x ->
+            (header.top.toInt() until header.bottom.toInt()).count { y -> bitmap[x, y] != background }
         }
-        val actionYellowPixelCount = (bitmap.width * 2 / 3 until bitmap.width).sumOf { x ->
-            (0 until topBarBottom).count { y ->
-                val pixel = bitmap[x, y]
-                android.graphics.Color.alpha(pixel) > 200 &&
-                    android.graphics.Color.red(pixel) > 200 &&
-                    android.graphics.Color.green(pixel) > 170 &&
-                    android.graphics.Color.blue(pixel) < 80
-            }
-        }
-        assertTrue(
-            "Top-bar title and refresh action were not captured in $snapshotPath " +
-                "(${bitmap.width}x${bitmap.height}, title=$titleYellowPixelCount, action=$actionYellowPixelCount)",
-            titleYellowPixelCount > 100 && actionYellowPixelCount > 100,
-        )
+        assertTrue("Missing heading pixels in $snapshotPath", textPixels > 100)
     }
 }

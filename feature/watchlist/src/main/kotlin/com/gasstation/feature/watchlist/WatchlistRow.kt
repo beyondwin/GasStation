@@ -15,8 +15,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -39,7 +39,7 @@ import com.gasstation.core.designsystem.component.driveEdge
 
 @Composable
 internal fun WatchlistRow(station: WatchlistItemUiModel, onRemove: () -> Unit, modifier: Modifier = Modifier) {
-    val compact = LocalConfiguration.current.screenWidthDp <= 375
+    val compact = LocalWindowInfo.current.containerDpSize.width <= 375.dp
     val stacked = LocalDensity.current.fontScale > 1.15f
     val edge = driveEdge()
     Row(
@@ -88,7 +88,7 @@ private fun SavedBrand(station: WatchlistItemUiModel, compact: Boolean) {
 
 @Composable
 private fun Distance(station: WatchlistItemUiModel) {
-    val compact = LocalConfiguration.current.screenWidthDp <= 375
+    val compact = LocalWindowInfo.current.containerDpSize.width <= 375.dp
     Text(
         station.distanceLabel,
         style = GasStationTheme.typography.metricValue.copy(
@@ -101,16 +101,16 @@ private fun Distance(station: WatchlistItemUiModel) {
 
 @Composable
 private fun StationMetrics(station: WatchlistItemUiModel, modifier: Modifier = Modifier) {
-    val width = LocalConfiguration.current.screenWidthDp
+    val width = LocalWindowInfo.current.containerDpSize.width
     Column(modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
         if (station.priceNumberLabel == null) {
             Text(stringResource(R.string.watchlist_no_price), style = GasStationTheme.typography.cardTitle)
         } else {
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(if (width <= 375) 5.dp else 8.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(if (width <= 375.dp) 5.dp else 8.dp)) {
                 DrivePrice(
                     digits = station.priceNumberLabel,
                     unit = stringResource(R.string.watchlist_won),
-                    size = if (width <= 340) 24 else 28,
+                    size = if (width <= 340.dp) 24 else 28,
                     unitSize = 14,
                 )
                 PriceDelta(station, Modifier.align(Alignment.CenterVertically).padding(top = 4.dp))
@@ -154,7 +154,7 @@ private fun PriceDelta(station: WatchlistItemUiModel, modifier: Modifier = Modif
         amount,
     )
     Text(
-        stringResource(if (up) R.string.watchlist_rise else R.string.watchlist_fall, amount),
+        pluralStringResource(if (up) R.plurals.watchlist_rise else R.plurals.watchlist_fall, amount, amount),
         modifier.clearAndSetSemantics { contentDescription = label },
         color = when {
             up -> colors.error

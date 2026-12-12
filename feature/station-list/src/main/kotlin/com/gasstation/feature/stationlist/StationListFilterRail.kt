@@ -27,9 +27,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -143,7 +143,11 @@ internal fun StationListFilterRail(uiState: StationListUiState, onAction: (Stati
                 options = BrandFilter.entries.map { brandFilter ->
                     StationListFilterOption(
                         value = brandFilter,
-                        label = brandFilter.gasStationBrandFilterLabel(),
+                        label = if (brandFilter == BrandFilter.ALL) {
+                            stringResource(R.string.station_list_brand_option_all)
+                        } else {
+                            brandFilter.gasStationBrandFilterLabel()
+                        },
                         testKey = brandFilter.name,
                         brand = brandFilter.gasStationBrandFilterIconBrand(),
                     )
@@ -181,7 +185,7 @@ private fun FilterMenuChip(
         }
     }
     val shape = RoundedCornerShape(30.dp)
-    val small = LocalConfiguration.current.screenWidthDp <= 375
+    val small = LocalWindowInfo.current.containerDpSize.width <= 375.dp
     Box(
         modifier.heightIn(min = 48.dp).testTag(testTag).focusRequester(focus)
             .clip(shape).clickable(enabled = enabled, role = Role.Button, onClick = onClick),

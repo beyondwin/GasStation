@@ -159,6 +159,14 @@ class StationListScreenTest {
     }
 
     @Test
+    @Config(qualifiers = "en-rUS-w320dp-h710dp-xhdpi")
+    fun `brand menu localizes the all brands option`() {
+        setFilterContent()
+        composeRule.onNodeWithTag(STATION_LIST_BRAND_FILTER_TAG).performClick()
+        assertFilterOptionText(BrandFilter.ALL.name, "All brands")
+    }
+
+    @Test
     fun `filter brand menu shows grouped alteul and omits individual alteul labels`() {
         setFilterContent()
 
@@ -474,10 +482,10 @@ class StationListScreenTest {
             }
         }
 
-        composeRule.onNodeWithTag(STATION_LIST_DECISION_LOWEST_TAG).assertTextEquals("1,968", "₩/L")
+        composeRule.onNodeWithTag(STATION_LIST_DECISION_LOWEST_TAG).assertTextEquals("1,968", "won/L")
         composeRule.onNodeWithTag(STATION_LIST_DECISION_COUNT_TAG).assertTextEquals("36 stations")
-        composeRule.onNodeWithTag(STATION_LIST_DECISION_AVERAGE_TAG).assertTextEquals("Average 2,070원")
-        composeRule.onNodeWithTag(STATION_LIST_DECISION_SAVINGS_TAG).assertTextEquals("102원 below average")
+        composeRule.onNodeWithTag(STATION_LIST_DECISION_AVERAGE_TAG).assertTextEquals("Average 2,070 won")
+        composeRule.onNodeWithTag(STATION_LIST_DECISION_SAVINGS_TAG).assertTextEquals("102 won below average")
     }
 
     @Test
@@ -1153,7 +1161,10 @@ class StationListScreenTest {
         composeRule.onNodeWithTag(STATION_LIST_OBSERVATION_FAILURE_TAG).assertIsDisplayed()
         composeRule.onNodeWithText("목록 변경을 확인하지 못했어요").assertExists()
         composeRule.onNodeWithText(if (stations.isEmpty()) "지난 조회 결과는 0곳이에요." else "이전에 불러온 가격을 표시해요.").assertExists()
-        composeRule.onNodeWithTag("station-list-retry-observation").performClick()
+        if (stations.isEmpty()) {
+            composeRule.onNodeWithTag("station-list-retry-observation").assertDoesNotExist()
+        }
+        composeRule.onNodeWithText("다시 시도").performClick()
         assertEquals(listOf(StationListAction.RetryClicked), actions)
         actions.clear()
         composeRule.onNodeWithContentDescription("새로고침").performClick()

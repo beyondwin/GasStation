@@ -44,8 +44,8 @@
     </plurals>
     <string name="station_list_decision_lowest">%1$s 최저가</string>
     <string name="station_list_decision_tied_lowest">%1$s 공동 최저가</string>
-    <string name="station_list_decision_average">평균 %1$s</string>
-    <string name="station_list_decision_savings">%1$s 저렴</string>
+    <string name="station_list_decision_average">평균 %1$s원</string>
+    <string name="station_list_decision_savings">%1$s원 저렴</string>
 
     <!-- Watch toggle -->
     <string name="station_list_watch_saved">저장됨</string>
@@ -100,14 +100,23 @@
     <string name="station_list_observation_failed_body">저장한 목록을 다시 불러와 주세요.</string>
     <string name="station_list_reset">조건 초기화</string>
     <string name="station_list_here">현재 위치 주변</string>
+    <string name="station_list_price_spoken">%1$s원</string>
+    <string name="station_list_won">원</string>
     <string name="station_list_litre">원/L</string>
     <string name="station_list_single">검색 결과 1곳</string>
     <string name="station_list_close">닫기</string>
     <string name="station_list_directions">길찾기</string>
     <string name="station_list_all_brands">전체 브랜드</string>
+    <string name="station_list_brand_option_all">전체</string>
     <string name="station_list_unsave">%1$s 관심 해제</string>
-    <string name="station_list_up">%1$d원 상승</string>
-    <string name="station_list_down">%1$d원 하락</string>
+    <plurals name="station_list_up">
+        <item quantity="one">%1$d원 상승</item>
+        <item quantity="other">%1$d원 상승</item>
+    </plurals>
+    <plurals name="station_list_down">
+        <item quantity="one">%1$d원 하락</item>
+        <item quantity="other">%1$d원 하락</item>
+    </plurals>
     <string name="station_list_permission_denied_title">위치 권한이 필요해요</string>
     <string name="station_list_permission_denied_body">앱 설정에서 위치 접근을 허용하면 주변 주유소와 거리를 볼 수 있어요.</string>
     <string name="station_list_cached_empty">지난 조회 결과는 0곳이에요.</string>

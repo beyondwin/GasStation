@@ -18,8 +18,14 @@
     <string name="watchlist_per_litre">won/L</string>
     <string name="watchlist_won">won</string>
     <string name="watchlist_delta_unavailable">No history</string>
-    <string name="watchlist_rise">▲%1$d won</string>
-    <string name="watchlist_fall">▼%1$d won</string>
+    <plurals name="watchlist_rise">
+        <item quantity="one">▲%1$d won</item>
+        <item quantity="other">▲%1$d won</item>
+    </plurals>
+    <plurals name="watchlist_fall">
+        <item quantity="one">▼%1$d won</item>
+        <item quantity="other">▼%1$d won</item>
+    </plurals>
     <string name="watchlist_brand_description">%1$s brand</string>
     <plurals name="watchlist_price_delta_rise">
         <item quantity="one">Up %1$d won</item>

@@ -25,8 +25,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
@@ -40,9 +40,9 @@ import com.gasstation.core.designsystem.R
 import com.gasstation.core.model.Brand
 
 @Composable
-fun driveEdge() = when (LocalConfiguration.current.screenWidthDp) {
-    in 1..340 -> 12.dp
-    in 341..375 -> 16.dp
+fun driveEdge() = when (LocalWindowInfo.current.containerDpSize.width) {
+    in 1.dp..340.dp -> 12.dp
+    in 341.dp..375.dp -> 16.dp
     else -> 21.dp
 }
 
@@ -81,8 +81,11 @@ fun DrivePrice(
     size: Int = 29,
     unitSize: Int = 15,
     color: Color = MaterialTheme.colorScheme.onSurface,
+    standalone: Boolean = true,
 ) {
-    Row(modifier.semantics(mergeDescendants = true) {}, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+    // A clickable parent must own the full announcement, including its price.
+    val priceModifier = if (standalone) modifier.semantics(mergeDescendants = true) {} else modifier
+    Row(priceModifier, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
         Text(
             digits,
             Modifier.weight(1f, fill = false).alignByBaseline(),

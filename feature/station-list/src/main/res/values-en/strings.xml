@@ -44,8 +44,8 @@
     </plurals>
     <string name="station_list_decision_lowest">Lowest %1$s</string>
     <string name="station_list_decision_tied_lowest">Tied lowest %1$s</string>
-    <string name="station_list_decision_average">Average %1$s</string>
-    <string name="station_list_decision_savings">%1$s below average</string>
+    <string name="station_list_decision_average">Average %1$s won</string>
+    <string name="station_list_decision_savings">%1$s won below average</string>
 
     <!-- Watch toggle -->
     <string name="station_list_watch_saved">Saved</string>
@@ -100,14 +100,23 @@
     <string name="station_list_observation_failed_body">Refresh or try again.</string>
     <string name="station_list_reset">Reset filters</string>
     <string name="station_list_here">Current location</string>
-    <string name="station_list_litre">₩/L</string>
+    <string name="station_list_price_spoken">%1$s won</string>
+    <string name="station_list_won">won</string>
+    <string name="station_list_litre">won/L</string>
     <string name="station_list_single">1 station found</string>
     <string name="station_list_close">Close</string>
     <string name="station_list_directions">Get directions</string>
     <string name="station_list_all_brands">All brands</string>
+    <string name="station_list_brand_option_all">All brands</string>
     <string name="station_list_unsave">Remove %1$s from saved stations</string>
-    <string name="station_list_up">Up %1$d won</string>
-    <string name="station_list_down">Down %1$d won</string>
+    <plurals name="station_list_up">
+        <item quantity="one">Up %1$d won</item>
+        <item quantity="other">Up %1$d won</item>
+    </plurals>
+    <plurals name="station_list_down">
+        <item quantity="one">Down %1$d won</item>
+        <item quantity="other">Down %1$d won</item>
+    </plurals>
     <string name="station_list_permission_denied_title">Allow location access</string>
     <string name="station_list_permission_denied_body">Enable location in app settings to compare nearby stations and distances.</string>
     <string name="station_list_cached_empty">The last search returned no stations.</string>

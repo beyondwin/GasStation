@@ -23,8 +23,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -40,7 +40,6 @@ import com.gasstation.core.designsystem.component.DriveArtwork
 import com.gasstation.core.designsystem.component.DrivePrice
 import com.gasstation.core.designsystem.component.driveEdge
 import com.gasstation.core.designsystem.gasStationPriceDigits
-import com.gasstation.core.designsystem.gasStationWonLabel
 import com.gasstation.core.model.MoneyWon
 import com.gasstation.core.model.SortOrder
 import com.gasstation.core.designsystem.R as DesignR
@@ -105,7 +104,7 @@ internal fun QueryContextSummary(
 
 @Composable
 internal fun StationListDecisionSummaryStrip(summary: StationListDecisionSummary, fuel: String, modifier: Modifier = Modifier) {
-    val narrow = LocalConfiguration.current.screenWidthDp <= 375
+    val narrow = LocalWindowInfo.current.containerDpSize.width <= 375.dp
     val large = LocalDensity.current.fontScale > 1.15f
     val ink = MaterialTheme.colorScheme.onSurface
     val accent = if (night()) ColorYellow else ink
@@ -142,14 +141,14 @@ internal fun StationListDecisionSummaryStrip(summary: StationListDecisionSummary
             FlowRow(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (summary.averagePriceWon != null) {
                     Text(
-                        stringResource(R.string.station_list_decision_average, summary.averagePriceWon.gasStationWonLabel()),
+                        stringResource(R.string.station_list_decision_average, MoneyWon(summary.averagePriceWon).gasStationPriceDigits()),
                         Modifier.testTag(STATION_LIST_DECISION_AVERAGE_TAG),
                         style = meta,
                         color = ink,
                     )
                     if (summary.savingsWon != null && summary.savingsWon > 0) {
                         Text(
-                            stringResource(R.string.station_list_decision_savings, summary.savingsWon.gasStationWonLabel()),
+                            stringResource(R.string.station_list_decision_savings, MoneyWon(summary.savingsWon).gasStationPriceDigits()),
                             Modifier.testTag(STATION_LIST_DECISION_SAVINGS_TAG).drawBehind {
                                 drawLine(
                                     ink.copy(alpha = 0.5f),
