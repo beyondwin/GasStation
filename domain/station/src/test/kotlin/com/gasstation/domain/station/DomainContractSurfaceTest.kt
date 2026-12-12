@@ -115,6 +115,7 @@ class DomainContractSurfaceTest {
             lastSeenAt = null,
         )
         assertEquals(null, unavailablePriceSummary.price)
+        assertEquals(DistanceMeters(0), unavailablePriceSummary.distance)
 
         assertTrue(
             StationRepository::class.java.declaredMethods.any { method ->
@@ -132,6 +133,31 @@ class DomainContractSurfaceTest {
                     method.parameterTypes[1] == Boolean::class.javaPrimitiveType
             },
         )
+    }
+
+    @Test
+    fun `aging a watched price preserves its last observation without requiring a location`() {
+        val checkedAt = Instant.parse("2026-12-12T16:05:00Z")
+        val fresh = WatchedStationSummary(
+            id = "station-42",
+            name = "서울 주유소",
+            brand = Brand.GSC,
+            price = MoneyWon(1_675),
+            distance = null,
+            coordinates = Coordinates(37.498095, 127.027610),
+            priceDelta = StationPriceDelta.Unchanged,
+            lastSeenAt = checkedAt,
+        )
+
+        val stale = fresh.copy(isStale = true)
+
+        assertFalse(fresh.isStale)
+        assertTrue(stale.isStale)
+        assertEquals("station-42", stale.id)
+        assertEquals("서울 주유소", stale.name)
+        assertEquals(MoneyWon(1_675), stale.price)
+        assertEquals(checkedAt, stale.lastSeenAt)
+        assertEquals(null, stale.distance)
     }
 
     @Test
