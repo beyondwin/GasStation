@@ -22,9 +22,9 @@ class GasStationThemeDefaultsTest {
     @Test
     fun `legacy brand anchors stay yellow and black`() {
         assertEquals(Color(0xFFFFDC00), ColorYellow)
-        assertEquals(Color(0xFF222222), ColorBlack)
+        assertEquals(Color(0xFF17191C), ColorBlack)
         assertEquals(Color(0xFFFFDC00), GasStationThemeDefaults.legacyYellow)
-        assertEquals(Color(0xFF222222), GasStationThemeDefaults.legacyBlack)
+        assertEquals(Color(0xFF17191C), GasStationThemeDefaults.legacyBlack)
     }
 
     @Test
@@ -36,7 +36,7 @@ class GasStationThemeDefaultsTest {
         assertEquals(ColorNeutralWash, ColorGray4)
         assertEquals(ColorGray4, ColorGrayLight)
 
-        assertNotEquals(Color(0xFFFFFFFF), ColorSurface)
+        assertEquals(Color(0xFFFFFFFF), ColorSurface)
         assertNotEquals(Color(0xFFF2F2F2), ColorNeutralWash)
     }
 
@@ -48,13 +48,13 @@ class GasStationThemeDefaultsTest {
         assertEquals(ColorSurfaceRaised, scheme.surfaceVariant)
         assertEquals(ColorSurfaceMuted, scheme.secondaryContainer)
         assertEquals(ColorNeutralMuted, scheme.onSurfaceVariant)
-        assertEquals(ColorNeutralMuted, scheme.outline)
+        assertEquals(ColorNeutralSubtle, scheme.outline)
         assertEquals(ColorNeutralLine, scheme.outlineVariant)
         assertEquals(ColorSupportErrorContainer, scheme.errorContainer)
     }
 
     @Test
-    fun `light theme uses ivory canvas and keeps yellow as primary signal`() {
+    fun `light theme uses white canvas and keeps yellow as primary signal`() {
         assertEquals(ColorSurface, GasStationThemeDefaults.lightColorScheme.background)
         assertEquals(ColorSurface, GasStationThemeDefaults.lightColorScheme.surface)
         assertEquals(ColorYellow, GasStationThemeDefaults.lightColorScheme.primary)
@@ -65,11 +65,11 @@ class GasStationThemeDefaultsTest {
         val scheme = GasStationThemeDefaults.darkColorScheme
 
         assertEquals(ColorYellow, scheme.primary)
-        assertEquals(ColorBlack, scheme.background)
+        assertEquals(ColorSurfaceInverse, scheme.background)
         assertEquals(ColorSurfaceInverse, scheme.surface)
         assertEquals(ColorSurfaceInverseVariant, scheme.surfaceVariant)
-        assertEquals(ColorSurface, scheme.onSurface)
-        assertEquals(ColorNeutralLine, scheme.onSurfaceVariant)
+        assertEquals(Color(0xFFFBFBFC), scheme.onSurface)
+        assertEquals(Color(0xFFCED1D7), scheme.onSurfaceVariant)
         assertTrue(contrastRatio(ColorSupportInfoOnDark, scheme.background) >= 4.5f)
         assertTrue(contrastRatio(scheme.onErrorContainer, scheme.background) >= 4.5f)
     }

@@ -3,26 +3,26 @@ package com.gasstation.core.designsystem
 import androidx.compose.ui.graphics.Color
 
 val ColorYellow = Color(0xFFFFDC00)
-val ColorBlack = Color(0xFF222222)
+val ColorBlack = Color(0xFF17191C)
 
-val ColorSurface = Color(0xFFFFFCF2)
-val ColorSurfaceRaised = Color(0xFFFFF8DC)
-val ColorSurfaceMuted = Color(0xFFFFF0B3)
+val ColorSurface = Color(0xFFFFFFFF)
+val ColorSurfaceRaised = Color(0xFFF3F5F7)
+val ColorSurfaceMuted = Color(0xFFFFF6BD)
 val ColorLogoTile = Color(0xFFFFFFFF)
-val ColorSurfaceInverse = ColorBlack
-val ColorSurfaceInverseVariant = Color(0xFF343126)
+val ColorSurfaceInverse = Color(0xFF181A1E)
+val ColorSurfaceInverseVariant = Color(0xFF25282E)
 
-val ColorNeutralLine = Color(0xFFD4CBAE)
-val ColorNeutralMuted = Color(0xFF5F5A4B)
-val ColorNeutralSubtle = Color(0xFF746F61)
-val ColorNeutralWash = Color(0xFFF4EED9)
+val ColorNeutralLine = Color(0xFFECEEF1)
+val ColorNeutralMuted = Color(0xFF555B65)
+val ColorNeutralSubtle = Color(0xFF676D77)
+val ColorNeutralWash = Color(0xFFF3F5F7)
 
 val ColorSupportSuccess = Color(0xFF2E7D32)
 val ColorSupportSuccessContainer = Color(0xFFEAF7ED)
-val ColorSupportInfo = Color(0xFF1565C0)
-val ColorSupportInfoOnDark = Color(0xFF90CAF9)
+val ColorSupportInfo = Color(0xFF1762CD)
+val ColorSupportInfoOnDark = Color(0xFF77B2FF)
 val ColorSupportInfoContainer = Color(0xFFE9F2FF)
-val ColorSupportError = Color(0xFFC62828)
+val ColorSupportError = Color(0xFFCD3636)
 val ColorSupportErrorContainer = Color(0xFFFFEBEE)
 
 val ColorPrimary = ColorYellow

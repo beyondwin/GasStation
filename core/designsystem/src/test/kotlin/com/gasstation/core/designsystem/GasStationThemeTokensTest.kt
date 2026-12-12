@@ -1,8 +1,6 @@
 package com.gasstation.core.designsystem
 
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.junit.Assert.assertEquals
@@ -54,22 +52,12 @@ class GasStationThemeTokensTest {
     }
 
     @Test
-    fun `typography roles keep neutral tracking and system font`() {
+    fun `Korean and tabular numbers use their own embedded families`() {
         val typography = getDefaultToken("Typography")
-
-        expectedRoleGetterNames.forEach { getterName ->
-            val style = typography.textStyle(getterName)
-
-            val usesNeutralTracking = style.letterSpacing == 0.sp || style.letterSpacing == TextUnit.Unspecified
-            assertTrue(
-                "Expected $getterName to avoid optical tracking overrides.",
-                usesNeutralTracking,
-            )
-            assertEquals(
-                "Expected $getterName to keep Android system font for Korean readability.",
-                FontFamily.Default,
-                style.fontFamily,
-            )
+        expectedRoleGetterNames.forEach { name ->
+            val style = typography.textStyle(name)
+            assertEquals(if (name in largeNumberRoleGetterNames) NumberFontFamily else DefaultFontFamily, style.fontFamily)
+            assertTrue(style.letterSpacing < 0.sp)
         }
     }
 
@@ -145,11 +133,11 @@ class GasStationThemeTokensTest {
         val labelLarge = materialTypography.textStyle("getLabelLarge")
         val labelMedium = materialTypography.textStyle("getLabelMedium")
 
-        assertEquals(22.sp, titleLarge.fontSize)
+        assertEquals(25.sp, titleLarge.fontSize)
         assertEquals(17.sp, titleMedium.fontSize)
-        assertEquals(32.sp, labelLarge.fontSize)
+        assertEquals(29.sp, labelLarge.fontSize)
         assertEquals("tnum", labelLarge.fontFeatureSettings)
-        assertEquals(24.sp, labelMedium.fontSize)
+        assertEquals(26.sp, labelMedium.fontSize)
         assertEquals("tnum", labelMedium.fontFeatureSettings)
     }
 

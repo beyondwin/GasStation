@@ -14,7 +14,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.gasstation.core.designsystem.GasStationTheme
 
@@ -105,8 +104,6 @@ fun GasStationRow(
                 text = content.titleLine,
                 style = ChromeTextRole.CardTitle.style(),
                 color = titleColor,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
             )
             content.body?.let { bodyText ->
                 Text(

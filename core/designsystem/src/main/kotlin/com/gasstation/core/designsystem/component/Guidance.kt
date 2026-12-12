@@ -2,7 +2,12 @@ package com.gasstation.core.designsystem.component
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -80,55 +85,36 @@ fun GasStationGuidanceCard(
     )
     val spacing = GasStationTheme.spacing
 
-    GasStationCard(
-        modifier = modifier.fillMaxWidth(),
-        contentPadding = PaddingValues(
-            horizontal = spacing.space16,
-            vertical = spacing.space16,
-        ),
+    Column(
+        modifier.fillMaxWidth().padding(horizontal = spacing.space12, vertical = spacing.space24),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        if (leadingContent == null) {
-            GasStationSectionHeading(
-                title = content.title,
-                subtitle = content.body,
-            )
-        } else {
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(spacing.space12),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                leadingContent()
-                Column(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(spacing.space4),
-                ) {
-                    Text(
-                        text = content.title,
-                        style = ChromeTextRole.SectionTitle.style(),
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
-                    Text(
-                        text = content.body,
-                        style = ChromeTextRole.Body.style(),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
+        Row(Modifier.padding(bottom = spacing.space24)) {
+            if (leadingContent != null) leadingContent() else DriveStatusIcon()
         }
+        Text(
+            content.title,
+            style = GasStationTheme.typography.sectionTitle.copy(fontSize = 23.sp, lineHeight = 30.sp),
+            color = MaterialTheme.colorScheme.onSurface,
+            textAlign = TextAlign.Center,
+        )
+        Text(
+            content.body,
+            modifier = Modifier.padding(top = 11.dp),
+            style = GasStationTheme.typography.body.copy(lineHeight = 25.sp),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
         if (content.actionLabel != null && onAction != null) {
             Button(
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = ColorBlack,
-                    contentColor = ColorYellow,
-                ),
+                modifier = Modifier.padding(top = 26.dp).heightIn(min = 52.dp),
+                shape = RoundedCornerShape(16.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = ColorYellow, contentColor = ColorBlack),
                 onClick = onAction,
                 enabled = actionEnabled,
             ) {
-                Text(
-                    text = content.actionLabel,
-                    modifier = Modifier.padding(horizontal = spacing.space4),
-                    style = ChromeTextRole.Body.style(),
-                )
+                Text(content.actionLabel, style = GasStationTheme.typography.body, fontWeight = FontWeight.Bold)
             }
         }
     }
