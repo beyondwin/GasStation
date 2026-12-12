@@ -6,16 +6,15 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
-import java.security.MessageDigest
 import javax.imageio.ImageIO
 
 class AppIconSourceContractTest {
     @Test
-    fun `launcher palette uses exact urban signal tokens`() {
+    fun `launcher palette uses exact Drive tokens`() {
         val colors = projectFile("app/src/main/res/values/colors.xml").readText()
 
         assertTrue(colors.contains("""<color name="ic_launcher_background">#FFDC00</color>"""))
-        assertTrue(colors.contains("""<color name="ic_launcher_foreground_fill">#FF222222</color>"""))
+        assertTrue(colors.contains("""<color name="ic_launcher_foreground_fill">#FF17191C</color>"""))
         assertFalse(colors.contains("#FFFED70A"))
         assertFalse(colors.contains("#FF111111"))
     }
@@ -26,7 +25,12 @@ class AppIconSourceContractTest {
         val monochromeVector = projectFile("app/src/main/res/drawable/ic_brand_drop_monochrome.xml").readText()
         val splashForeground = projectFile("app/src/main/res/drawable/ic_splash_foreground.xml").readText()
 
-        assertTrue(colorVector.contains("""android:name="drop_group""""))
+        val approvedMark = projectFile("docs/design-assets/drive/assets/mark.svg").readText()
+        val approvedPath = approvedMark.substringAfter(" d=\"").substringBefore('"')
+        assertEquals(approvedPath, pathData(colorVector))
+        assertTrue(colorVector.contains("""android:fillType="evenOdd""""))
+        assertTrue(monochromeVector.contains("""android:fillType="evenOdd""""))
+        assertTrue(splashForeground.contains("""android:drawable="@drawable/ic_splash_wordmark""""))
         assertTrue(colorVector.contains("""android:name="drop_path""""))
         assertEquals(pathData(colorVector), pathData(monochromeVector))
         assertTrue(splashForeground.contains("""android:drawable="@drawable/ic_brand_drop""""))
@@ -44,13 +48,6 @@ class AppIconSourceContractTest {
 
     @Test
     fun `legacy launcher pngs are regenerated at canonical densities`() {
-        val oldHashes = setOf(
-            "0a50c3a058b382319ca5c2bcd3d72e682dc41f3eb80db2c29a2d43267e95faa7",
-            "97ae665b121e5c0ef66ffccee8809fb48c4c34e9db171aab8b9be78f647a0db2",
-            "82abb7f6f27e575830b6c4c04b415edc6e388fff172bf63dae4104e393a00dc5",
-            "b790283d9fcc5ba770dc9e4b496ab12c9bef010a10434ad18bc0b358333a392a",
-            "5a1660bc3a8967bb60d85de229a3e8e603a5eaed53520044d0b5f59131831197",
-        )
         val expectedSizes = mapOf(
             "mdpi" to 48,
             "hdpi" to 72,
@@ -65,17 +62,19 @@ class AppIconSourceContractTest {
             assertNotNull("$density launcher must decode", image)
             assertEquals("$density width", expectedSize, image.width)
             assertEquals("$density height", expectedSize, image.height)
-            assertFalse("$density launcher still uses the old asset", sha256(file) in oldHashes)
+            val ink = 0xFF17191C.toInt()
+            val yellow = 0xFFFFDC00.toInt()
+            val center = expectedSize / 2
+            assertEquals("$density full bleed", yellow, image.getRGB(0, 0))
+            assertEquals("$density drop", ink, image.getRGB(center, expectedSize / 4))
+            assertEquals("$density arrow cutout", yellow, image.getRGB(center, center))
+            assertEquals("$density closed base", ink, image.getRGB(center, expectedSize * 3 / 4))
         }
     }
 
     private fun pathData(xml: String): String = requireNotNull(
         Regex("""android:pathData="([^"]+)"""").find(xml),
     ).groupValues[1]
-
-    private fun sha256(file: File): String = MessageDigest.getInstance("SHA-256")
-        .digest(file.readBytes())
-        .joinToString(separator = "") { byte -> "%02x".format(byte.toInt() and 0xff) }
 
     private fun projectFile(path: String): File = File(projectRoot(), path)
         .takeIf(File::exists)

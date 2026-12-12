@@ -1,13 +1,10 @@
 package com.gasstation.navigation
 
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Bookmark
-import androidx.compose.material.icons.rounded.LocalGasStation
-import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -17,6 +14,7 @@ import com.gasstation.R
 import com.gasstation.core.designsystem.component.GasStationNavigationBar
 import com.gasstation.core.designsystem.component.GasStationNavigationBarItem
 import com.gasstation.core.model.Coordinates
+import com.gasstation.core.designsystem.R as DesignR
 
 internal const val BOTTOM_NAV_NEARBY_TAG = "bottom-nav-nearby"
 internal const val BOTTOM_NAV_WATCHLIST_TAG = "bottom-nav-watchlist"
@@ -72,7 +70,7 @@ internal fun GasStationBottomNavigation(
         GasStationNavigationBarItem(
             selected = selected == TopLevelDestination.Nearby,
             onClick = onNearby,
-            icon = { Icon(Icons.Rounded.LocalGasStation, contentDescription = null) },
+            icon = { Icon(painterResource(DesignR.drawable.drive_pump), contentDescription = null) },
             modifier = Modifier
                 .testTag(BOTTOM_NAV_NEARBY_TAG)
                 .semantics { contentDescription = nearbyLabel },
@@ -80,7 +78,7 @@ internal fun GasStationBottomNavigation(
         GasStationNavigationBarItem(
             selected = selected == TopLevelDestination.Watchlist,
             onClick = onWatchlist,
-            icon = { Icon(Icons.Rounded.Bookmark, contentDescription = null) },
+            icon = { Icon(painterResource(DesignR.drawable.drive_save), contentDescription = null) },
             enabled = watchlistEnabled,
             modifier = Modifier
                 .testTag(BOTTOM_NAV_WATCHLIST_TAG)
@@ -94,7 +92,7 @@ internal fun GasStationBottomNavigation(
         GasStationNavigationBarItem(
             selected = selected == TopLevelDestination.Settings,
             onClick = onSettings,
-            icon = { Icon(Icons.Rounded.Settings, contentDescription = null) },
+            icon = { Icon(painterResource(DesignR.drawable.drive_settings), contentDescription = null) },
             modifier = Modifier
                 .testTag(BOTTOM_NAV_SETTINGS_TAG)
                 .semantics { contentDescription = settingsLabel },

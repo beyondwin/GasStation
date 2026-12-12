@@ -3,8 +3,8 @@ package com.gasstation
 import android.content.ComponentName
 import android.content.Context
 import android.content.pm.PackageManager
-import android.graphics.drawable.AnimatedVectorDrawable
-import android.graphics.drawable.InsetDrawable
+import android.graphics.drawable.LayerDrawable
+import android.graphics.drawable.VectorDrawable
 import android.os.Build
 import android.util.TypedValue
 import android.view.ContextThemeWrapper
@@ -21,13 +21,25 @@ import androidx.core.splashscreen.R as SplashScreenR
 @RunWith(RobolectricTestRunner::class)
 class SplashThemeResourceTest {
     @Test
-    @Config(sdk = [31], application = android.app.Application::class)
-    fun `android 12 splash foreground reuses the static inset drop`() {
+    @Config(sdk = [30, 31], application = android.app.Application::class)
+    fun `splash uses a static drop and wordmark within the system mask`() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val drawable = context.getDrawable(R.drawable.ic_splash_foreground)
 
-        assertTrue(drawable is InsetDrawable)
-        assertTrue(drawable !is AnimatedVectorDrawable)
+        require(drawable is LayerDrawable)
+        assertEquals(2, drawable.numberOfLayers)
+        val density = context.resources.displayMetrics.density
+        assertEquals(288f, drawable.intrinsicWidth / density, 1f)
+        assertEquals(288f, drawable.intrinsicHeight / density, 1f)
+        drawable.setBounds(0, 0, drawable.intrinsicWidth, drawable.intrinsicHeight)
+        val drop = drawable.getDrawable(0)
+        val wordmark = drawable.getDrawable(1)
+        assertTrue(drop is VectorDrawable)
+        assertTrue(wordmark is VectorDrawable)
+        assertTrue(drop.bounds.bottom < wordmark.bounds.top)
+        val halfWidth = wordmark.bounds.width() / density / 2
+        val bottom = wordmark.bounds.bottom / density - 144
+        assertTrue(halfWidth * halfWidth + bottom * bottom < 96 * 96)
     }
 
     @Test

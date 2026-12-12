@@ -12,10 +12,6 @@ object GasStationThemeDefaults {
 
     val legacyYellow: Color = ColorYellow
     val legacyBlack: Color = ColorBlack
-    val statusBarStyle = GasStationStatusBarStyle(
-        backgroundColor = legacyBlack,
-        useDarkIcons = false,
-    )
     val typography: GasStationTypography = DefaultGasStationTypography
     val spacing: GasStationSpacing = DefaultGasStationSpacing
     val corner: GasStationCorner = DefaultGasStationCorner
@@ -86,5 +82,3 @@ object GasStationThemeDefaults {
         scrim = ColorBlack.copy(alpha = 0.5f),
     )
 }
-
-data class GasStationStatusBarStyle(val backgroundColor: Color, val useDarkIcons: Boolean)

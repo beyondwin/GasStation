@@ -5,6 +5,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -121,6 +122,7 @@ fun DriveChoice(
     saving: Boolean = false,
     logoModifier: Modifier = Modifier,
     checkModifier: Modifier = Modifier,
+    savingLabel: String? = null,
 ) {
     val colors = MaterialTheme.colorScheme
     val large = LocalDensity.current.fontScale >= 1.4f
@@ -134,15 +136,24 @@ fun DriveChoice(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (brand != null) {
-            GasStationBrandLogoTile(brand, null, logoModifier, UrbanSignalTokens.filterMenuLogoTileSize, UrbanSignalTokens.filterMenuLogoSize)
+            GasStationBrandLogoTile(
+                brand,
+                null,
+                logoModifier,
+                UrbanSignalTokens.filterMenuLogoTileSize,
+                UrbanSignalTokens.filterMenuLogoSize,
+            )
         }
-        Text(
-            label,
-            Modifier.weight(1f),
-            style = GasStationTheme.typography.cardTitle,
-            color = if (enabled || selected) colors.onSurface else colors.outline,
-            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-        )
+        Column(Modifier.weight(1f)) {
+            Text(
+                label,
+                style = GasStationTheme.typography.cardTitle,
+                color = if (enabled || selected) colors.onSurface else colors.outline,
+                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+            )
+            if (saving && savingLabel != null && large) Text(savingLabel, style = GasStationTheme.typography.meta)
+        }
+        if (saving && savingLabel != null && !large) Text(savingLabel, style = GasStationTheme.typography.meta)
         if (saving) {
             CircularProgressIndicator(Modifier.size(24.dp), color = colors.onSurface, strokeWidth = 2.dp)
         } else if (selected) {

@@ -1,7 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
-<inset xmlns:android="http://schemas.android.com/apk/res/android"
-    android:drawable="@drawable/ic_brand_drop"
-    android:insetLeft="28dp"
-    android:insetTop="28dp"
-    android:insetRight="28dp"
-    android:insetBottom="28dp" />
+<!-- The 288dp splash icon has a circular 192dp safe area on Android 12+. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:bottom="114dp"
+        android:drawable="@drawable/ic_brand_drop"
+        android:left="86dp"
+        android:right="86dp"
+        android:top="58dp" />
+    <item
+        android:bottom="78dp"
+        android:drawable="@drawable/ic_splash_wordmark"
+        android:left="80dp"
+        android:right="80dp"
+        android:top="180dp" />
+</layer-list>
