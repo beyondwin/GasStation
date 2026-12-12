@@ -53,35 +53,35 @@
     <string name="station_list_watch_action">%1$s 저장</string>
 
     <!-- Permission required state -->
-    <string name="station_list_permission_required_title">위치 권한이 필요합니다.</string>
-    <string name="station_list_permission_required_body">주변 주유소를 찾고 거리순과 가격순 정렬을 사용하려면 위치 접근을 허용해주세요.</string>
-    <string name="station_list_permission_action">권한 요청</string>
-    <string name="station_list_permission_settings_action">앱 설정에서 허용</string>
+    <string name="station_list_permission_required_title">주변 가격을 보려면\n위치를 알려주세요</string>
+    <string name="station_list_permission_required_body">현재 위치를 기준으로 주유소를 찾고 거리를 계산해요.</string>
+    <string name="station_list_permission_action">위치 권한 요청</string>
+    <string name="station_list_permission_settings_action">앱 설정 열기</string>
 
     <!-- GPS required state -->
-    <string name="station_list_gps_required_title">위치 서비스를 켜야 합니다.</string>
-    <string name="station_list_gps_required_body">GPS 또는 네트워크 위치를 활성화해야 주변 주유소와 북마크를 정확하게 불러올 수 있습니다.</string>
+    <string name="station_list_gps_required_title">위치 서비스가 꺼져 있어요</string>
+    <string name="station_list_gps_required_body">기기 설정에서 위치 서비스를 켜면 주변 주유소를 찾을 수 있어요.</string>
     <string name="station_list_gps_settings_action">위치 설정 열기</string>
 
     <!-- Loading state -->
-    <string name="station_list_loading_title">주변 주유소를 불러오는 중입니다.</string>
+    <string name="station_list_loading_title">주변 주유소를 찾고 있어요</string>
 
     <!-- Failure states -->
     <string name="station_list_retry_action">다시 시도</string>
-    <string name="station_list_preferences_failed_title">설정을 불러오지 못했습니다.</string>
-    <string name="station_list_preferences_failed_body">저장된 검색 조건을 불러오지 못했습니다. 다시 시도해주세요.</string>
-    <string name="station_list_location_timeout_title">위치를 확인하는 데 시간이 오래 걸리고 있습니다.</string>
-    <string name="station_list_location_timeout_body">GPS 신호와 네트워크 상태를 확인한 뒤 다시 시도해주세요.</string>
-    <string name="station_list_location_failed_title">현재 위치를 확인하지 못했습니다.</string>
-    <string name="station_list_location_failed_body">위치 권한과 위치 서비스 상태를 확인한 뒤 다시 시도해주세요.</string>
-    <string name="station_list_refresh_timeout_title">주변 주유소를 불러오지 못했습니다.</string>
-    <string name="station_list_refresh_timeout_body">서버 응답이 늦습니다. 잠시 후 같은 조건으로 다시 시도해주세요.</string>
-    <string name="station_list_refresh_failed_title">주변 주유소를 불러오지 못했습니다.</string>
-    <string name="station_list_refresh_failed_body">네트워크 또는 서버 상태를 확인한 뒤 다시 시도해주세요.</string>
+    <string name="station_list_preferences_failed_title">검색 조건을 읽지 못했어요</string>
+    <string name="station_list_preferences_failed_body">잠시 후 저장한 조건을 다시 불러와 주세요.</string>
+    <string name="station_list_location_timeout_title">위치 확인이 늦어지고 있어요</string>
+    <string name="station_list_location_timeout_body">GPS 신호와 네트워크 연결을 확인해 주세요.</string>
+    <string name="station_list_location_failed_title">현재 위치를 찾지 못했어요</string>
+    <string name="station_list_location_failed_body">위치 권한과 기기 위치 설정을 확인해 주세요.</string>
+    <string name="station_list_refresh_timeout_title">응답이 늦어지고 있어요</string>
+    <string name="station_list_refresh_timeout_body">잠시 후 같은 조건으로 다시 검색해 주세요.</string>
+    <string name="station_list_refresh_failed_title">가격을 불러오지 못했어요</string>
+    <string name="station_list_refresh_failed_body">네트워크 연결을 확인한 뒤 다시 시도해 주세요.</string>
 
     <!-- Empty state -->
-    <string name="station_list_empty_title">조건에 맞는 주변 주유소가 없습니다.</string>
-    <string name="station_list_empty_body">반경, 유종, 브랜드 조건을 조정하거나 다시 조회해보세요.</string>
+    <string name="station_list_empty_title">조건에 맞는 주유소가 없어요</string>
+    <string name="station_list_empty_body">검색 반경을 넓히거나 유종과 브랜드를 바꿔 보세요.</string>
 
     <!-- Refreshing rail -->
     <string name="station_list_refresh_rail_title">가격 갱신 중</string>
@@ -91,13 +91,13 @@
     <string name="station_list_query_context_condition">%1$s · %2$s 기준</string>
 
     <!-- Banner messages -->
-    <string name="station_list_banner_approx_location_title">대략적인 위치 기준입니다.</string>
-    <string name="station_list_banner_approx_location_detail">정확한 거리 비교가 필요하면 위치 권한을 정확도로 바꿔주세요.</string>
+    <string name="station_list_banner_approx_location_title">대략적인 위치 기준이에요</string>
+    <string name="station_list_banner_approx_location_detail">거리 비교가 필요하면 정확한 위치를 허용해 주세요.</string>
     <string name="station_list_banner_stale_title">저장된 결과를 표시 중입니다.</string>
     <string name="station_list_banner_stale_detail">마지막 갱신 %1$s</string>
     <string name="station_list_watch_save_failed">관심 상태를 저장하지 못했습니다. 다시 눌러주세요.</string>
-    <string name="station_list_observation_failed_title">저장된 목록의 변경을 확인하지 못했습니다.</string>
-    <string name="station_list_observation_failed_body">새로고침하거나 다시 시도해주세요.</string>
+    <string name="station_list_observation_failed_title">목록 변경을 확인하지 못했어요</string>
+    <string name="station_list_observation_failed_body">저장한 목록을 다시 불러와 주세요.</string>
     <string name="station_list_reset">조건 초기화</string>
     <string name="station_list_here">현재 위치 주변</string>
     <string name="station_list_litre">원/L</string>
@@ -108,4 +108,8 @@
     <string name="station_list_unsave">%1$s 관심 해제</string>
     <string name="station_list_up">%1$d원 상승</string>
     <string name="station_list_down">%1$d원 하락</string>
+    <string name="station_list_permission_denied_title">위치 권한이 필요해요</string>
+    <string name="station_list_permission_denied_body">앱 설정에서 위치 접근을 허용하면 주변 주유소와 거리를 볼 수 있어요.</string>
+    <string name="station_list_cached_empty">지난 조회 결과는 0곳이에요.</string>
+    <string name="station_list_cached_results">이전에 불러온 가격을 표시해요.</string>
 </resources>

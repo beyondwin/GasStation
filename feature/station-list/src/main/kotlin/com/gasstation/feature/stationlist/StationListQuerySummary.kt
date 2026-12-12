@@ -151,7 +151,12 @@ internal fun StationListDecisionSummaryStrip(summary: StationListDecisionSummary
                         Text(
                             stringResource(R.string.station_list_decision_savings, summary.savingsWon.gasStationWonLabel()),
                             Modifier.testTag(STATION_LIST_DECISION_SAVINGS_TAG).drawBehind {
-                                drawLine(ink.copy(alpha = 0.5f), Offset(0f, size.height * 0.2f), Offset(0f, size.height * 0.8f), 1.dp.toPx())
+                                drawLine(
+                                    ink.copy(alpha = 0.5f),
+                                    Offset(0f, size.height * 0.2f),
+                                    Offset(0f, size.height * 0.8f),
+                                    1.dp.toPx(),
+                                )
                             }.padding(start = 7.dp),
                             style = meta,
                             color = accent,
@@ -182,7 +187,15 @@ internal fun StationSortBar(uiState: StationListUiState, count: Int, onAction: (
             Modifier.heightIn(min = 48.dp).testTag("station-list-sort")
                 .clickable(
                     enabled = !uiState.pendingPreferenceWrite,
-                    onClickLabel = stringResource(if (uiState.preferences?.sortOrder == SortOrder.DISTANCE) R.string.station_list_sort_price else R.string.station_list_sort_distance),
+                    onClickLabel = stringResource(
+                        if (uiState.preferences?.sortOrder ==
+                            SortOrder.DISTANCE
+                        ) {
+                            R.string.station_list_sort_price
+                        } else {
+                            R.string.station_list_sort_distance
+                        },
+                    ),
                 ) { onAction(StationListAction.SortToggleRequested) },
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(4.dp),

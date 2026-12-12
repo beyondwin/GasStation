@@ -125,7 +125,13 @@ internal fun StationListFilterRail(uiState: StationListUiState, onAction: (Stati
         FilterMenuChip(
             modifier = Modifier.weight(1f),
             menuKind = StationListFilterMenuKind.Brand,
-            label = if (preferences.brandFilter == BrandFilter.ALL) stringResource(R.string.station_list_all_brands) else preferences.brandFilter.gasStationBrandFilterLabel(),
+            label = if (preferences.brandFilter ==
+                BrandFilter.ALL
+            ) {
+                stringResource(R.string.station_list_all_brands)
+            } else {
+                preferences.brandFilter.gasStationBrandFilterLabel()
+            },
             testTag = STATION_LIST_BRAND_FILTER_TAG,
             expanded = expandedMenu == StationListFilterMenuKind.Brand,
             onClick = { expandedMenuName = StationListFilterMenuKind.Brand.name },

@@ -108,4 +108,8 @@
     <string name="station_list_unsave">Remove %1$s from saved stations</string>
     <string name="station_list_up">Up %1$d won</string>
     <string name="station_list_down">Down %1$d won</string>
+    <string name="station_list_permission_denied_title">Allow location access</string>
+    <string name="station_list_permission_denied_body">Enable location in app settings to compare nearby stations and distances.</string>
+    <string name="station_list_cached_empty">The last search returned no stations.</string>
+    <string name="station_list_cached_results">Showing previously loaded prices.</string>
 </resources>

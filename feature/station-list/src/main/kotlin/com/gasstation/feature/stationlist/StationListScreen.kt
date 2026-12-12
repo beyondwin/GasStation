@@ -18,11 +18,13 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
@@ -185,6 +187,17 @@ private fun StationListContent(uiState: StationListUiState, onAction: (StationLi
                 text = stringResource(banner.titleResId),
                 detail = bannerDetail,
                 tone = banner.tone.toStatusTone(),
+                action = if (banner.titleResId == R.string.station_list_observation_failed_title) {
+                    {
+                        TextButton(
+                            modifier = Modifier.testTag("station-list-retry-observation"),
+                            onClick = { onAction(StationListAction.RetryClicked) },
+                            colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
+                        ) { Text(stringResource(R.string.station_list_retry_action), style = GasStationTheme.typography.chip) }
+                    }
+                } else {
+                    null
+                },
             )
         }
         if (decisionSummary != null) {

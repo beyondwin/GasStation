@@ -24,3 +24,7 @@ internal fun StationListUiState.shouldAutoRefreshOnRoute(): Boolean = preference
 internal fun StationListUiState.watchlistCoordinatesOrNull(): Coordinates? = currentCoordinates?.takeIf {
     permissionState != LocationPermissionState.Denied && isGpsEnabled
 }
+
+// While the OS grant changes, hide results obtained with the previous grant.
+internal fun StationListUiState.forPermission(actual: LocationPermissionState): StationListUiState =
+    if (permissionState == actual) this else StationListUiState(permissionState = actual, isLoading = true)

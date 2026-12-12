@@ -3,10 +3,15 @@
 
     <style name="Theme.GasStation" parent="android:Theme.Material.Light.NoActionBar" />
 
-    <style name="Theme.GasStation.Launcher" parent="Theme.SplashScreen">
+    <style name="Theme.GasStation.CompatSplash" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">@color/ic_launcher_background</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_foreground</item>
         <item name="android:windowLightStatusBar">true</item>
         <item name="postSplashScreenTheme">@style/Theme.GasStation</item>
+    </style>
+
+    <style name="Theme.GasStation.Launcher" parent="Theme.GasStation.CompatSplash">
+        <!-- API 24–26 cannot request dark navigation icons in a window theme. -->
+        <item name="android:navigationBarColor">@color/ic_launcher_foreground_fill</item>
     </style>
 </resources>

@@ -55,6 +55,7 @@ fun StationListRoute(
         }
     }
     val domainPermissionState = permissionState.toPermissionState()
+    val visibleState = uiState.forPermission(domainPermissionState)
     val permissionAction = permissionAction(
         deniedRequestCount = deniedRequestCount,
         shouldShowRationale = permissionState.shouldShowRationale,
@@ -73,19 +74,20 @@ fun StationListRoute(
     }
 
     LaunchedEffect(
+        visibleState.permissionState,
         uiState.permissionState,
         uiState.isGpsEnabled,
         uiState.isAvailabilityKnown,
         uiState.needsRecoveryRefresh,
         uiState.preferences,
     ) {
-        if (uiState.shouldAutoRefreshOnRoute()) {
+        if (visibleState.shouldAutoRefreshOnRoute()) {
             viewModel.onAction(StationListAction.AutoRefreshRequested)
         }
     }
 
     StationListRouteCoordinatesEffect(
-        uiState = uiState,
+        uiState = visibleState,
         onCoordinatesAvailable = onCoordinatesAvailable,
     )
 
@@ -113,7 +115,7 @@ fun StationListRoute(
     )
 
     StationListScreen(
-        uiState = uiState,
+        uiState = visibleState,
         snackbarHostState = snackbarHostState,
         permissionAction = permissionAction,
         onAction = viewModel::onAction,
