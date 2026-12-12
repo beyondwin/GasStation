@@ -412,8 +412,6 @@ references = {
     "README.md": (
         "<!-- station-data-policy-ref: retry -->"
         "[structured `retry` contract](docs/offline-strategy.md#기계-판독-정책-계약)\n"
-        "<!-- station-data-policy-ref: retry -->"
-        "[structured `retry` contract](docs/offline-strategy.md#기계-판독-정책-계약)\n"
     ),
     "docs/onboarding/developer-onboarding-guide.md": (
         "<!-- station-data-policy-ref: retry -->"
@@ -1280,10 +1278,11 @@ assert_error_locations "$(cat "$fixture/room-schema-workflow.out")"
 git -C "$fixture/repo" restore .github/workflows/android.yml
 
 printf 'bad whitespace   \n' >> "$fixture/repo/README.md"
+readme_line=$(awk 'END {print NR}' "$fixture/repo/README.md")
 if "$repo_root/scripts/agent/check-contracts.sh" --root "$fixture/repo" > "$fixture/unstaged-diff.out" 2>&1; then
   fail "unstaged whitespace was accepted"
 fi
-assert_contains "$(cat "$fixture/unstaged-diff.out")" "README.md:7: trailing whitespace"
+assert_contains "$(cat "$fixture/unstaged-diff.out")" "README.md:${readme_line}: trailing whitespace"
 assert_error_locations "$(cat "$fixture/unstaged-diff.out")"
 git -C "$fixture/repo" restore README.md
 

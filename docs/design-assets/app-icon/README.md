@@ -1,4 +1,6 @@
-# Refined Droplet App Icon Source
+# 이전 앱 아이콘 원본 · Refined Droplet
+
+아래는 2026년 7월의 아이콘 제작 기록이다. 현재 앱은 [길찾기 화살표가 들어간 물방울](../drive/assets/mark.svg)을 사용한다. [Android 아이콘](../../../app/src/main/res/drawable/ic_brand_drop.xml)과 [시작 화면](../../../app/src/main/res/drawable/ic_splash_foreground.xml)에서 실제 리소스를 확인할 수 있다.
 
 ## Direction
 
