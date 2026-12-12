@@ -60,7 +60,7 @@ data class WatchlistItemUiModel(
         distanceNumberLabel = summary.distance.gasStationDistanceDigits(),
         distanceUnitLabel = GAS_STATION_DISTANCE_UNIT,
         priceDeltaWon = summary.priceDelta.amountWonOrNull,
-        priceDeltaTone = summary.priceDelta.direction.toTone(),
+        priceDeltaTone = summary.priceDelta.toTone(),
         lastSeenAt = summary.lastSeenAt,
         lastSeenLabel = summary.lastSeenAt.toWatchlistLastSeenLabel(),
         latitude = summary.coordinates.latitude,
@@ -72,12 +72,14 @@ enum class WatchlistPriceDeltaTone {
     Rise,
     Fall,
     Neutral,
+    Unavailable,
 }
 
-internal fun StationPriceDelta.PriceDirection.toTone(): WatchlistPriceDeltaTone = when (this) {
-    StationPriceDelta.PriceDirection.RISE -> WatchlistPriceDeltaTone.Rise
-    StationPriceDelta.PriceDirection.FALL -> WatchlistPriceDeltaTone.Fall
-    StationPriceDelta.PriceDirection.NEUTRAL -> WatchlistPriceDeltaTone.Neutral
+private fun StationPriceDelta.toTone(): WatchlistPriceDeltaTone = when (this) {
+    is StationPriceDelta.Increased -> WatchlistPriceDeltaTone.Rise
+    is StationPriceDelta.Decreased -> WatchlistPriceDeltaTone.Fall
+    StationPriceDelta.Unchanged -> WatchlistPriceDeltaTone.Neutral
+    StationPriceDelta.Unavailable -> WatchlistPriceDeltaTone.Unavailable
 }
 
 internal fun Instant?.toWatchlistLastSeenLabel(zoneId: ZoneId = ZoneId.systemDefault(), locale: Locale = Locale.getDefault()): String {

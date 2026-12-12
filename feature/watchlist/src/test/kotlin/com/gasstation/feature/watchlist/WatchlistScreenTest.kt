@@ -1,6 +1,9 @@
 package com.gasstation.feature.watchlist
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -13,6 +16,7 @@ import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertHeightIsEqualTo
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertWidthIsEqualTo
+import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
@@ -86,14 +90,39 @@ class WatchlistScreenTest {
     }
 
     @Test
+    @Config(sdk = [30], qualifiers = "ko-rKR-w360dp-h800dp-xxhdpi")
+    fun `three button navigation and the tab bar leave all five rows fully visible`() {
+        val state = fiveRowState()
+        val stations = state.stations.toMutableList()
+        stations[0] = stations[0].copy(name = "HD현대오일뱅크㈜직영 사평로주유소")
+        val insets = PaddingValues(top = 24.dp, bottom = 64.dp + 48.dp)
+        composeRule.setContent {
+            GasStationTheme {
+                Box(Modifier.size(360.dp, 800.dp).padding(insets).consumeWindowInsets(insets)) {
+                    WatchlistScreen(state.copy(stations = stations), onAction = {}, onNavigateNearby = {})
+                }
+            }
+        }
+
+        val rows = composeRule.onAllNodesWithTag(WATCHLIST_ROW_TAG, useUnmergedTree = true).fetchSemanticsNodes()
+        assertEquals(5, rows.size)
+        rows.forEach { row ->
+            assertEquals("The row including its padding must not be clipped", row.size.height.toFloat(), row.boundsInRoot.height, 0.5f)
+        }
+        with(composeRule.density) {
+            assertTrue(rows.last().boundsInRoot.bottom <= 688.dp.toPx())
+        }
+    }
+
+    @Test
     fun `dense rows use real compact brand logos without duplicate visible labels`() {
         renderFiveRows()
 
         listOf("SK에너지", "GS칼텍스", "S-OIL", "자영알뜰", "자가상표").forEach { label ->
             composeRule.onNodeWithContentDescription("$label 브랜드").apply {
                 assertExists()
-                assertWidthIsEqualTo(34.dp)
-                assertHeightIsEqualTo(34.dp)
+                assertWidthIsEqualTo(32.dp)
+                assertHeightIsEqualTo(32.dp)
             }
         }
         composeRule.onAllNodesWithText("자영알뜰").assertCountEquals(0)
@@ -104,9 +133,10 @@ class WatchlistScreenTest {
     fun `saved comparison summary exposes count average and latest check`() {
         renderFiveRows()
 
-        composeRule.onNodeWithText("휘발유 기준").assertExists()
-        composeRule.onNodeWithText("저장한 5곳").assertExists()
-        composeRule.onNodeWithText("평균 1,700원").assertExists()
+        composeRule.onNodeWithText("휘발유 평균").assertExists()
+        composeRule.onNodeWithContentDescription("저장한 5곳").assertExists()
+        composeRule.onNodeWithText("원/L").assertExists()
+        composeRule.onAllNodesWithText("1,700").assertCountEquals(2)
         composeRule.onNodeWithText("최근 확인 7월 17일 11:00").assertExists()
     }
 
@@ -122,9 +152,11 @@ class WatchlistScreenTest {
             }
         }
 
-        composeRule.onNodeWithText("상승 14원 · 7월 17일 11:00").assertExists()
-        composeRule.onNodeWithText("하락 27원 · 7월 17일 11:00").assertExists()
-        composeRule.onNodeWithText("변동 없음 · 7월 17일 11:00").assertExists()
+        composeRule.onNodeWithContentDescription("상승 14원").assertExists()
+        composeRule.onNodeWithContentDescription("하락 27원").assertExists()
+        composeRule.onNodeWithText("변동 없음").assertExists()
+        composeRule.onNodeWithText("이력 없음").assertExists()
+        composeRule.onAllNodesWithText("7월 17일 11:00 확인").assertCountEquals(4)
     }
 
     @Test
@@ -156,7 +188,8 @@ class WatchlistScreenTest {
             assertHeightIsAtLeast(48.dp)
             performClick()
         }
-        composeRule.onAllNodesWithContentDescription("관심 주유소에서 제거").assertCountEquals(5)
+        composeRule.onNodeWithContentDescription("강남 제일 주유소 관심 해제").assertExists()
+        composeRule.onAllNodesWithContentDescription("관심 해제", substring = true).assertCountEquals(5)
         assertEquals(listOf(WatchlistAction.RemoveClicked("station-1")), actions)
     }
 
@@ -172,6 +205,7 @@ class WatchlistScreenTest {
 
     @Test
     fun `two hundred percent font scale expands rows and scrolls without clipping identity price or action`() {
+        val actions = mutableListOf<WatchlistAction>()
         val currentDensity = composeRule.density
         composeRule.setContent {
             CompositionLocalProvider(
@@ -184,7 +218,7 @@ class WatchlistScreenTest {
                     Box(modifier = Modifier.size(width = 360.dp, height = 800.dp)) {
                         WatchlistScreen(
                             uiState = fiveRowState(),
-                            onAction = {},
+                            onAction = actions::add,
                             onNavigateNearby = {},
                         )
                     }
@@ -206,11 +240,12 @@ class WatchlistScreenTest {
         composeRule.onNodeWithTag(WATCHLIST_REMOVE_TAG_PREFIX + "station-1").assertIsDisplayed()
 
         composeRule.onNodeWithTag(WATCHLIST_LIST_TAG).performScrollToNode(
-            hasTestTag(WATCHLIST_REMOVE_TAG_PREFIX + "station-5"),
+            hasTestTag(WATCHLIST_ROW_TAG) and hasAnyDescendant(hasTestTag(WATCHLIST_REMOVE_TAG_PREFIX + "station-5")),
         )
         composeRule.onNodeWithText("1,720").assertIsDisplayed()
         composeRule.onNodeWithText("비교 주유소 5").assertIsDisplayed()
-        composeRule.onNodeWithTag(WATCHLIST_REMOVE_TAG_PREFIX + "station-5").assertIsDisplayed()
+        composeRule.onNodeWithTag(WATCHLIST_REMOVE_TAG_PREFIX + "station-5").assertIsDisplayed().performClick()
+        assertEquals(listOf(WatchlistAction.RemoveClicked("station-5")), actions)
     }
 
     @Test
@@ -229,7 +264,7 @@ class WatchlistScreenTest {
             }
         }
 
-        composeRule.onNodeWithText("저장한 주유소가 없습니다.").assertExists()
+        composeRule.onNodeWithText("관심 주유소를 모아보세요").assertExists()
         composeRule.onNodeWithText("주변 주유소 보기").performClick()
         assertEquals(1, nearbyClicks)
     }
@@ -248,14 +283,14 @@ class WatchlistScreenTest {
             }
         }
 
-        composeRule.onNodeWithText("관심 주유소를 불러오는 중입니다.").assertExists()
-        composeRule.onNodeWithText("저장한 주유소가 없습니다.").assertDoesNotExist()
+        composeRule.onNodeWithText("관심 주유소를 불러오고 있어요").assertExists()
+        composeRule.onNodeWithText("관심 주유소를 모아보세요").assertDoesNotExist()
 
         composeRule.runOnIdle {
             uiState = WatchlistUiState(isLoading = false, loadFailed = true)
         }
 
-        composeRule.onNodeWithText("관심 주유소를 불러오지 못했습니다.").assertExists()
+        composeRule.onNodeWithText("관심 목록을 불러오지 못했어요").assertExists()
         composeRule.onNodeWithText("다시 시도").performClick()
         assertEquals(listOf(WatchlistAction.RetryLoad), actions)
     }
@@ -295,13 +330,14 @@ class WatchlistScreenTest {
             }
         }
 
-        composeRule.onNodeWithText("경유 기준").assertExists()
-        composeRule.onNodeWithText("선택 유종 가격 없음").assertExists()
+        composeRule.onNodeWithText("경유 평균").assertExists()
+        composeRule.onNodeWithText("선택한 유종의 기록이 없어요").assertExists()
+        composeRule.onAllNodesWithText("가격 정보 없음").assertCountEquals(2)
         composeRule.onNodeWithText("저장 주유소").assertExists()
         composeRule.onNodeWithText("0.3km").assertExists()
         composeRule.onNodeWithTag(WATCHLIST_REMOVE_TAG_PREFIX + "station-unavailable").assertExists()
         composeRule.onAllNodesWithText("원").assertCountEquals(0)
-        composeRule.onAllNodesWithText("변동 없음 · -").assertCountEquals(0)
+        composeRule.onAllNodesWithText("변동 없음").assertCountEquals(0)
     }
 
     @Test
@@ -362,6 +398,7 @@ class WatchlistScreenTest {
             testItem("rise", 14, WatchlistPriceDeltaTone.Rise),
             testItem("fall", 27, WatchlistPriceDeltaTone.Fall),
             testItem("neutral", null, WatchlistPriceDeltaTone.Neutral),
+            testItem("unavailable", null, WatchlistPriceDeltaTone.Unavailable),
         ),
     )
 

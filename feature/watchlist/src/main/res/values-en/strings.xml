@@ -4,18 +4,23 @@
     <string name="watchlist_title">Saved stations</string>
 
     <!-- Summary -->
-    <string name="watchlist_fuel_context">Based on %1$s</string>
+    <string name="watchlist_fuel_context">%1$s average</string>
     <plurals name="watchlist_summary_count">
         <item quantity="one">%1$d saved</item>
         <item quantity="other">%1$d saved</item>
     </plurals>
-    <string name="watchlist_summary_average">Average %1$s</string>
     <string name="watchlist_summary_latest_seen">Last checked %1$s</string>
     <string name="watchlist_summary_no_seen">No check history</string>
 
     <!-- Row semantics and metadata -->
+    <string name="watchlist_last_seen">Checked %1$s</string>
+    <string name="watchlist_no_price">Price unavailable</string>
+    <string name="watchlist_per_litre">won/L</string>
+    <string name="watchlist_won">won</string>
+    <string name="watchlist_delta_unavailable">No history</string>
+    <string name="watchlist_rise">▲%1$d won</string>
+    <string name="watchlist_fall">▼%1$d won</string>
     <string name="watchlist_brand_description">%1$s brand</string>
-    <string name="watchlist_row_meta">%1$s · %2$s</string>
     <plurals name="watchlist_price_delta_rise">
         <item quantity="one">Up %1$d won</item>
         <item quantity="other">Up %1$d won</item>
@@ -25,19 +30,19 @@
         <item quantity="other">Down %1$d won</item>
     </plurals>
     <string name="watchlist_price_delta_neutral">No change</string>
-    <string name="watchlist_price_unavailable">Selected fuel price unavailable</string>
-    <string name="watchlist_remove_description">Remove from saved stations</string>
+    <string name="watchlist_price_unavailable">No record for this fuel</string>
+    <string name="watchlist_remove_description">Remove %1$s from saved stations</string>
     <string name="watchlist_saved_state_description">Saved</string>
 
     <!-- Empty state -->
-    <string name="watchlist_empty_title">No saved stations yet.</string>
-    <string name="watchlist_empty_body">Bookmark stations from the list to track prices and distances in one place.</string>
+    <string name="watchlist_empty_title">Save your favorite stations</string>
+    <string name="watchlist_empty_body">Bookmark nearby stations to compare prices at a glance.</string>
     <string name="watchlist_empty_action">View nearby stations</string>
 
     <!-- Loading and failure states -->
-    <string name="watchlist_loading">Loading saved stations.</string>
-    <string name="watchlist_load_failed_title">Couldn\'t load saved stations.</string>
-    <string name="watchlist_load_failed_body">Check your saved settings and price information, then try again.</string>
+    <string name="watchlist_loading">Loading saved stations</string>
+    <string name="watchlist_load_failed_title">Unable to load saved stations</string>
+    <string name="watchlist_load_failed_body">Check your saved stations and prices again.</string>
     <string name="watchlist_retry">Try again</string>
     <string name="watchlist_remove_failed">Could not remove the saved station. Please try again.</string>
 </resources>

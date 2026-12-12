@@ -4,18 +4,23 @@
     <string name="watchlist_title">관심 주유소</string>
 
     <!-- Summary -->
-    <string name="watchlist_fuel_context">%1$s 기준</string>
+    <string name="watchlist_fuel_context">%1$s 평균</string>
     <plurals name="watchlist_summary_count">
         <item quantity="one">저장한 %1$d곳</item>
         <item quantity="other">저장한 %1$d곳</item>
     </plurals>
-    <string name="watchlist_summary_average">평균 %1$s</string>
     <string name="watchlist_summary_latest_seen">최근 확인 %1$s</string>
-    <string name="watchlist_summary_no_seen">최근 확인 기록 없음</string>
+    <string name="watchlist_summary_no_seen">아직 확인한 기록이 없어요</string>
 
     <!-- Row semantics and metadata -->
+    <string name="watchlist_last_seen">%1$s 확인</string>
+    <string name="watchlist_no_price">가격 정보 없음</string>
+    <string name="watchlist_per_litre">원/L</string>
+    <string name="watchlist_won">원</string>
+    <string name="watchlist_delta_unavailable">이력 없음</string>
+    <string name="watchlist_rise">▲%1$d원</string>
+    <string name="watchlist_fall">▼%1$d원</string>
     <string name="watchlist_brand_description">%1$s 브랜드</string>
-    <string name="watchlist_row_meta">%1$s · %2$s</string>
     <plurals name="watchlist_price_delta_rise">
         <item quantity="one">상승 %1$d원</item>
         <item quantity="other">상승 %1$d원</item>
@@ -25,19 +30,19 @@
         <item quantity="other">하락 %1$d원</item>
     </plurals>
     <string name="watchlist_price_delta_neutral">변동 없음</string>
-    <string name="watchlist_price_unavailable">선택 유종 가격 없음</string>
-    <string name="watchlist_remove_description">관심 주유소에서 제거</string>
+    <string name="watchlist_price_unavailable">선택한 유종의 기록이 없어요</string>
+    <string name="watchlist_remove_description">%1$s 관심 해제</string>
     <string name="watchlist_saved_state_description">저장됨</string>
 
     <!-- Empty state -->
-    <string name="watchlist_empty_title">저장한 주유소가 없습니다.</string>
-    <string name="watchlist_empty_body">주유소 목록에서 북마크를 눌러 가격과 거리를 한곳에 모아보세요.</string>
+    <string name="watchlist_empty_title">관심 주유소를 모아보세요</string>
+    <string name="watchlist_empty_body">주변 목록에서 북마크를 누르면 자주 가는 곳의 가격을 한눈에 볼 수 있어요.</string>
     <string name="watchlist_empty_action">주변 주유소 보기</string>
 
     <!-- Loading and failure states -->
-    <string name="watchlist_loading">관심 주유소를 불러오는 중입니다.</string>
-    <string name="watchlist_load_failed_title">관심 주유소를 불러오지 못했습니다.</string>
-    <string name="watchlist_load_failed_body">저장된 설정과 가격 정보를 다시 확인해 주세요.</string>
+    <string name="watchlist_loading">관심 주유소를 불러오고 있어요</string>
+    <string name="watchlist_load_failed_title">관심 목록을 불러오지 못했어요</string>
+    <string name="watchlist_load_failed_body">저장한 주유소와 가격을 다시 확인해 주세요.</string>
     <string name="watchlist_retry">다시 시도</string>
-    <string name="watchlist_remove_failed">관심 주유소에서 제거하지 못했습니다. 다시 눌러주세요.</string>
+    <string name="watchlist_remove_failed">관심 목록에서 지우지 못했어요. 다시 눌러 주세요.</string>
 </resources>
