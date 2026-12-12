@@ -46,10 +46,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import java.time.Clock
 import java.time.Duration
 import java.time.Instant
-import java.time.ZoneId
 import java.util.TimeZone
 
 @RunWith(RobolectricTestRunner::class)
@@ -393,11 +391,7 @@ class WatchlistScreenTest {
         items[2] = items[2].copy(lastSeenAt = null, lastSeenLabel = "-")
         val mixed = state.copy(stations = items, summary = WatchlistSummaryUiModel.from(items))
         var current = latest.plusSeconds(59)
-        val clock = object : Clock() {
-            override fun getZone(): ZoneId = ZoneId.of("Asia/Seoul")
-            override fun withZone(zone: ZoneId): Clock = fixed(current, zone)
-            override fun instant(): Instant = current
-        }
+        val clock = { current }
         composeRule.setContent {
             CompositionLocalProvider(LocalWatchlistClock provides clock) {
                 GasStationTheme {
@@ -416,7 +410,7 @@ class WatchlistScreenTest {
 
     private fun renderFiveRows(onAction: (WatchlistAction) -> Unit = {}) {
         composeRule.setContent {
-            val clock = Clock.fixed(Instant.parse("2026-07-17T02:03:00Z"), ZoneId.of("Asia/Seoul"))
+            val clock = { Instant.parse("2026-07-17T02:03:00Z") }
             CompositionLocalProvider(LocalWatchlistClock provides clock) {
                 GasStationTheme {
                     Box(modifier = Modifier.size(width = 360.dp, height = 800.dp)) {

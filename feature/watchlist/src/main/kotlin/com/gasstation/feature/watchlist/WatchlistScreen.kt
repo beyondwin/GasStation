@@ -76,7 +76,6 @@ import com.gasstation.core.designsystem.gasStationFuelTypeLabel
 import com.gasstation.core.designsystem.gasStationPriceDigits
 import com.gasstation.core.model.MoneyWon
 import kotlinx.coroutines.delay
-import java.time.Clock
 import java.time.Duration
 import java.time.Instant
 import java.time.ZoneId
@@ -427,17 +426,17 @@ private fun PriceDelta(station: WatchlistItemUiModel, modifier: Modifier = Modif
     )
 }
 
-internal val LocalWatchlistClock = staticCompositionLocalOf { Clock.systemDefaultZone() }
+internal val LocalWatchlistClock = staticCompositionLocalOf<() -> Instant> { { Instant.now() } }
 
 // One foreground timer for the list. Reading the clock never requests new prices.
 @Composable
 private fun watchlistNow(latest: Instant): Instant {
     val clock = LocalWatchlistClock.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
-    val now by produceState(clock.instant(), lifecycle, clock, latest) {
+    val now by produceState(clock(), lifecycle, clock, latest) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
             while (true) {
-                value = clock.instant()
+                value = clock()
                 val elapsed = Duration.between(latest, value).toMillis().coerceAtLeast(0)
                 delay(60_000L - elapsed % 60_000L)
             }
