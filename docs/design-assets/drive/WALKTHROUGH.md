@@ -1,6 +1,8 @@
 # 에뮬레이터에서 따라가는 주유주유소
 
-[데모 조작 영상 · 39초](evidence/walkthrough/demo.mp4) · [시안과 Android 44종 비교](EVIDENCE.md) · [검증 일지](PROGRESS.md)
+[브라우저에서 96장 보기](https://gasstation-demo.vercel.app/reports) · [데모 조작 영상 · 39초](evidence/walkthrough/demo.mp4) · [시안과 Android 44종 비교](EVIDENCE.md) · [검증 일지](PROGRESS.md)
+
+저장소를 내려받았다면 [조작 기록](reports/index.html)을 브라우저에서 열어 오프라인으로 볼 수 있다.
 
 2026년 12월 12일 `2d9b72e`에서 Android 17(API 37) 에뮬레이터를 직접 조작해 촬영했다. **96장은 조작 순서에 따른 기록**이다. 같은 화면의 전후 모습과 Android 설정, Google Play도 포함한다. 기본 조건은 한국어·360×800dp·글자 100%다. 64–81번은 `prodDebug` 로컬 프록시, 나머지는 `demoDebug` 실행 중에 촬영했다.
 

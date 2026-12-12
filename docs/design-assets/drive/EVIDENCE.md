@@ -2,7 +2,9 @@
 
 [승인 시안](index.html) · [디자인 기준](DESIGN.md) · [상태 목록](PLAN.md#화면-44종-대조표) · [화면 폭·글자 크기](LAYOUT.md) · [구현·검증 일지](PROGRESS.md)
 
-**에뮬레이터 26개 · Compose 테스트 18개**　[조작 기록 96장과 영상](WALKTHROUGH.md)
+**에뮬레이터 26개 · Compose 테스트 18개**　[브라우저에서 44쌍 비교하기](https://gasstation-demo.vercel.app/reports/compare.html) · [조작 기록 96장과 영상](WALKTHROUGH.md)
+
+저장소를 내려받았다면 [비교 페이지](reports/compare.html)를 브라우저에서 열어 오프라인으로 볼 수 있다.
 
 2026년 12월 12일 `2d9b72e` 기준이다. 왼쪽은 승인 시안, 오른쪽은 같은 상태의 Android 화면이다. 이미지를 누르면 확대할 수 있다. 시안과 앱은 저장 순서, 가격 이력, 선택한 조건과 확인 시각이 다를 수 있다.
 
