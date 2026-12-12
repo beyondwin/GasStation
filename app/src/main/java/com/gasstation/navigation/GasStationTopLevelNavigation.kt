@@ -28,7 +28,7 @@ internal enum class TopLevelDestination {
 
 internal data class TopLevelNavigationState(val origin: Coordinates?) {
     val watchlistEnabled: Boolean
-        get() = origin != null
+        get() = true
 }
 
 internal data class TopLevelNavigationPolicy(val launchSingleTop: Boolean, val restoreState: Boolean, val saveState: Boolean)

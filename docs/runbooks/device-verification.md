@@ -90,4 +90,4 @@ PR 필수 검사로 바꾸려면 마지막 정책·선택자·워크플로·테�
 
 ## 로컬 연결 기기에서 개발 테스트
 
-[로컬 기기 명령](../verification-matrix.md#기기-기반-ui-확인)에 `deviceEvidenceLane=local-connected`와 `local-`로 시작하는 실행 ID를 지정한다. 선택한 기기의 앱·DB·위치 테스트 결과는 JUnit에 남는다. 이 방식은 GMD 기기 기록을 생성하지 않으며 정규 검사 판정에서는 제외한다.
+[로컬 기기 명령](../verification-matrix.md#기기-기반-ui-확인)에 `deviceEvidenceLane=local-connected`와 `local-`로 시작하는 실행 ID를 지정한다. 선택한 기기의 앱·DB·위치 테스트 결과는 JUnit에 남는다. 데모 지도 테스트는 예시 주유소 안내가 닫힌 뒤 실제 주유소를 눌러 선택한 지도 제공자가 테스트 실행기에 한 번 전달되는지 확인한다. 이 방식은 GMD 기기 기록을 생성하지 않으며 정규 검사 판정에서는 제외한다.

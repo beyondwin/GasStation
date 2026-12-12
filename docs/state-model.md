@@ -34,13 +34,13 @@
 
 ### 권한과 위치
 
-앱이 그리는 위치 안내 화면에서 사용자가 권한 요청 버튼을 누르면 Android가 시스템 권한 창을 띄운다. 대략적인 위치만 허용해도 검색할 수 있다. 정밀 위치에서 대략적인 위치로 바꾸면 이전 좌표와 주소를 지운다. 권한이 없으면 데모 좌표나 캐시를 사용하지 않는다. 기기 위치가 꺼져 있을 때는 위치 설정으로 안내한다.
+앱이 그리는 위치 안내 화면에서 사용자가 권한 요청 버튼을 누르면 Android가 시스템 권한 창을 띄운다. 대략적인 위치만 허용해도 검색할 수 있다. 정밀 위치에서 대략적인 위치로 바꾸면 이전 좌표와 주소를 지운다. 권한이 없으면 주변 화면은 데모 좌표나 캐시를 사용하지 않는다. 기기 위치가 꺼져 있을 때는 위치 설정으로 안내한다.
 
 관심 탭을 복원하거나 앱으로 돌아올 때 위치 권한 수준이 달라졌으면 기준 좌표와 이전 관심 화면의 탐색 기록을 지운다. 저장한 주유소는 유지한다. 대기 중인 길찾기 명령은 실행 시점에도 위치를 사용할 수 있고 좌표가 일치할 때만 출발점을 전달한다. 목적지와 선택한 지도 앱은 그대로 둔다.
 
 ### 검색 결과와 가격 요약
 
-위치 권한, GPS, 좌표, 설정이 모두 준비되면 `StationQuery`를 만든다. 반경·유종·브랜드·정렬이 바뀌면 다시 조회한다. 브랜드와 정렬만 바뀌었다면 [같은 캐시](offline-strategy.md#캐시-키)를 쓸 수 있다.
+위치 권한, GPS, 좌표, 설정이 모두 준비되면 `StationQuery`를 만든다. 새 위치를 받거나 반경·유종을 바꾸면 갱신한다. 브랜드·정렬만 바뀌면 [같은 캐시](offline-strategy.md#캐시-키)를 새 조건으로 다시 읽는다. 정확한 좌표·반경·유종이 같은 요청이 진행 중이면 합류한다. 아니면 첫 관찰 결과를 기다려 캐시가 없거나 오래됐을 때만 갱신한다. 최신 빈 결과도 재사용한다. 화면은 현재 조건과 일치하는 결과만 표시한다.
 
 | `StationSearchResult` 필드 | 의미 |
 | --- | --- |
@@ -49,7 +49,7 @@
 | `fetchedAt` | 마지막으로 검색에 성공한 시각 |
 | `hasCachedSnapshot` | 해당 검색의 성공 기록이 있는지 여부. 결과가 0건이어도 기록이 있으면 참이다. |
 
-`StationListDecisionSummary`는 거리순에서도 **검색 결과 전체의 최저가**를 표시한다. 결과가 없으면 요약을 숨기고 한 곳이면 평균과 차액을 생략한다. 두 곳 이상이면 평균을 원 단위로 반올림하고 최저가보다 높을 때만 차액을 표시한다. 최저가가 같은 곳이 여럿이면 **공동 최저가**로 표시한다.
+`StationListDecisionSummary`는 거리순에서도 **검색 결과 전체의 최저가**를 표시한다. 결과가 없으면 요약을 숨기고 한 곳이면 평균과 차액을 생략한다. 두 곳 이상이면 평균을 원 단위로 반올림하고 최저가보다 높을 때만 차액을 표시한다. 최저가가 같은 곳이 여럿이면 **공동 최저가**로 표시하고 미터 단위 거리와 ID 오름차순으로 이동할 곳을 정한다. 요약을 누르면 조건이 유지되는 동안 해당 행으로 이동한다. 주유량은 20·40·60L 중 선택한다. 화면의 기본값은 40L이며 저장하지 않는다. 예상 차액은 반올림한 평균과 최저가의 차이에 주유량을 곱한 값이다. 이동 비용은 제외한다.
 
 ### 빈 목록과 조건 초기화
 
@@ -68,15 +68,15 @@
 
 ## 관심
 
-`WatchlistViewModel`은 `SavedStateHandle`에서 기준 좌표를 읽고 설정에서 유종을 받아 `WatchlistQuery`를 만든다. 저장 시각이 최근인 순서로 보여주고, 같은 시각이면 주유소 ID 오름차순으로 정렬한다. 설정이나 관심 목록을 읽지 못하면 `RetryLoad`로 다시 구독한다.
+`WatchlistViewModel`은 `SavedStateHandle`에서 기준 좌표를 읽되 좌표가 없으면 거리와 지도 출발점을 생략한다. 설정에서 유종을 받아 `WatchlistQuery`를 만든다. 저장 시각이 최근인 순서로 보여주고, 같은 시각이면 주유소 ID 오름차순으로 정렬한다. 설정이나 관심 목록을 읽지 못하면 `RetryLoad`로 다시 구독한다.
 
 `WatchlistSummaryUiModel`은 저장한 주유소 수와 가격을 확인한 주유소 수를 구분한다. 예를 들어 5곳을 저장하고 4곳에서만 경유 가격을 확인했다면 제목 옆에는 **5**를 표시하고 평균은 4곳의 가격으로 계산한다. 화면 읽기 프로그램에는 **저장한 5곳**이라고 안내한다. 나머지 한 곳에는 **가격 정보 없음**과 **선택한 유종의 기록이 없어요**를 표시한다.
 
-모든 가격이 비어 있으면 요약에도 **가격 정보 없음**을 표시한다. 최근 확인 시각은 목록에서 가장 늦은 값이다. 확인한 시각이 하나도 없으면 **아직 확인한 기록이 없어요**로 표시한다.
+가격순으로 바꾸면 가격 없는 곳을 마지막에 둔다. 저장순으로 돌아가면 원래 순서를 복구한다. 오래된 가격은 [캐시 정책](offline-strategy.md)에 따라 별도로 세고 평균에도 포함한다. 모든 가격이 비어 있으면 요약에도 **가격 정보 없음**을 표시한다. 최근 확인 시각은 가격이 있는 곳 중 가장 늦은 시각이다. 데모에서는 고정된 예시임을 알린다. 확인한 시각이 하나도 없으면 **아직 확인한 기록이 없어요**로 표시한다.
 
 주변에서 저장하고 관심에서 바로 해제하는 등 요청이 겹치면 `LatestWatchIntentGate`가 같은 주유소에 대한 마지막 요청만 반영한다. 이미 저장한 곳을 다시 저장해도 처음 기록한 `watchedAt`은 바뀌지 않는다. `WatchMutationResult.Committed`일 때만 `WatchToggled`를 기록한다.
 
-저장이나 해제가 실패하면 이전 상태를 유지하고 다시 시도할 수 있도록 안내한다. 관심 화면의 해제 실패 메시지는 화면이 다시 활성화될 때까지 ViewModel에 남는다. 스낵바 표시를 마친 뒤 메시지 ID가 일치할 때만 지운다. 코루틴 취소는 오류로 표시하지 않는다.
+해제 직후 스낵바에서 취소하면 원래 저장 시각으로 복원한다. 저장·해제·취소는 같은 주유소 ID로 순서를 관리한다. 저장이나 해제가 실패하면 이전 상태를 유지하고 다시 시도할 수 있도록 안내한다. 관심 화면의 해제 실패 메시지는 화면이 다시 활성화될 때까지 ViewModel에 남는다. 스낵바 표시를 마친 뒤 메시지 ID가 일치할 때만 지운다. 코루틴 취소는 오류로 표시하지 않는다.
 
 ## 설정
 
@@ -100,7 +100,8 @@
 | `WatchToggled` | 관심 주유소 저장 또는 해제가 확정됐을 때 |
 | `SearchRefreshed` | 새 검색 결과를 저장했을 때 |
 | `CompareViewed` | 관심 ViewModel이 첫 결과를 받았을 때 한 번. 빈 목록도 포함한다. |
-| `ExternalMapOpened` | 길찾기 명령을 대기열에 넣었을 때. 실제 지도 실행 성공 여부는 알 수 없다. |
+| `ExternalMapRequested` | 주변 명령을 등록하거나 관심에서 길찾기를 요청한 시점 |
+| `ExternalMapFinished` | 지도 실행, 스토어 실행, 실패, 데모 안내 중 하나. 주변 명령 재전달은 같은 ID로 중복 집계하지 않는다. 로그에 좌표와 이름은 남기지 않는다. |
 | `RefreshFailed`, `LocationFailed`, `RetryAttempted` | 새로고침 실패, 위치 조회 실패, 재시도 결과를 기록할 때 |
 
 ## Station-list 결정적 상태 계약
@@ -125,14 +126,14 @@
     "normalCompletion": "observation_failed",
     "cancellation": "rethrow",
     "sameQueryRetry": "resubscribe_without_remote_refresh",
-    "queryChange": "clear_old_unkeyed_result_and_failures",
+    "queryChange": "project_only_matching_query_and_clear_old_failures",
     "cacheEvidence": "hasCachedSnapshot"
   },
   "watch": {
     "owner": "LatestWatchIntentGate",
     "domainResult": "WatchMutationResult",
     "key": "stationId",
-    "sharedOperations": ["updateWatchState", "removeWatchedStation"],
+    "sharedOperations": ["updateWatchState", "removeWatchedStation", "restoreWatchedStation"],
     "onConflict": "insert_ignore_preserves_original_watchedAt",
     "ordering": ["watchedAtEpochMillis DESC", "stationId ASC"],
     "superseded": "normal_silent"
@@ -149,8 +150,9 @@
   "refresh": {
     "owner": "RefreshCoordinator",
     "work": "single_exact_identity_job",
+    "displayChange": "join_active_or_wait_for_snapshot_refresh_only_missing_or_stale",
     "completion": "registered_before_start_and_identity_guarded",
-    "query": "revalidate_before_refresh_and_terminal_delivery",
+    "query": "revalidate_exact_coordinates_radius_fuel_and_deliver_latest_display",
     "address": "caller_scope_nonblocking_after_successful_acquisition",
     "resultDelivery": "inline_suspending_callback",
     "superseded": "normal_silent"

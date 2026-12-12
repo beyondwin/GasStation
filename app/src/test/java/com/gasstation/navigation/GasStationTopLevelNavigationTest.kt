@@ -11,10 +11,14 @@ import androidx.navigation.createGraph
 import androidx.navigation.navArgument
 import androidx.navigation.testing.TestNavHostController
 import androidx.test.core.app.ApplicationProvider
+import com.gasstation.analytics.LogcatStationEventLogger
 import com.gasstation.core.model.Coordinates
 import com.gasstation.core.model.MapProvider
+import com.gasstation.domain.station.model.MapLaunchOutcome
+import com.gasstation.domain.station.model.StationEvent
 import com.gasstation.feature.settings.SettingsSection
 import com.gasstation.feature.stationlist.StationListCommandPayload
+import com.gasstation.feature.watchlist.WatchlistItemUiModel
 import com.gasstation.map.ExternalMapLaunchResult
 import com.gasstation.map.ExternalMapLauncher
 import org.junit.Assert.assertEquals
@@ -25,10 +29,72 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import timber.log.Timber
 
 @RunWith(RobolectricTestRunner::class)
 @Config(application = Application::class)
 class GasStationTopLevelNavigationTest {
+
+    @Test
+    fun `watchlist directions keep the destination but only share an authorized origin`() {
+        val station = WatchlistItemUiModel(
+            id = "saved",
+            name = "Saved station",
+            brandLabel = "GS",
+            priceWon = null,
+            priceLabel = null,
+            priceNumberLabel = null,
+            priceUnitLabel = null,
+            distanceLabel = null,
+            distanceNumberLabel = null,
+            distanceUnitLabel = null,
+            priceDeltaWon = null,
+            lastSeenAt = null,
+            lastSeenLabel = "",
+            latitude = 37.51,
+            longitude = 127.04,
+        )
+        val origin = Coordinates(37.49, 127.02)
+        val destinationOnly = StationListCommandPayload.OpenExternalMap(
+            "saved",
+            MapProvider.TMAP,
+            "Saved station",
+            null,
+            null,
+            37.51,
+            127.04,
+        )
+        assertEquals(destinationOnly, station.mapCommand(MapProvider.TMAP, null, true))
+        assertEquals(destinationOnly, station.mapCommand(MapProvider.TMAP, origin, false))
+        assertEquals(
+            destinationOnly.copy(originLatitude = origin.latitude, originLongitude = origin.longitude),
+            station.mapCommand(MapProvider.TMAP, origin, true),
+        )
+        assertEquals(GasStationDestination.Watchlist.WITHOUT_ORIGIN, GasStationDestination.Watchlist.createRoute(null))
+    }
+
+    @Test
+    fun `map analytics only record provider and completion outcome`() {
+        val messages = mutableListOf<String>()
+        val sink = object : Timber.Tree() {
+            override fun log(priority: Int, tag: String?, message: String, t: Throwable?) {
+                if (tag == "StationEvent") messages += message
+            }
+        }
+        Timber.plant(sink)
+        try {
+            val logger = LogcatStationEventLogger()
+            logger.log(StationEvent.ExternalMapRequested("private-id", MapProvider.TMAP))
+            for (outcome in MapLaunchOutcome.entries) logger.log(StationEvent.ExternalMapFinished(MapProvider.TMAP, outcome))
+            assertEquals(
+                listOf("external_map_requested provider=TMAP") +
+                    MapLaunchOutcome.entries.map { "external_map_finished provider=TMAP outcome=${it.name}" },
+                messages,
+            )
+        } finally {
+            Timber.uproot(sink)
+        }
+    }
 
     @Test
     fun `external map command forwards every payload field unchanged`() {
@@ -47,6 +113,7 @@ class GasStationTopLevelNavigationTest {
             }
         }
         val command = StationListCommandPayload.OpenExternalMap(
+            stationId = "station-1",
             provider = MapProvider.KAKAO_MAP,
             stationName = "테스트 주유소",
             originLatitude = null,
@@ -57,7 +124,11 @@ class GasStationTopLevelNavigationTest {
 
         val handled = openExternalMapCommand(launcher, command)
 
-        assertTrue(handled)
+        assertEquals(MapLaunchOutcome.StoreOpened, handled)
+        for (id in listOf("DEMO-RTO-001", "DEMO-ETC-001")) {
+            val sample = command.copy(stationId = id)
+            assertEquals(MapLaunchOutcome.DemoNotice, openExternalMapCommand(launcher, sample, demo = true))
+        }
         assertEquals(
             listOf(
                 listOf(
@@ -71,6 +142,22 @@ class GasStationTopLevelNavigationTest {
             ),
             calls,
         )
+    }
+
+    @Test
+    fun `prod always forwards a destination to the map launcher`() {
+        val launcher = object : ExternalMapLauncher {
+            override fun open(
+                provider: MapProvider,
+                stationName: String,
+                originLatitude: Double?,
+                originLongitude: Double?,
+                latitude: Double,
+                longitude: Double,
+            ) = ExternalMapLaunchResult.Opened
+        }
+        val sample = StationListCommandPayload.OpenExternalMap("DEMO-ETC-001", MapProvider.TMAP, "Test", null, null, 37.5, 127.0)
+        assertEquals(MapLaunchOutcome.Opened, openExternalMapCommand(launcher, sample, demo = false))
     }
 
     @Test
@@ -89,6 +176,7 @@ class GasStationTopLevelNavigationTest {
         val handled = openExternalMapCommand(
             launcher,
             StationListCommandPayload.OpenExternalMap(
+                stationId = "station-1",
                 provider = MapProvider.KAKAO_MAP,
                 stationName = "테스트 주유소",
                 originLatitude = null,
@@ -98,7 +186,7 @@ class GasStationTopLevelNavigationTest {
             ),
         )
 
-        assertFalse(handled)
+        assertEquals(MapLaunchOutcome.Failed, handled)
     }
 
     @Test
@@ -111,8 +199,8 @@ class GasStationTopLevelNavigationTest {
     }
 
     @Test
-    fun `watchlist destination requires coordinates`() {
-        assertFalse(TopLevelNavigationState(origin = null).watchlistEnabled)
+    fun `watchlist destination accepts missing coordinates`() {
+        assertTrue(TopLevelNavigationState(origin = null).watchlistEnabled)
         assertTrue(TopLevelNavigationState(Coordinates(37.49, 127.02)).watchlistEnabled)
     }
 

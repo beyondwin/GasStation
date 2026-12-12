@@ -15,12 +15,14 @@ class BaselineProfileGenerator {
     fun collectHeroJourney() = rule.collect(
         packageName = TARGET_PACKAGE,
     ) {
+        killProcess()
         grantLocationPermissions()
         pressHome()
         startGasStationActivityAndWait()
         waitForStationListContent()
         refreshStationList()
         scrollStationList()
+        waitForScrollToSettle()
         // Save one station, then enter Watchlist through the persistent bottom navigation.
         openWatchlistWithSavedStation()
     }

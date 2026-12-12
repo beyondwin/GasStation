@@ -63,7 +63,7 @@ class WatchlistEnglishScreenTest {
             }
 
             composeRule.onNodeWithText("Gasoline average").assertExists()
-            composeRule.onNodeWithText("Last checked Jul 17, 11:00").assertExists()
+            composeRule.onNodeWithText("Latest price check Jul 17, 11:00").assertExists()
             composeRule.onNodeWithContentDescription("Up 14 won").assertExists()
             composeRule.onNodeWithText("Checked Jul 17, 11:00").assertExists()
         } finally {

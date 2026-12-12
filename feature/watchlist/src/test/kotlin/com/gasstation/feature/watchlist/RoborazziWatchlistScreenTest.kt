@@ -129,7 +129,7 @@ class RoborazziWatchlistScreenTest {
         }
         composeRule.mainClock.advanceTimeBy(400)
         if (name.startsWith("five-rows")) {
-            listOf("관심 주유소", "휘발유 평균", "5", "1,988", "원/L", "최근 확인 4월 18일 17:45").forEach { text ->
+            listOf("관심 주유소", "휘발유 평균", "5", "1,988", "원/L", "가장 최근 가격 확인 4월 18일 17:45").forEach { text ->
                 composeRule.onNodeWithText(text, useUnmergedTree = true).assertIsDisplayed()
             }
             composeRule.onAllNodesWithTag(WATCHLIST_ROW_TAG, useUnmergedTree = true).assertCountEquals(5)

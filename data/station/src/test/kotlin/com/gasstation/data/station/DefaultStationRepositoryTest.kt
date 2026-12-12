@@ -244,6 +244,28 @@ class DefaultStationRepositoryTest {
     }
 
     @Test
+    fun `three km demo sized refresh trims once per station and display changes write nothing`() = runBlocking {
+        val history = RecordingStationPriceHistoryDao()
+        val events = RepositoryDoubles.RecordingStationEventLogger()
+        val query = stationQuery()
+        val repo = repository(
+            stationPriceHistoryDao = history,
+            analytics = events,
+            remoteDataSource = FakeStationRemoteDataSource(
+                RemoteStationFetchResult.Success(List(36) { remoteStation("station-$it") }),
+            ),
+        )
+        repo.refreshNearbyStations(query)
+        val sorted = query.copy(sortOrder = SortOrder.PRICE)
+        for (display in listOf(sorted, sorted.copy(brandFilter = BrandFilter.GSC), sorted)) {
+            repo.observeNearbyStations(display).first()
+        }
+        assertEquals(36, history.keepLatestTenCalls.size)
+        assertEquals(36, history.insertAllCalls.single().size)
+        assertEquals(1, events.events.filterIsInstance<StationEvent.SearchRefreshed>().size)
+    }
+
+    @Test
     fun `refreshNearbyStations prunes cache rows after successful persistence`() = runBlocking {
         val query = stationQuery()
         val stationCacheDao = RecordingStationCacheDao()

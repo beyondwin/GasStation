@@ -154,6 +154,7 @@ class StationListRoutePolicyTest {
             isAvailabilityKnown = true,
         )
         val command = StationListCommandPayload.OpenExternalMap(
+            stationId = "station-1",
             provider = MapProvider.KAKAO_MAP,
             stationName = "테스트 주유소",
             originLatitude = coordinates.latitude,

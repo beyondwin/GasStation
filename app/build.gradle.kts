@@ -1,3 +1,5 @@
+import java.net.URI
+
 plugins {
     id("gasstation.android.application.compose")
     id("gasstation.android.hilt")
@@ -6,6 +8,34 @@ plugins {
 val opinetApiKey = providers.gradleProperty("opinet.apikey").orElse("").get()
 val stationEndpointMode = providers.gradleProperty("gasstation.stationEndpointMode").orElse("direct")
 val proxyBaseUrl = providers.gradleProperty("gasstation.proxyBaseUrl").orElse("")
+
+val verifyProdDeployment = tasks.register("verifyProdDeployment") {
+    group = "verification"
+    description = "Check endpoint configuration for a deployable production build."
+    val mode = stationEndpointMode.get().lowercase()
+    val hasKey = opinetApiKey.isNotBlank()
+    val proxy = proxyBaseUrl.get()
+    doLast {
+        when (mode) {
+            "direct" -> check(hasKey) { "Direct prod deployment requires opinet.apikey." }
+
+            "proxy" -> {
+                val url = runCatching { URI(proxy) }.getOrNull()
+                check(
+                    url != null && url.scheme == "https" && !url.host.isNullOrBlank() &&
+                        url.userInfo == null && url.query == null && url.fragment == null &&
+                        (url.path.isEmpty() || url.path.endsWith("/")) && (url.port == -1 || url.port in 1..65535),
+                ) { "Prod deployment requires a valid HTTPS gasstation.proxyBaseUrl ending with /." }
+            }
+
+            else -> error("Unknown gasstation.stationEndpointMode. Choose direct or proxy.")
+        }
+    }
+}
+
+if (providers.gradleProperty("gasstation.deployment").orNull == "true") {
+    tasks.matching { it.name == "preProdReleaseBuild" }.configureEach { dependsOn(verifyProdDeployment) }
+}
 
 android {
     namespace = "com.gasstation"
@@ -33,7 +63,8 @@ android {
         create("prod") {
             dimension = "environment"
             buildConfigField("boolean", "DEMO_MODE", "false")
-            buildConfigField("String", "OPINET_API_KEY", "\"$opinetApiKey\"")
+            val directKey = if (stationEndpointMode.get().equals("proxy", ignoreCase = true)) "" else opinetApiKey
+            buildConfigField("String", "OPINET_API_KEY", "\"$directKey\"")
         }
     }
 

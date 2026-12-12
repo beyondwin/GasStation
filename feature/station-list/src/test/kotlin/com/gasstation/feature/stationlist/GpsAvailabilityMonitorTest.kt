@@ -18,10 +18,12 @@ import com.gasstation.domain.location.ObserveLocationAvailabilityUseCase
 import com.gasstation.domain.settings.model.UserPreferences
 import com.gasstation.domain.station.StationEventLogger
 import com.gasstation.domain.station.StationRepository
+import com.gasstation.domain.station.model.MapLaunchOutcome
 import com.gasstation.domain.station.model.Station
 import com.gasstation.domain.station.model.StationFreshness
 import com.gasstation.domain.station.model.StationQuery
 import com.gasstation.domain.station.model.StationSearchResult
+import com.gasstation.domain.station.model.WatchMutationResult
 import com.gasstation.domain.station.model.WatchedStationSummary
 import com.gasstation.domain.station.model.WatchlistQuery
 import com.gasstation.domain.station.usecase.ObserveNearbyStationsUseCase
@@ -55,7 +57,7 @@ class GpsAvailabilityMonitorTest {
         composeRule.setContent {
             StationListRoute(
                 onCoordinatesAvailable = {},
-                onOpenExternalMap = { true },
+                onOpenExternalMap = { MapLaunchOutcome.Opened },
                 viewModel = viewModel,
             )
         }
@@ -149,7 +151,7 @@ class GpsAvailabilityMonitorTest {
         composeRule.setContent {
             StationListRoute(
                 onCoordinatesAvailable = {},
-                onOpenExternalMap = { true },
+                onOpenExternalMap = { MapLaunchOutcome.Opened },
                 viewModel = viewModel,
             )
         }
@@ -232,6 +234,8 @@ private class NoOpRouteStationRepository : StationRepository {
 
     override suspend fun updateWatchState(station: Station, watched: Boolean) =
         com.gasstation.domain.station.model.WatchMutationResult.Committed
+
+    override suspend fun restoreWatchedStation(station: WatchedStationSummary): WatchMutationResult = error("Unexpected restore")
 
     override suspend fun removeWatchedStation(stationId: String) = com.gasstation.domain.station.model.WatchMutationResult.Committed
 }

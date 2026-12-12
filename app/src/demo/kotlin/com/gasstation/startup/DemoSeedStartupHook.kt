@@ -1,6 +1,7 @@
 package com.gasstation.startup
 
 import android.app.Application
+import android.os.Trace
 import androidx.room.Room
 import androidx.room.withTransaction
 import com.gasstation.core.database.GasStationDatabase
@@ -25,6 +26,15 @@ class DemoSeedStartupHook @Inject constructor(
     private val settingsRepository: SettingsRepository,
 ) : AppStartupHook {
     override fun run(application: Application) {
+        Trace.beginSection("DemoSeedStartupHook")
+        try {
+            initialize(application)
+        } finally {
+            Trace.endSection()
+        }
+    }
+
+    private fun initialize(application: Application) {
         val document = assetLoader.load(application)
         val database = Room.databaseBuilder(
             application,

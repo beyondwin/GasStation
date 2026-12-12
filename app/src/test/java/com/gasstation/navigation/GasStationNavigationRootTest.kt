@@ -7,7 +7,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
-import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -42,11 +41,11 @@ class GasStationNavigationRootTest {
     private val coarse = Manifest.permission.ACCESS_COARSE_LOCATION
 
     @Test
-    fun `only a fresh origin with an active grant enables the watchlist`() {
+    fun `watchlist works without location and attaches a fresh permitted origin`() {
         render()
-        watchlist().assertIsNotEnabled()
+        watchlist().assertIsEnabled()
         reportOrigin(firstOrigin)
-        watchlist().assertIsNotEnabled()
+        watchlist().assertIsEnabled()
 
         shadowOf(composeRule.activity.application).grantPermissions(coarse)
         reportOrigin(coarseOrigin)
@@ -57,11 +56,11 @@ class GasStationNavigationRootTest {
         nearby().performClick()
         nearby().assertIsSelected()
         reportOrigin(null)
-        watchlist().assertIsNotEnabled()
+        watchlist().assertIsEnabled()
     }
 
     @Test
-    fun `resuming with reduced precision removes the active watchlist until a new location arrives`() {
+    fun `resuming with reduced precision keeps saved stations without the old origin`() {
         render(fine, coarse)
         reportOrigin(firstOrigin)
         watchlist().performClick()
@@ -69,9 +68,11 @@ class GasStationNavigationRootTest {
         assertOrigin(firstOrigin)
         changePermissionWhileStopped(fine)
 
+        watchlist().assertIsSelected()
+        composeRule.onNodeWithText("Saved stations").assertIsDisplayed()
+        composeRule.runOnIdle { assertEquals("none", controller.currentBackStackEntry?.arguments?.getString("latitude")) }
+        nearby().performClick()
         nearby().assertIsSelected()
-        watchlist().assertIsNotEnabled()
-        composeRule.onNodeWithText("Saved stations").assertDoesNotExist()
         reportOrigin(coarseOrigin)
         watchlist().assertIsEnabled().performClick()
         assertOrigin(coarseOrigin)
@@ -94,12 +95,12 @@ class GasStationNavigationRootTest {
         settings().assertIsSelected()
         changePermissionWhileStopped(fine, coarse)
         settings().assertIsSelected()
-        watchlist().assertIsNotEnabled()
+        watchlist().assertIsEnabled()
 
         shadowOf(composeRule.activity.application).grantPermissions(fine, coarse)
         nearby().performClick()
         nearby().assertIsSelected()
-        watchlist().assertIsNotEnabled()
+        watchlist().assertIsEnabled()
         reportOrigin(firstOrigin)
         watchlist().performClick()
         assertOrigin(firstOrigin)

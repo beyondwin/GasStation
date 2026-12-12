@@ -10,6 +10,7 @@ import com.gasstation.domain.settings.model.UserPreferences
 import com.gasstation.domain.settings.usecase.ObserveUserPreferencesUseCase
 import com.gasstation.domain.station.StationEventLogger
 import com.gasstation.domain.station.StationRepository
+import com.gasstation.domain.station.model.MapLaunchOutcome
 import com.gasstation.domain.station.model.Station
 import com.gasstation.domain.station.model.StationEvent
 import com.gasstation.domain.station.model.StationFreshness
@@ -34,21 +35,83 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class WatchlistViewModelTest {
     private val dispatcher = StandardTestDispatcher()
 
+    @Before
+    fun setup() = Dispatchers.setMain(dispatcher)
+
+    @After
+    fun teardown() = Dispatchers.resetMain()
+
+    @Test
+    fun `missing or invalid origin omits distance and directions log each outcome once`() = runTest(dispatcher) {
+        val row = summary().copy(distance = null)
+        val preferences = UserPreferences.default()
+        for (args in listOf(emptyMap(), mapOf("latitude" to "37.5"), mapOf("latitude" to "bad", "longitude" to "127"))) {
+            val logger = RecordingStationEventLogger()
+            val repo = RecordingWatchlistRepository(listOf(row))
+            val vm = WatchlistViewModel(
+                ObserveWatchlistUseCase(repo),
+                ObserveUserPreferencesUseCase { flowOf(preferences) },
+                RemoveWatchedStationUseCase(repo),
+                SavedStateHandle(args),
+                logger,
+            )
+            advanceUntilIdle()
+            assertNull(repo.queries.single().origin)
+            val item = vm.uiState.value.stations.single()
+            assertNull(item.distanceLabel)
+            assertNull(item.distanceNumberLabel)
+            assertNull(item.distanceUnitLabel)
+            for (outcome in MapLaunchOutcome.entries) {
+                logger.events.clear()
+                assertEquals(outcome, vm.launchMap(item) { outcome })
+                assertEquals(
+                    listOf(
+                        StationEvent.ExternalMapRequested(item.id, preferences.mapProvider),
+                        StationEvent.ExternalMapFinished(preferences.mapProvider, outcome),
+                    ),
+                    logger.events,
+                )
+            }
+        }
+    }
+
+    @Test
+    fun `only the current removal notice can dismiss undo and unknown removals are ignored`() = runTest(dispatcher) {
+        val repo = RecordingWatchlistRepository(listOf(summary(), summary().copy(id = "second")))
+        val vm = watchlistViewModel(repo, MutableStateFlow(UserPreferences.default()))
+        advanceUntilIdle()
+        vm.onAction(WatchlistAction.RemoveClicked("missing"))
+        vm.onAction(WatchlistAction.RemoveClicked("second"))
+        advanceUntilIdle()
+        val id = requireNotNull(vm.uiState.value.pendingUndoId)
+        vm.onAction(WatchlistAction.UndoDismissed(id - 1))
+        vm.onAction(WatchlistAction.UndoRemoval(id - 1))
+        assertEquals(id, vm.uiState.value.pendingUndoId)
+        vm.onAction(WatchlistAction.UndoDismissed(id))
+        vm.onAction(WatchlistAction.UndoRemoval(id))
+        advanceUntilIdle()
+        assertNull(vm.uiState.value.pendingUndoId)
+        assertEquals(listOf("second"), repo.removedStationIds)
+        assertEquals("station-1", vm.uiState.value.stations.single().id)
+    }
+
     @Test
     fun `watchlist remains loading until fuel preference is ready`() = runTest(dispatcher) {
-        Dispatchers.setMain(dispatcher)
         val preferences = MutableSharedFlow<UserPreferences>()
         val repository = RecordingWatchlistRepository(listOf(summary()))
         val viewModel = watchlistViewModel(repository, preferences)
@@ -63,7 +126,6 @@ class WatchlistViewModelTest {
 
     @Test
     fun `watchlist exposes selected fuel summaries after preferences are ready`() = runTest(dispatcher) {
-        Dispatchers.setMain(dispatcher)
         val repository = RecordingWatchlistRepository(listOf(summary()))
         val viewModel = watchlistViewModel(repository, MutableStateFlow(UserPreferences.default()))
         val collectionJob = collect(viewModel)
@@ -79,7 +141,6 @@ class WatchlistViewModelTest {
 
     @Test
     fun `watchlist re-queries every row when selected fuel changes`() = runTest(dispatcher) {
-        Dispatchers.setMain(dispatcher)
         val preferences = MutableStateFlow(UserPreferences.default())
         val repository = RecordingWatchlistRepository(listOf(summary()))
         val viewModel = watchlistViewModel(repository, preferences)
@@ -99,7 +160,6 @@ class WatchlistViewModelTest {
 
     @Test
     fun `failed fuel preferences expose retryable load failure`() = runTest(dispatcher) {
-        Dispatchers.setMain(dispatcher)
         val repository = RecordingWatchlistRepository(emptyList())
         val viewModel = watchlistViewModel(
             repository = repository,
@@ -120,7 +180,6 @@ class WatchlistViewModelTest {
 
     @Test
     fun `retry restarts failed fuel preference observation`() = runTest(dispatcher) {
-        Dispatchers.setMain(dispatcher)
         val repository = RecordingWatchlistRepository(listOf(summary()))
         var attempts = 0
         val viewModel = watchlistViewModel(
@@ -146,7 +205,6 @@ class WatchlistViewModelTest {
 
     @Test
     fun `watchlist logs compare viewed once after data is displayed`() = runTest(dispatcher) {
-        Dispatchers.setMain(dispatcher)
         val analytics = RecordingStationEventLogger()
         val repository = RecordingWatchlistRepository(listOf(summary()))
         val viewModel = watchlistViewModel(
@@ -166,7 +224,6 @@ class WatchlistViewModelTest {
 
     @Test
     fun `watchlist still displays summaries when compare viewed logging fails`() = runTest(dispatcher) {
-        Dispatchers.setMain(dispatcher)
         val repository = RecordingWatchlistRepository(listOf(summary()))
         val viewModel = watchlistViewModel(
             repository = repository,
@@ -182,7 +239,6 @@ class WatchlistViewModelTest {
 
     @Test
     fun `remove action uses saved identity even when selected fuel price is unavailable`() = runTest(dispatcher) {
-        Dispatchers.setMain(dispatcher)
         val repository = RecordingWatchlistRepository(
             listOf(summary(price = null, priceDelta = StationPriceDelta.Unavailable)),
         )
@@ -213,7 +269,6 @@ class WatchlistViewModelTest {
 
     @Test
     fun `remove still succeeds when watch toggled logging fails`() = runTest(dispatcher) {
-        Dispatchers.setMain(dispatcher)
         val repository = RecordingWatchlistRepository(listOf(summary()))
         val viewModel = watchlistViewModel(
             repository = repository,
@@ -233,7 +288,6 @@ class WatchlistViewModelTest {
 
     @Test
     fun `superseded remove is silent`() = runTest(dispatcher) {
-        Dispatchers.setMain(dispatcher)
         val repository = RecordingWatchlistRepository(
             initial = listOf(summary()),
             removeResult = WatchMutationResult.Superseded,
@@ -258,7 +312,6 @@ class WatchlistViewModelTest {
 
     @Test
     fun `failed removal preserves rows and feedback until acknowledged and permits retry`() = runTest(dispatcher) {
-        Dispatchers.setMain(dispatcher)
         val repository = RecordingWatchlistRepository(
             initial = listOf(summary()),
             removeFailure = IllegalStateException("disk write failed"),
@@ -301,7 +354,6 @@ class WatchlistViewModelTest {
 
     @Test
     fun `cancelled remove is not logged as success`() = runTest(dispatcher) {
-        Dispatchers.setMain(dispatcher)
         val repository = RecordingWatchlistRepository(
             initial = listOf(summary()),
             removeFailure = CancellationException("cancel remove"),
@@ -322,6 +374,63 @@ class WatchlistViewModelTest {
         assertTrue(analytics.events.isEmpty())
         assertNull(viewModel.uiState.value.pendingRemovalFailureId)
         collectionJob.cancel()
+    }
+
+    @Test
+    fun `price order keeps missing prices last and saved order can be restored`() = runTest(dispatcher) {
+        val rows = listOf(summary(price = null), summary().copy(id = "2"), summary(price = MoneyWon(1500)).copy(id = "3"))
+        val vm = watchlistViewModel(RecordingWatchlistRepository(rows), MutableStateFlow(UserPreferences.default()))
+        advanceUntilIdle()
+        assertEquals(rows.map { it.id }, vm.uiState.value.stations.map { it.id })
+        vm.onAction(WatchlistAction.ToggleSort)
+        assertEquals(listOf("3", "2", "station-1"), vm.uiState.value.stations.map { it.id })
+        vm.onAction(WatchlistAction.ToggleSort)
+        assertEquals(rows.map { it.id }, vm.uiState.value.stations.map { it.id })
+    }
+
+    @Test
+    fun `undo missing price then remove again respects last action and rejects old undo`() = runTest(dispatcher) {
+        val repository = RecordingWatchlistRepository(listOf(summary(price = null)))
+        val vm = watchlistViewModel(repository, MutableStateFlow(UserPreferences.default()))
+        advanceUntilIdle()
+        vm.onAction(WatchlistAction.RemoveClicked("station-1"))
+        advanceUntilIdle()
+        val undo = WatchlistAction.UndoRemoval(requireNotNull(vm.uiState.value.pendingUndoId))
+        vm.onAction(undo)
+        advanceUntilIdle()
+        assertNull(vm.uiState.value.stations.single().priceWon)
+        vm.onAction(WatchlistAction.RemoveClicked("station-1"))
+        vm.onAction(undo)
+        advanceUntilIdle()
+        assertTrue(vm.uiState.value.stations.isEmpty())
+    }
+
+    @Test
+    fun `remove immediately after undo wins even before restored rows arrive`() = runTest(dispatcher) {
+        val repository = RecordingWatchlistRepository(listOf(summary(price = null)))
+        val vm = watchlistViewModel(repository, MutableStateFlow(UserPreferences.default()))
+        advanceUntilIdle()
+        vm.onAction(WatchlistAction.RemoveClicked("station-1"))
+        advanceUntilIdle()
+        vm.onAction(WatchlistAction.UndoRemoval(requireNotNull(vm.uiState.value.pendingUndoId)))
+        vm.onAction(WatchlistAction.RemoveClicked("station-1"))
+        advanceUntilIdle()
+        assertTrue(vm.uiState.value.stations.isEmpty())
+    }
+
+    @Test
+    fun `failed undo reports restoration failure and keeps the saved list unchanged`() = runTest(dispatcher) {
+        val repository = RecordingWatchlistRepository(listOf(summary(price = null)), restoreFailure = IllegalStateException())
+        val vm = watchlistViewModel(repository, MutableStateFlow(UserPreferences.default()))
+        advanceUntilIdle()
+        vm.onAction(WatchlistAction.RemoveClicked("station-1"))
+        advanceUntilIdle()
+        vm.onAction(WatchlistAction.UndoRemoval(requireNotNull(vm.uiState.value.pendingUndoId)))
+        advanceUntilIdle()
+        assertTrue(vm.uiState.value.stations.isEmpty())
+        assertTrue(vm.uiState.value.restoreFailed)
+        vm.onAction(WatchlistAction.RemovalFailureHandled(requireNotNull(vm.uiState.value.pendingRemovalFailureId)))
+        assertFalse(vm.uiState.value.restoreFailed)
     }
 
     private fun kotlinx.coroutines.test.TestScope.collect(viewModel: WatchlistViewModel) =
@@ -385,6 +494,7 @@ private class RecordingWatchlistRepository(
     initial: List<WatchedStationSummary>,
     private val removeResult: WatchMutationResult = WatchMutationResult.Committed,
     var removeFailure: Throwable? = null,
+    var restoreFailure: Throwable? = null,
 ) : StationRepository {
     val summaries = MutableStateFlow(initial)
     val queries = mutableListOf<WatchlistQuery>()
@@ -407,6 +517,12 @@ private class RecordingWatchlistRepository(
     override suspend fun refreshNearbyStations(query: StationQuery) = Unit
 
     override suspend fun updateWatchState(station: Station, watched: Boolean): WatchMutationResult = WatchMutationResult.Committed
+
+    override suspend fun restoreWatchedStation(station: WatchedStationSummary): WatchMutationResult {
+        restoreFailure?.let { throw it }
+        summaries.value = listOf(station)
+        return WatchMutationResult.Committed
+    }
 
     override suspend fun removeWatchedStation(stationId: String): WatchMutationResult {
         removedStationIds += stationId

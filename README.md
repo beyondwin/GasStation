@@ -5,7 +5,7 @@
 
 # 주유주유소 (GasStation)
 
-가까운 주유소의 리터당 가격과 거리를 비교하고, 자주 가는 곳은 관심 목록에 저장하세요. 주변 목록에서 주유소를 누르면 미리 선택한 티맵, 카카오맵 또는 네이버지도로 목적지를 보냅니다.
+가까운 주유소의 리터당 가격과 거리를 비교하고, 자주 가는 곳은 관심 목록에 저장하세요. 주변이나 관심에서 주유소를 누르면 미리 선택한 티맵, 카카오맵 또는 네이버지도로 목적지를 보냅니다.
 
 [APK 받기](https://github.com/beyondwin/GasStation/releases) · [디자인 시안 보기](https://gasstation-demo.vercel.app/) · [디자인 PDF](docs/design-assets/drive/GasStation-Design.pdf) · [개발 문서](docs/README.md)
 
@@ -14,7 +14,15 @@
 [![Compose BOM](https://img.shields.io/badge/Compose%20BOM-2026.08.00-4285F4.svg)](https://developer.android.com/jetpack/compose/bom)
 [![minSdk](https://img.shields.io/badge/minSdk-24-3DDC84.svg)](https://developer.android.com/about/versions)
 
+최저가 요약을 누르면 정렬을 유지한 채 해당 주유소로 이동합니다. 주유량을 눌러 20·40·60L를 바꾸면 목록 평균과의 차액을 볼 수 있습니다. 이동 비용은 제외합니다.
+
+위치 권한 없이도 관심 탭에서 저장한 곳과 가격을 볼 수 있습니다. 저장순과 가격순을 전환하고, 잘못 해제했다면 **실행 취소**를 누르세요. 선택한 유종의 가격이 없는 곳은 평균에서만 빠집니다.
+
 ## 미리보기
+
+[현재 주변 화면](feature/station-list/src/test/snapshots/populated.png) · [현재 관심 화면](feature/watchlist/src/test/snapshots/watchlist-five-rows.png)
+
+아래 영상과 홍보 이미지는 디자인 개편 당시의 화면입니다.
 
 [Android 데모 영상 39초](https://gasstation-demo.vercel.app/reports/walkthrough.mp4) · [에뮬레이터 조작 기록 96장](https://gasstation-demo.vercel.app/reports)
 
@@ -25,7 +33,7 @@
 
 ## 실행
 
-처음 실행할 때는 `demoDebug`를 권장합니다. 앱에 강남역 주변 주유소 데이터가 들어 있어 API 키 없이도 가격을 비교하고 길찾기를 시험할 수 있습니다.
+처음 실행할 때는 `demoDebug`를 권장합니다. 앱에 강남역 주변 주유소 데이터가 들어 있어 API 키 없이도 가격을 비교하고 길찾기를 시험할 수 있습니다. 가격은 고정 예시이며 표시 시각은 데모에서 데이터를 불러온 때입니다. 행복드림 알뜰주유소와 우리동네 주유소는 가상 목적지로, 안내만 표시합니다.
 
 JDK 21 이상과 Android SDK 37을 설치한 뒤, Android Studio에서 `demoDebug`를 선택해 실행하세요. 터미널에서 APK를 빌드하려면 저장소 루트에서 다음 명령을 실행합니다.
 
@@ -47,7 +55,7 @@ opinet.apikey=<발급받은 키>
 ./gradlew :app:assembleProdDebug
 ```
 
-**프록시를 쓸 때는 빌드에 키를 전달하지 마세요.** `prod`는 연결 방식에 관계없이 전달받은 키를 APK에 포함합니다. 개인 설정 파일에서도 키를 빼고 빌드 옵션에 `-Pgasstation.stationEndpointMode=proxy`와 `-Pgasstation.proxyBaseUrl=<https-url>`을 지정하세요. 자세한 내용은 [API 키 관리](docs/security-trade-offs.md)를 참고하세요.
+**프록시를 쓸 때는 빌드에 키를 전달하지 마세요.** 프록시 빌드는 앱에 오피넷 키를 넣지 않습니다. 개인 설정 파일에서도 키를 빼고 빌드 옵션에 `-Pgasstation.stationEndpointMode=proxy`와 `-Pgasstation.proxyBaseUrl=<https-url>`을 지정하세요. 자세한 내용은 [API 키 관리](docs/security-trade-offs.md)를 참고하세요.
 
 ## 개발
 

@@ -20,6 +20,7 @@ internal fun List<StationCacheEntity>.toSearchResult(
 ): StationSearchResult {
     val stations = mapNotNull { cacheRow ->
         val station = cacheRow.toDomainStation(query.coordinates) ?: return@mapNotNull null
+        if (station.distance.value > query.radius.meters) return@mapNotNull null
         StationListEntry(
             station = station,
             priceDelta = StationPriceDelta.from(

@@ -25,6 +25,8 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.take
+import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runCurrent
@@ -39,6 +41,80 @@ import kotlin.time.Duration.Companion.seconds
 class WatchlistRepositoryTest {
     private val now = Instant.parse("2026-04-18T03:00:00Z")
     private val clock = Clock.fixed(now, ZoneOffset.UTC)
+
+    @Test
+    fun `empty five km snapshot cannot roll watch price back to three km`() = runBlocking {
+        val old = cachedStation("A", "Saved", "GSC", 1700, 37.5, 127.0, now.minusSeconds(60))
+        val latest = old.copy(radiusMeters = 5000, priceWon = 1600, fetchedAtEpochMillis = now.toEpochMilli())
+        val first = history("A", priceWon = 1700, fetchedAt = now.minusSeconds(60))
+        val second = history("A", priceWon = 1600, fetchedAt = now)
+        suspend fun summary(rows: List<StationCacheEntity>, includeSecond: Boolean) = repository(
+            stationCacheDao = RecordingWatchlistStationCacheDao(rows),
+            watchedStationDao = RecordingWatchedStationDao(listOf(watched("A", now))),
+            stationPriceHistoryDao = RecordingStationPriceHistoryDao(
+                history = if (includeSecond) listOf(first, second) else listOf(first),
+            ),
+        ).observeWatchlist(watchlistQuery(Coordinates(37.5, 127.0))).first().single()
+
+        assertEquals(1700, summary(listOf(old), false).price?.value)
+        val updated = summary(listOf(old, latest), true)
+        assertEquals(1600, updated.price?.value)
+        assertEquals(StationPriceDelta.Decreased(100), updated.priceDelta)
+        assertEquals(updated, summary(listOf(old), true))
+    }
+
+    @Test
+    fun `price and time are inseparable and delta needs the immediately preceding valid row`() {
+        val saved = watched("A", now)
+        val cache = cachedStation("A", "A", "GSC", 1600, 37.5, 127.0, now)
+        val same = history("A", priceWon = 1650, fetchedAt = now)
+        val invalid = history("A", priceWon = -1, fetchedAt = now.minusSeconds(1))
+        val previous = history("A", priceWon = 1700, fetchedAt = now.minusSeconds(2))
+        fun summary(price: Int, vararg rows: com.gasstation.core.database.station.StationPriceHistoryEntity) =
+            requireNotNull(saved.toWatchedSummary(Coordinates(37.5, 127.0), cache.copy(priceWon = price), rows.toList()))
+        assertEquals(1600, summary(1600, same).price?.value)
+        assertEquals(StationPriceDelta.Unavailable, summary(1600, same, invalid, previous).priceDelta)
+        assertEquals(StationPriceDelta.Decreased(50), summary(-1, same, same, previous).priceDelta)
+        assertEquals(1700, summary(-1, invalid, previous).price?.value)
+        assertEquals(null, summary(-1, invalid).lastSeenAt)
+        assertEquals(null, summary(-1, invalid).price)
+    }
+
+    @Test
+    fun `watchlist prices age separately without writes and missing prices never become stale`() = runTest {
+        val repo = repository(
+            watchedStationDao = RecordingWatchedStationDao(listOf(watched("A", now), watched("B", now), watched("C", now))),
+            stationPriceHistoryDao = RecordingStationPriceHistoryDao(
+                history = listOf(
+                    history("A", priceWon = 1600, fetchedAt = now.minusSeconds(300)),
+                    history("B", priceWon = 1650, fetchedAt = now.minusSeconds(299)),
+                ),
+            ),
+        )
+        val emissions = repo.observeWatchlist(WatchlistQuery(null, FuelType.GASOLINE)).take(3).toList()
+        assertEquals(
+            listOf(emptyList(), listOf("A"), listOf("A", "B")),
+            emissions.map { rows -> rows.filter { it.isStale }.map { it.id } },
+        )
+        assertEquals(1001L, testScheduler.currentTime)
+    }
+
+    @Test
+    fun `watchlist without origin keeps price and undo restores saved order without a distance`() = runBlocking {
+        val dao = RecordingWatchedStationDao(listOf(watched("A", now.minusSeconds(20)), watched("B", now)))
+        val repo = repository(
+            watchedStationDao = dao,
+            stationPriceHistoryDao = RecordingStationPriceHistoryDao(history = listOf(history("A", priceWon = 1600, fetchedAt = now))),
+        )
+        val query = WatchlistQuery(null, FuelType.GASOLINE)
+        val saved = repo.observeWatchlist(query).first().last()
+        assertEquals(null, saved.distance)
+        assertEquals(1600, saved.price?.value)
+        repo.removeWatchedStation(saved.id)
+        repo.restoreWatchedStation(saved)
+        assertEquals(listOf("B", "A"), repo.observeWatchlist(query).first().map { it.id })
+        assertEquals(now.minusSeconds(20), repo.observeWatchlist(query).first().last().watchedAt)
+    }
 
     @Test
     fun `watchlist uses requested fuel and never substitutes newer other fuel`() = runBlocking {
@@ -224,7 +300,7 @@ class WatchlistRepositoryTest {
         assertEquals(now.minusSeconds(90), items[1].lastSeenAt)
         assertEquals("Fallback One", items[0].name)
         assertEquals(1_590, items[1].price?.value)
-        assertTrue(items.all { it.distance.value >= 0 })
+        assertTrue(items.all { requireNotNull(it.distance).value >= 0 })
     }
 
     @Test

@@ -14,7 +14,9 @@ import com.gasstation.domain.settings.usecase.UpdateFuelTypeUseCase
 import com.gasstation.domain.settings.usecase.UpdateSearchRadiusUseCase
 import com.gasstation.domain.station.StationEventLogger
 import com.gasstation.domain.station.logSafely
+import com.gasstation.domain.station.model.MapLaunchOutcome
 import com.gasstation.domain.station.model.StationEvent
+import com.gasstation.domain.station.model.StationFreshness
 import com.gasstation.domain.station.model.StationQuery
 import com.gasstation.domain.station.model.WatchMutationResult
 import com.gasstation.domain.station.usecase.UpdateWatchStateUseCase
@@ -28,10 +30,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.flow.runningFold
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.util.concurrent.atomic.AtomicBoolean
@@ -58,6 +58,9 @@ class StationListViewModel @Inject internal constructor(
     private val preferenceMutationState = MutableStateFlow(StationListPreferenceMutationState())
     private val mutableUiState = MutableStateFlow(StationListUiState())
 
+    private val mutableCompletion = MutableStateFlow(RefreshCompletion())
+    internal val completion = mutableCompletion.asStateFlow()
+
     val uiState = mutableUiState.asStateFlow()
 
     init {
@@ -78,6 +81,8 @@ class StationListViewModel @Inject internal constructor(
             .launchIn(viewModelScope)
     }
 
+    private var awaitingSnapshot: StationQuery? = null
+
     private fun observeSearch() {
         var previousQuery: StationQuery? = null
         val queryFlow = combine(preferenceState, locationStateMachine.state) { state, location ->
@@ -90,22 +95,29 @@ class StationListViewModel @Inject internal constructor(
             }
         }.distinctUntilChanged()
             .onEach { query ->
+                val previous = previousQuery
+                awaitingSnapshot = null
                 if (query == null) {
                     refreshCoordinator.cancel()
                 } else if (refreshCoordinator.requiresRefresh(previousQuery, query)) {
                     requestRefresh(RefreshRequest.ActiveQuery(query))
+                } else if (query.sameRequest(previous) && !refreshCoordinator.canJoin(query)) {
+                    awaitingSnapshot = query
                 }
                 previousQuery = query
             }
 
-        searchOrchestrator.observe(queryFlow)
-            .launchIn(viewModelScope)
+        searchOrchestrator.observe(queryFlow) { query, result ->
+            if (awaitingSnapshot == query) {
+                awaitingSnapshot = null
+                if ((!result.hasCachedSnapshot || result.freshness is StationFreshness.Stale) &&
+                    latestEligibleQuery() == query && !refreshCoordinator.canJoin(query)
+                ) {
+                    requestRefresh(RefreshRequest.ActiveQuery(query))
+                }
+            }
+        }.launchIn(viewModelScope)
     }
-
-    private fun searchUiProjection(): Flow<StationListSearchProjection> = searchOrchestrator.searchResult
-        .runningFold(StationListSearchProjection(), ::projectStationSearchResult)
-        .drop(1)
-        .distinctUntilChanged()
 
     private fun bindUiState() {
         val baseInputs = combine(
@@ -113,8 +125,13 @@ class StationListViewModel @Inject internal constructor(
             preferenceMutationState,
             locationStateMachine.state,
             refreshCoordinator.state,
-            searchUiProjection(),
-        ) { preference, preferenceMutation, location, refresh, search ->
+            searchOrchestrator.projection,
+        ) { preference, preferenceMutation, location, refresh, observed ->
+            val coordinates = location.usableCoordinates()
+            val current = (preference as? PreferenceLoadState.Ready)?.preferences?.let { preferences ->
+                coordinates?.let { buildQuery(preferences, it) }
+            }
+            val search = if (observed.query == current) observed.search else StationListSearchProjection()
             StationListBaseStateInputs(
                 preference = preference,
                 preferenceMutation = preferenceMutation,
@@ -143,6 +160,16 @@ class StationListViewModel @Inject internal constructor(
             )
         }.onEach { assembledState -> mutableUiState.value = assembledState }
             .launchIn(viewModelScope)
+    }
+
+    private var lastMapResultId = 0L
+
+    internal fun recordMapResult(commandId: Long, outcome: MapLaunchOutcome) {
+        val head = commandQueue.commands.value.firstOrNull() ?: return
+        val map = head.payload as? StationListCommandPayload.OpenExternalMap ?: return
+        if (head.id != commandId || commandId <= lastMapResultId) return
+        lastMapResultId = commandId
+        stationEventLogger.logSafely(StationEvent.ExternalMapFinished(map.provider, outcome))
     }
 
     fun onAction(action: StationListAction) {
@@ -205,6 +232,7 @@ class StationListViewModel @Inject internal constructor(
                     val provider = preferences.mapProvider
                     commandQueue.enqueue(
                         StationListCommandPayload.OpenExternalMap(
+                            stationId = action.station.id,
                             provider = provider,
                             stationName = action.station.name,
                             originLatitude = currentCoordinates.latitude,
@@ -214,7 +242,7 @@ class StationListViewModel @Inject internal constructor(
                         ),
                     )
                     stationEventLogger.logSafely(
-                        StationEvent.ExternalMapOpened(
+                        StationEvent.ExternalMapRequested(
                             stationId = action.station.id,
                             provider = provider,
                         ),
@@ -232,6 +260,7 @@ class StationListViewModel @Inject internal constructor(
 
     private fun refresh(showPermissionDeniedFeedback: Boolean) {
         if (readyPreferencesOrNull() == null) return
+        awaitingSnapshot = null
         searchOrchestrator.retryObservation()
         requestRefresh(RefreshRequest.AcquireLocation(showPermissionDeniedFeedback = showPermissionDeniedFeedback))
     }
@@ -252,6 +281,15 @@ class StationListViewModel @Inject internal constructor(
     )
 
     private fun onRefreshResult(result: RefreshCoordinatorResult) {
+        when (result) {
+            is RefreshCoordinatorResult.RefreshSucceeded -> mutableCompletion.update { it.next(true) }
+
+            is RefreshCoordinatorResult.RefreshFailed,
+            is RefreshCoordinatorResult.LocationAcquisitionFailed,
+            -> mutableCompletion.update { it.next(false) }
+
+            else -> Unit
+        }
         when (result) {
             is RefreshCoordinatorResult.PermissionRequired -> {
                 if (result.showFeedback) {
@@ -274,12 +312,16 @@ class StationListViewModel @Inject internal constructor(
 
             is RefreshCoordinatorResult.RefreshStarting -> searchOrchestrator.ensureActiveQuery(result.query)
 
-            is RefreshCoordinatorResult.RefreshSucceeded -> searchOrchestrator.onRefreshSucceeded(result.query)
+            is RefreshCoordinatorResult.RefreshSucceeded -> {
+                searchOrchestrator.ensureActiveQuery(result.query)
+                searchOrchestrator.onRefreshSucceeded(result.query)
+            }
 
             is RefreshCoordinatorResult.RefreshFailed -> {
                 result.reason?.let { reason ->
                     stationEventLogger.logSafely(StationEvent.RefreshFailed(reason = reason))
                 }
+                searchOrchestrator.ensureActiveQuery(result.query)
                 searchOrchestrator.onRefreshFailure(query = result.query, reason = result.reason)
                 commandQueue.enqueue(
                     StationListCommandPayload.ShowSnackbar(result.reason.toStationListRefreshFailureCopy()),

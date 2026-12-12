@@ -66,6 +66,9 @@ internal fun QueryContextSummary(
     summary: StationListDecisionSummary?,
     fuel: String,
     onAction: (StationListAction) -> Unit,
+    litres: Int,
+    onVolumeChanged: (Int) -> Unit,
+    onLowest: (String) -> Unit,
 ) {
     val edge = driveEdge()
     val ink = MaterialTheme.colorScheme.onSurface
@@ -92,13 +95,53 @@ internal fun QueryContextSummary(
                 color = ink,
             )
             IconButton(
+                modifier = Modifier.testTag(uiState.refreshCompletion.tag),
                 onClick = { onAction(StationListAction.RefreshRequested) },
                 enabled = !uiState.isRefreshing && !uiState.isLoading,
             ) {
                 Icon(painterResource(DesignR.drawable.drive_refresh), stringResource(R.string.station_list_action_refresh))
             }
         }
-        if (summary != null) StationListDecisionSummaryStrip(summary, fuel)
+        if (uiState.demo) {
+            Text(
+                stringResource(R.string.station_list_demo),
+                Modifier.padding(horizontal = edge),
+                style = GasStationTheme.typography.meta,
+                color = ink,
+            )
+        }
+        if (summary != null) {
+            val target = checkNotNull(summary.lowestStation)
+            Column(
+                Modifier.fillMaxWidth().clickable(onClickLabel = stringResource(R.string.station_list_jump)) { onLowest(target.id) },
+            ) {
+                StationListDecisionSummaryStrip(summary, fuel)
+                Text(
+                    stringResource(R.string.station_list_cheapest, target.name, target.distanceLabel),
+                    Modifier.padding(horizontal = edge, vertical = 4.dp).testTag("station-list-cheapest"),
+                    style = GasStationTheme.typography.chip,
+                    color = ink,
+                )
+            }
+            if (summary.count > 1) VolumeComparison(summary, litres, onVolumeChanged)
+        }
+    }
+}
+
+@Composable
+private fun VolumeComparison(summary: StationListDecisionSummary, litres: Int, onVolumeChanged: (Int) -> Unit) {
+    val choices = listOf(20, 40, 60)
+    val difference = summary.estimatedSavings(litres) ?: return
+    val label = stringResource(R.string.station_list_volume, litres, java.text.DecimalFormat("#,###").format(difference))
+    FlowRow(
+        Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("station-list-volume")
+            .clickable(onClickLabel = stringResource(R.string.station_list_change_volume)) {
+                onVolumeChanged(choices[(choices.indexOf(litres) + 1) % choices.size])
+            }.padding(horizontal = driveEdge(), vertical = 6.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Text(label, style = GasStationTheme.typography.chip)
+        Text(stringResource(R.string.station_list_excludes_trip), style = GasStationTheme.typography.meta)
     }
 }
 

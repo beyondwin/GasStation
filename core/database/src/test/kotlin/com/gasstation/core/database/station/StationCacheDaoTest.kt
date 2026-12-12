@@ -352,6 +352,28 @@ class StationCacheDaoTest {
         assertEquals(cutoff, dao.snapshotFor(emptyCurrentKey)?.fetchedAtEpochMillis)
     }
 
+    @Test
+    fun `replacing larger bucket with empty success preserves history and smaller bucket`() = runBlocking {
+        val small = CacheKey(1, 2, 3000, "GASOLINE")
+        val large = small.copy(radiusMeters = 5000)
+        val history = database.stationPriceHistoryDao()
+        suspend fun save(key: CacheKey, time: Long, price: Int?) {
+            val rows = price?.let { listOf(station(key, "A", it, time)) }.orEmpty()
+            dao.replaceSnapshot(1, 2, key.radiusMeters, key.fuelType, time, rows)
+            if (price != null) history.insert(StationPriceHistoryEntity("A", key.fuelType, price, time))
+        }
+        save(small, 1, 1700)
+        save(large, 2, 1600)
+        save(large, 3, null)
+        assertEquals(3L, dao.snapshotFor(large)?.fetchedAtEpochMillis)
+        assertEquals(0, dao.stationsFor(large).size)
+        assertEquals(1700, dao.stationsFor(small).single().priceWon)
+        assertEquals(
+            StationPriceHistoryEntity("A", "GASOLINE", 1600, 2),
+            history.observeByStationIdsAndFuelType(listOf("A"), "GASOLINE").first().first(),
+        )
+    }
+
     private fun station(cacheKey: CacheKey, stationId: String, priceWon: Int = 1_699, fetchedAtEpochMillis: Long = 1_744_947_200_000) =
         StationCacheEntity(
             latitudeBucket = cacheKey.latitudeBucket,

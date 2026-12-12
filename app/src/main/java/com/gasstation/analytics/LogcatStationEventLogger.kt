@@ -23,8 +23,12 @@ class LogcatStationEventLogger @Inject constructor() : StationEventLogger {
 
         is StationEvent.CompareViewed -> "compare_viewed count=$count"
 
-        is StationEvent.ExternalMapOpened -> {
-            "external_map_opened stationId=$stationId provider=${provider.name}"
+        is StationEvent.ExternalMapRequested -> {
+            "external_map_requested provider=${provider.name}"
+        }
+
+        is StationEvent.ExternalMapFinished -> {
+            "external_map_finished provider=${provider.name} outcome=${outcome.name}"
         }
 
         is StationEvent.RefreshFailed -> {

@@ -248,7 +248,7 @@ class FixtureRepository:
             "data/station/src/main/kotlin/com/gasstation/data/station/DefaultStationRepository.kt": (
                 "class DefaultStationRepository(private val latestWatchIntentGate: LatestWatchIntentGate) {\n"
                 "  fun updateWatchState() = WatchMutationResult.Committed\n"
-                "  fun removeWatchedStation() = WatchMutationResult.Superseded\n}\n"
+                "  fun restoreWatchedStation() = WatchMutationResult.Committed\n  fun removeWatchedStation() = WatchMutationResult.Superseded\n}\n"
             ),
             "core/database/src/main/kotlin/com/gasstation/core/database/station/WatchedStationDao.kt": (
                 "@Dao\n"

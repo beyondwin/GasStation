@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
@@ -34,7 +35,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -162,12 +167,26 @@ private fun StationListContent(uiState: StationListUiState, onAction: (StationLi
         StationListFilterRail(uiState, onAction)
     }
 
+    val listState = rememberLazyListState()
+    var litres by remember { mutableIntStateOf(40) }
+    var targetId by remember(preferences, uiState.currentCoordinates) { mutableStateOf<String?>(null) }
+    val firstRow = 3 + banners.size + if (uiState.isRefreshing || uiState.isLoading) 1 else 0
+    LaunchedEffect(targetId, uiState.stations, firstRow) {
+        val target = targetId ?: return@LaunchedEffect
+        val index = uiState.stations.indexOfFirst { it.id == target }
+        if (index >= 0) {
+            val inset = if (sticky) listState.layoutInfo.visibleItemsInfo.firstOrNull { it.key == "filters" }?.size ?: 0 else 0
+            listState.scrollToItem(firstRow + index, -inset)
+        }
+        targetId = null
+    }
     LazyColumn(
-        modifier = modifier.background(MaterialTheme.colorScheme.surface),
+        state = listState,
+        modifier = modifier.background(MaterialTheme.colorScheme.surface).testTag("station-list-items"),
         contentPadding = PaddingValues(bottom = 12.dp),
     ) {
         item(key = "location-summary") {
-            QueryContextSummary(uiState, decisionSummary, fuel, onAction)
+            QueryContextSummary(uiState, decisionSummary, fuel, onAction, litres, { litres = it }) { targetId = it }
         }
         if (sticky) {
             stickyHeader(key = "filters") { filters() }

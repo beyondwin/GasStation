@@ -31,6 +31,24 @@ class StationListDecisionSummaryTest {
     }
 
     @Test
+    fun `lowest station is picked by exact metres then id independent of display order`() {
+        val a = item(1600).copy(id = "a", distanceMeters = 303)
+        val b = a.copy(id = "b")
+        val far = a.copy(id = "0", distanceMeters = 304)
+        assertEquals(a, StationListDecisionSummary.from(listOf(item(1700), far, b, a))?.lowestStation)
+        assertEquals(a, StationListDecisionSummary.from(listOf(a))?.lowestStation)
+    }
+
+    @Test
+    fun `volume uses the displayed rounded average and never compares one row`() {
+        val pair = requireNotNull(StationListDecisionSummary.from(listOf(item(1600), item(1660))))
+        assertEquals(1200L, pair.estimatedSavings(40))
+        assertEquals(600L, pair.estimatedSavings(20))
+        assertEquals(1800L, pair.estimatedSavings(60))
+        assertNull(StationListDecisionSummary.from(listOf(item(1600)))?.estimatedSavings(40))
+    }
+
+    @Test
     fun `equal minima are reported as a tie`() {
         val summary = requireNotNull(StationListDecisionSummary.from(listOf(item(1_600), item(1_600), item(1_700))))
         assertTrue(summary.isLowestPriceTied)

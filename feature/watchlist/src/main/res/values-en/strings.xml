@@ -9,7 +9,7 @@
         <item quantity="one">%1$d saved</item>
         <item quantity="other">%1$d saved</item>
     </plurals>
-    <string name="watchlist_summary_latest_seen">Last checked %1$s</string>
+    <string name="watchlist_summary_latest_seen">Latest price check %1$s</string>
     <string name="watchlist_summary_no_seen">No check history</string>
 
     <!-- Row semantics and metadata -->
@@ -51,4 +51,14 @@
     <string name="watchlist_load_failed_body">Check your saved stations and prices again.</string>
     <string name="watchlist_retry">Try again</string>
     <string name="watchlist_remove_failed">Could not remove the saved station. Please try again.</string>
+    <string name="watchlist_coverage">Priced %2$d/%1$d · Stale %3$d</string>
+    <string name="watchlist_price_order">Price</string>
+    <string name="watchlist_saved_order">Saved</string>
+    <string name="watchlist_directions">Directions</string>
+    <string name="watchlist_demo">Fixed examples · Demo load times</string>
+    <string name="watchlist_demo_map">Directions are unavailable for sample stations</string>
+    <string name="watchlist_map_failed">Could not open the map app</string>
+    <string name="watchlist_removed">Removed from saved stations</string>
+    <string name="watchlist_undo">Undo</string>
+    <string name="watchlist_restore_failed">Could not restore the saved station.</string>
 </resources>

@@ -120,4 +120,11 @@
     <string name="station_list_permission_denied_body">Enable location in app settings to compare nearby stations and distances.</string>
     <string name="station_list_cached_empty">The last search returned no stations.</string>
     <string name="station_list_cached_results">Showing previously loaded prices.</string>
+    <string name="station_list_demo">Fixed sample prices · Times show when the demo loaded</string>
+    <string name="station_list_demo_map">Directions are unavailable for sample stations</string>
+    <string name="station_list_jump">Jump to lowest price</string>
+    <string name="station_list_cheapest">%1$s · %2$s  ↓</string>
+    <string name="station_list_volume">%1$d L  ·  Save %2$s won vs average</string>
+    <string name="station_list_change_volume">Change volume</string>
+    <string name="station_list_excludes_trip">Excludes travel costs</string>
 </resources>

@@ -24,6 +24,8 @@ import javax.inject.Inject
 class StationSearchOrchestrator @Inject constructor(private val observeNearbyStations: ObserveNearbyStationsUseCase) {
     private val mutableActiveQueryState = MutableStateFlow(ActiveStationQueryState())
     private val mutableSearchResult = MutableStateFlow(emptySearchResult())
+    private val mutableProjection = MutableStateFlow(ObservedProjection(null, StationListSearchProjection()))
+    internal val projection = mutableProjection.asStateFlow()
     private val mutableBlockingFailure = MutableStateFlow<StationListFailureReason?>(null)
     private val pendingBlockingFailure = MutableStateFlow<PendingBlockingFailure?>(null)
     private val mutableObservationFailed = MutableStateFlow(false)
@@ -36,7 +38,10 @@ class StationSearchOrchestrator @Inject constructor(private val observeNearbySta
     val blockingFailure = mutableBlockingFailure.asStateFlow()
     val observationFailed = mutableObservationFailed.asStateFlow()
 
-    fun observe(queryFlow: Flow<StationQuery?>): Flow<StationSearchResult> = queryFlow
+    fun observe(
+        queryFlow: Flow<StationQuery?>,
+        onFirstSnapshot: (StationQuery, StationSearchResult) -> Unit = { _, _ -> },
+    ): Flow<StationSearchResult> = queryFlow
         .distinctUntilChanged()
         .onEach(::onQueryChanged)
         .combine(retryGeneration) { query, generation ->
@@ -49,8 +54,13 @@ class StationSearchOrchestrator @Inject constructor(private val observeNearbySta
                 flowOf(emptySearchResult())
                     .onEach { result -> onObservedResult(session, result) }
             } else {
+                var first = true
                 observeNearbyStations(session.query)
-                    .onEach { result -> onObservedResult(session, result) }
+                    .onEach { result ->
+                        onObservedResult(session, result)
+                        if (first && isActive(session)) onFirstSnapshot(session.query, result)
+                        first = false
+                    }
                     .onCompletion { cause ->
                         if (cause == null) {
                             markObservationFailed(session)
@@ -134,6 +144,7 @@ class StationSearchOrchestrator @Inject constructor(private val observeNearbySta
         if (previousQuery != query) {
             activeObservationSession = null
             mutableSearchResult.value = emptySearchResult()
+            mutableProjection.value = ObservedProjection(query, StationListSearchProjection())
             mutableObservationFailed.value = false
             clearBlockingFailureLocked()
         }
@@ -156,6 +167,10 @@ class StationSearchOrchestrator @Inject constructor(private val observeNearbySta
             if (!isActive(session)) return
 
             mutableSearchResult.value = result
+            mutableProjection.value = ObservedProjection(
+                session?.query,
+                projectStationSearchResult(mutableProjection.value.search, result),
+            )
             val hasCachedSnapshot = result.hasCachedSnapshot
             mutableActiveQueryState.update { current ->
                 current.copy(
@@ -196,6 +211,8 @@ class StationSearchOrchestrator @Inject constructor(private val observeNearbySta
         mutableBlockingFailure.value = pendingFailure.reason
     }
 }
+
+internal data class ObservedProjection(val query: StationQuery?, val search: StationListSearchProjection)
 
 private data class ObservationSession(val query: StationQuery?, val retryGeneration: Long)
 

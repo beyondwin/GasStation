@@ -8,8 +8,10 @@ import com.gasstation.domain.settings.model.UserPreferences
 import com.gasstation.domain.settings.usecase.ObserveUserPreferencesUseCase
 import com.gasstation.domain.station.StationEventLogger
 import com.gasstation.domain.station.logSafely
+import com.gasstation.domain.station.model.MapLaunchOutcome
 import com.gasstation.domain.station.model.StationEvent
 import com.gasstation.domain.station.model.WatchMutationResult
+import com.gasstation.domain.station.model.WatchedStationSummary
 import com.gasstation.domain.station.model.WatchlistQuery
 import com.gasstation.domain.station.usecase.ObserveWatchlistUseCase
 import com.gasstation.domain.station.usecase.RemoveWatchedStationUseCase
@@ -39,10 +41,11 @@ class WatchlistViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val stationEventLogger: StationEventLogger,
 ) : ViewModel() {
-    private val origin = Coordinates(
-        latitude = savedStateHandle.requiredCoordinate("latitude"),
-        longitude = savedStateHandle.requiredCoordinate("longitude"),
-    )
+    internal val origin = savedStateHandle.originOrNull()
+    private var saved = emptyList<WatchedStationSummary>()
+    private var removed: WatchedStationSummary? = null
+    private var restoring: WatchedStationSummary? = null
+    private var mutationId = 0L
     private val mutableUiState = MutableStateFlow(WatchlistUiState())
     val uiState: StateFlow<WatchlistUiState> = mutableUiState.asStateFlow()
 
@@ -56,17 +59,20 @@ class WatchlistViewModel @Inject constructor(
 
     private fun observe() {
         observationJob?.cancel()
-        mutableUiState.update { WatchlistUiState(pendingRemovalFailureId = it.pendingRemovalFailureId) }
+        mutableUiState.update { it.copy(isLoading = true, loadFailed = false) }
         observationJob = observeUserPreferences()
-            .map { preferences: UserPreferences -> preferences.fuelType }
+            .map { preferences: UserPreferences -> preferences.fuelType to preferences.mapProvider }
             .distinctUntilChanged()
-            .flatMapLatest { fuelType ->
+            .flatMapLatest { (fuelType, provider) ->
                 observeWatchlist(WatchlistQuery(origin, fuelType))
-                    .map { summaries -> fuelType to summaries }
+                    .map { summaries -> Triple(fuelType, provider, summaries) }
             }
-            .onEach { (fuelType, summaries) ->
-                val items = summaries.map(::WatchlistItemUiModel)
-                mutableUiState.value = WatchlistUiState(
+            .onEach { (fuelType, provider, summaries) ->
+                saved = summaries
+                if (summaries.any { it.id == restoring?.id }) restoring = null
+                val items = orderedRows(mutableUiState.value.sortByPrice)
+                mutableUiState.value = mutableUiState.value.copy(
+                    mapProvider = provider,
                     isLoading = false,
                     fuelType = fuelType,
                     stations = items,
@@ -85,6 +91,7 @@ class WatchlistViewModel @Inject constructor(
                 mutableUiState.value = WatchlistUiState(
                     isLoading = false,
                     loadFailed = true,
+                    restoreFailed = mutableUiState.value.restoreFailed,
                     pendingRemovalFailureId = mutableUiState.value.pendingRemovalFailureId,
                 )
             }
@@ -96,38 +103,75 @@ class WatchlistViewModel @Inject constructor(
             WatchlistAction.RetryLoad -> observe()
 
             is WatchlistAction.RemovalFailureHandled -> mutableUiState.update { state ->
-                if (state.pendingRemovalFailureId == action.id) state.copy(pendingRemovalFailureId = null) else state
+                if (state.pendingRemovalFailureId == action.id) state.copy(pendingRemovalFailureId = null, restoreFailed = false) else state
             }
 
-            is WatchlistAction.RemoveClicked -> viewModelScope.launch {
-                try {
-                    when (removeWatchedStation(action.stationId)) {
-                        WatchMutationResult.Committed -> stationEventLogger.logSafely(
-                            StationEvent.WatchToggled(
-                                stationId = action.stationId,
-                                watched = false,
-                            ),
-                        )
+            WatchlistAction.ToggleSort -> mutableUiState.update { state ->
+                state.copy(sortByPrice = !state.sortByPrice, stations = orderedRows(!state.sortByPrice))
+            }
 
-                        WatchMutationResult.Superseded -> Unit
-                    }
-                } catch (cancel: CancellationException) {
-                    throw cancel
-                } catch (_: Exception) {
-                    val failureId = nextRemovalFailureId++
-                    mutableUiState.update { it.copy(pendingRemovalFailureId = failureId) }
-                }
+            is WatchlistAction.RemoveClicked -> {
+                val station = saved.firstOrNull { it.id == action.stationId }
+                    ?: restoring?.takeIf { it.id == action.stationId }
+                    ?: return
+                mutate(station, restore = false)
+            }
+
+            is WatchlistAction.UndoRemoval -> {
+                if (uiState.value.pendingUndoId != action.id) return
+                mutate(removed ?: return, restore = true)
+            }
+
+            is WatchlistAction.UndoDismissed -> {
+                if (uiState.value.pendingUndoId == action.id) clearUndo()
             }
         }
     }
+
+    private fun orderedRows(byPrice: Boolean): List<WatchlistItemUiModel> {
+        val rows = if (byPrice) saved.sortedWith(compareBy({ it.price == null }, { it.price?.value })) else saved
+        return rows.map(::WatchlistItemUiModel)
+    }
+
+    private fun clearUndo() {
+        removed = null
+        mutableUiState.update { it.copy(pendingUndoId = null) }
+    }
+
+    private fun mutate(station: WatchedStationSummary, restore: Boolean) {
+        clearUndo()
+        restoring = station.takeIf { restore }
+        val id = ++mutationId
+        viewModelScope.launch {
+            try {
+                val result = if (restore) removeWatchedStation.undo(station) else removeWatchedStation(station.id)
+                if (result == WatchMutationResult.Committed) {
+                    stationEventLogger.logSafely(StationEvent.WatchToggled(station.id, restore))
+                    if (!restore && mutationId == id) {
+                        removed = station
+                        mutableUiState.update { it.copy(pendingUndoId = id) }
+                    }
+                }
+            } catch (cancel: CancellationException) {
+                throw cancel
+            } catch (_: Exception) {
+                if (mutationId != id) return@launch
+                restoring = null
+                val failureId = nextRemovalFailureId++
+                mutableUiState.update { it.copy(pendingRemovalFailureId = failureId, restoreFailed = restore) }
+            }
+        }
+    }
+
+    internal fun launchMap(station: WatchlistItemUiModel, open: () -> MapLaunchOutcome): MapLaunchOutcome {
+        val provider = uiState.value.mapProvider
+        stationEventLogger.logSafely(StationEvent.ExternalMapRequested(station.id, provider))
+        return open().also { stationEventLogger.logSafely(StationEvent.ExternalMapFinished(provider, it)) }
+    }
 }
 
-private fun SavedStateHandle.requiredCoordinate(key: String): Double {
-    val value = checkNotNull<Any>(this[key])
-    return when (value) {
-        is Double -> value
-        is Float -> value.toDouble()
-        is String -> value.toDouble()
-        else -> error("Expected numeric coordinate for $key but was ${value::class.java.simpleName}")
-    }
+private fun SavedStateHandle.originOrNull(): Coordinates? {
+    val latitude = get<Any>("latitude")?.toString()?.toDoubleOrNull() ?: return null
+    val longitude = get<Any>("longitude")?.toString()?.toDoubleOrNull() ?: return null
+    return Coordinates.ofOrNull(latitude, longitude)
 }

@@ -9,7 +9,7 @@
         <item quantity="one">저장한 %1$d곳</item>
         <item quantity="other">저장한 %1$d곳</item>
     </plurals>
-    <string name="watchlist_summary_latest_seen">최근 확인 %1$s</string>
+    <string name="watchlist_summary_latest_seen">가장 최근 가격 확인 %1$s</string>
     <string name="watchlist_summary_no_seen">아직 확인한 기록이 없어요</string>
 
     <!-- Row semantics and metadata -->
@@ -51,4 +51,14 @@
     <string name="watchlist_load_failed_body">저장한 주유소와 가격을 다시 확인해 주세요.</string>
     <string name="watchlist_retry">다시 시도</string>
     <string name="watchlist_remove_failed">관심 목록에서 지우지 못했어요. 다시 눌러 주세요.</string>
+    <string name="watchlist_coverage">저장 %1$d곳 중 가격 확인 %2$d곳 · 오래됨 %3$d곳</string>
+    <string name="watchlist_price_order">가격순</string>
+    <string name="watchlist_saved_order">저장순</string>
+    <string name="watchlist_directions">길찾기</string>
+    <string name="watchlist_demo">고정 예시 · 데모에서 불러온 시각이에요</string>
+    <string name="watchlist_demo_map">예시 주유소는 길찾기를 지원하지 않아요</string>
+    <string name="watchlist_map_failed">지도 앱을 열지 못했어요</string>
+    <string name="watchlist_removed">관심에서 해제했어요</string>
+    <string name="watchlist_undo">실행 취소</string>
+    <string name="watchlist_restore_failed">관심 목록에 다시 저장하지 못했어요.</string>
 </resources>

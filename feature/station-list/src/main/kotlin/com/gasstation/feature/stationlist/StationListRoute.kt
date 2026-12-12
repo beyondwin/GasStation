@@ -27,6 +27,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import com.gasstation.core.model.Coordinates
 import com.gasstation.domain.location.LocationPermissionState
+import com.gasstation.domain.station.model.MapLaunchOutcome
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.accompanist.permissions.MultiplePermissionsState
 import com.google.accompanist.permissions.isGranted
@@ -39,7 +40,8 @@ import kotlinx.coroutines.ensureActive
 @Composable
 fun StationListRoute(
     onCoordinatesAvailable: (Coordinates?) -> Unit,
-    onOpenExternalMap: (StationListCommandPayload.OpenExternalMap) -> Boolean,
+    onOpenExternalMap: (StationListCommandPayload.OpenExternalMap) -> MapLaunchOutcome,
+    demo: Boolean = false,
     onFirstContentDrawn: () -> Unit = {},
     viewModel: StationListViewModel = hiltViewModel(),
 ) {
@@ -55,7 +57,8 @@ fun StationListRoute(
         }
     }
     val domainPermissionState = permissionState.toPermissionState()
-    val visibleState = uiState.forPermission(domainPermissionState)
+    val completion by viewModel.completion.collectAsStateWithLifecycle()
+    val visibleState = uiState.forPermission(domainPermissionState).copy(demo = demo, refreshCompletion = completion)
     val permissionAction = permissionAction(
         deniedRequestCount = deniedRequestCount,
         shouldShowRationale = permissionState.shouldShowRationale,
@@ -97,7 +100,11 @@ fun StationListRoute(
             when (payload) {
                 is StationListCommandPayload.OpenExternalMap -> openExternalMapOrShowFailure(
                     command = visibleState.mapCommandForCurrentLocation(payload),
-                    onOpenExternalMap = onOpenExternalMap,
+                    onOpenExternalMap = { command ->
+                        onOpenExternalMap(command).also { result ->
+                            uiState.pendingCommands.firstOrNull()?.let { viewModel.recordMapResult(it.id, result) }
+                        }
+                    },
                     snackbarHostState = snackbarHostState,
                     resources = resources,
                 )
@@ -140,15 +147,16 @@ fun StationListRoute(
 
 internal suspend fun openExternalMapOrShowFailure(
     command: StationListCommandPayload.OpenExternalMap,
-    onOpenExternalMap: (StationListCommandPayload.OpenExternalMap) -> Boolean,
+    onOpenExternalMap: (StationListCommandPayload.OpenExternalMap) -> MapLaunchOutcome,
     snackbarHostState: SnackbarHostState,
     resources: Resources,
 ) {
-    if (!onOpenExternalMap(command)) {
-        snackbarHostState.showSnackbar(
-            resources.getString(R.string.station_list_external_map_failed),
-        )
+    val message = when (onOpenExternalMap(command)) {
+        MapLaunchOutcome.Failed -> R.string.station_list_external_map_failed
+        MapLaunchOutcome.DemoNotice -> R.string.station_list_demo_map
+        MapLaunchOutcome.Opened, MapLaunchOutcome.StoreOpened -> return
     }
+    snackbarHostState.showSnackbar(resources.getString(message))
 }
 
 internal suspend fun handleAndAcknowledgeStationListCommand(

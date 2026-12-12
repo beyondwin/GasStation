@@ -8,6 +8,7 @@ import com.gasstation.core.model.MapProvider
 import com.gasstation.core.model.MoneyWon
 import com.gasstation.core.model.SearchRadius
 import com.gasstation.core.model.SortOrder
+import com.gasstation.domain.station.model.MapLaunchOutcome
 import com.gasstation.domain.station.model.Station
 import com.gasstation.domain.station.model.StationEvent
 import com.gasstation.domain.station.model.StationListEntry
@@ -59,7 +60,8 @@ class DomainContractSurfaceTest {
                 "SearchRefreshed",
                 "WatchToggled",
                 "CompareViewed",
-                "ExternalMapOpened",
+                "ExternalMapRequested",
+                "ExternalMapFinished",
                 "RefreshFailed",
                 "LocationFailed",
                 "RetryAttempted",
@@ -71,7 +73,8 @@ class DomainContractSurfaceTest {
                 StationEvent.SearchRefreshed(SearchRadius.KM_3, FuelType.GASOLINE, SortOrder.PRICE, stale = false),
                 StationEvent.WatchToggled("station-1", watched = true),
                 StationEvent.CompareViewed(count = 2),
-                StationEvent.ExternalMapOpened("station-1", MapProvider.KAKAO_MAP),
+                StationEvent.ExternalMapRequested("station-1", MapProvider.KAKAO_MAP),
+                StationEvent.ExternalMapFinished(MapProvider.KAKAO_MAP, MapLaunchOutcome.Opened),
                 StationEvent.RefreshFailed(StationRefreshFailureReason.Timeout),
                 StationEvent.LocationFailed(resultType = "permission-denied"),
                 StationEvent.RetryAttempted(StationRefreshFailureReason.Network, succeeded = true),

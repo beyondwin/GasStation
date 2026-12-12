@@ -65,6 +65,17 @@ class WatchlistSummaryUiModelTest {
     }
 
     @Test
+    fun `count stale prices within priced subset and ignore dates without prices`() {
+        val priced = item(1600, Instant.EPOCH)
+        val missing = item(null, Instant.EPOCH.plusSeconds(5))
+        val summary = WatchlistSummaryUiModel.from(listOf(priced, priced, priced.copy(isStale = true), missing, missing))
+        assertEquals(5, summary.count)
+        assertEquals(3, summary.pricedCount)
+        assertEquals(1, summary.staleCount)
+        assertEquals(Instant.EPOCH, summary.latestSeenAt)
+    }
+
+    @Test
     fun `summary has no average when every saved row is unavailable`() {
         val summary = WatchlistSummaryUiModel.from(
             listOf(item(priceWon = null, lastSeenAt = null)),

@@ -120,4 +120,11 @@
     <string name="station_list_permission_denied_body">앱 설정에서 위치 접근을 허용하면 주변 주유소와 거리를 볼 수 있어요.</string>
     <string name="station_list_cached_empty">지난 조회 결과는 0곳이에요.</string>
     <string name="station_list_cached_results">이전에 불러온 가격을 표시해요.</string>
+    <string name="station_list_demo">고정 예시 가격 · 시각은 데모를 불러온 때예요</string>
+    <string name="station_list_demo_map">예시 주유소는 길찾기를 지원하지 않아요</string>
+    <string name="station_list_jump">최저가 주유소로 이동</string>
+    <string name="station_list_cheapest">%1$s · %2$s  ↓</string>
+    <string name="station_list_volume">%1$dL 변경  ·  평균 대비 %2$s원 절약</string>
+    <string name="station_list_change_volume">주유량 변경</string>
+    <string name="station_list_excludes_trip">이동 비용 제외</string>
 </resources>

@@ -6,6 +6,8 @@ import com.gasstation.domain.settings.model.UserPreferences
 import java.time.Instant
 
 data class StationListUiState(
+    val demo: Boolean = false,
+    val refreshCompletion: RefreshCompletion = RefreshCompletion(),
     val currentCoordinates: Coordinates? = null,
     val currentAddressLabel: String? = null,
     val permissionState: LocationPermissionState = LocationPermissionState.Denied,

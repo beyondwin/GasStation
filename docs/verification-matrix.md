@@ -70,7 +70,7 @@ git diff --check -- README.md CHANGELOG.md CONTRIBUTING.md docs/deployment.md do
 
 - README 명령을 바꿨으면 그 명령이나 더 좁은 관련 명령을 돌린다.
 - 데모 절차나 화면 이미지를 바꿨다면 `:app:assembleDemoDebug`를 실행하거나 관련 UI 테스트로 확인한다.
-- 배포 절차는 `docs/deployment.md`와 이 문서의 릴리스 절을 같이 본다.
+- 배포 절차는 `docs/deployment.md`와 이 문서의 릴리스 절을 같이 본다. 배포 대상은 `./gradlew :app:verifyProdDeployment`로 직접 연결 키 또는 HTTPS 프록시 주소를 확인한다.
 - 성능 숫자는 `docs/performance.md`와 이 문서의 물리 기기 성능 증거를 같이 본다.
 
 ## 빠른 로컬 확인
@@ -636,7 +636,7 @@ ANDROID_SERIAL=<device serial> ./gradlew :benchmark:connectedBenchmarkAndroidTes
 
 - 앱 시작부터 첫 주변 목록 표시까지의 시간
 - 주변 목록 스크롤
-- 데모 데이터 새로고침
+- 데모 데이터 새로고침 후 다음 완료 번호와 성공 상태 확인
 - 주유소 저장 후 관심 탭 열기
 - 기준 프로필 수집 시 앱 시작, 새로고침, 스크롤, 관심 탭 열기
 

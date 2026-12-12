@@ -119,7 +119,7 @@ class WatchlistScreenTest {
         renderFiveRows()
 
         listOf("SK에너지", "GS칼텍스", "S-OIL", "자영알뜰", "자가상표").forEach { label ->
-            composeRule.onNodeWithContentDescription("$label 브랜드").apply {
+            composeRule.onNodeWithContentDescription("$label 브랜드", useUnmergedTree = true).apply {
                 assertExists()
                 assertWidthIsEqualTo(32.dp)
                 assertHeightIsEqualTo(32.dp)
@@ -137,7 +137,7 @@ class WatchlistScreenTest {
         composeRule.onNodeWithContentDescription("저장한 5곳").assertExists()
         composeRule.onNodeWithText("원/L").assertExists()
         composeRule.onAllNodesWithText("1,700").assertCountEquals(2)
-        composeRule.onNodeWithText("최근 확인 7월 17일 11:00").assertExists()
+        composeRule.onNodeWithText("가장 최근 가격 확인 7월 17일 11:00").assertExists()
     }
 
     @Test

@@ -36,7 +36,7 @@ object NetworkModule {
             .create(ProxyStationService::class.java)
     }
 
-    private fun requireValidProxyBaseUrl(baseUrl: String): String {
+    fun requireValidProxyBaseUrl(baseUrl: String): String {
         val parsedUrl = baseUrl.trim().toHttpUrlOrNull()
         require(parsedUrl != null && parsedUrl.encodedPath.endsWith("/")) {
             "Proxy station base URL must be a non-blank absolute http(s) URL ending with '/'."
