@@ -7,7 +7,8 @@
 | 하고 싶은 일 | 문서 |
 | --- | --- |
 | 앱을 돌려본다 | [README](../README.md), [시작하기](onboarding/getting-started.md) |
-| 새 디자인을 앱에 적용한다 | [승인 시안](design-assets/drive/DESIGN.md), [구현 계획과 44종 대조표](design-assets/drive/PLAN.md) |
+| 앱 화면과 동작을 확인한다 | [조작 기록 96장](design-assets/drive/WALKTHROUGH.md), [시안과 Android 44종 대조](design-assets/drive/EVIDENCE.md), [화면 크기별 비교](design-assets/drive/LAYOUT.md), [검증 일지](design-assets/drive/PROGRESS.md) |
+| 디자인 기준을 확인한다 | [승인 시안](design-assets/drive/DESIGN.md), [구현 계획과 44종 대조표](design-assets/drive/PLAN.md) |
 | 처음 맡았다 | [온보딩](onboarding/developer-onboarding-guide.md) |
 | 어디를 고칠지 찾는다 | [읽기 가이드](project-reading-guide.md) |
 | 작업 순서 | [작업 절차](agent-workflow.md), [변경 플레이북](onboarding/change-playbook.md) |

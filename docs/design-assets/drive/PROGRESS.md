@@ -2,6 +2,8 @@
 
 기준은 main 5c37a85, 전용 브랜치는 redesign/drive. 승인 원본은 4716bbd에 보존했다. 각 단계의 구현과 검증 결과는 구분해 기록한다.
 
+[조작 기록 96장](WALKTHROUGH.md) · [데모 영상 39초](evidence/walkthrough/demo.mp4) · [최신 44종 대조](EVIDENCE.md)
+
 ## 1. 기준과 조건 초기화
 
 - preflight, 18개 모듈, 상태·영속 계약 확인. 기존 골든 3장 사본은 [originals](originals/), API 37 에뮬레이터 화면은 [before](evidence/before/).
@@ -87,5 +89,13 @@
 - demo 디버그 APK는 22,907,573 → 24,305,085바이트, 축소된 benchmark APK는 2,222,558 → 3,277,431바이트다. 직접 포함한 글꼴과 이미지가 용량 증가의 주된 원인이다.
 - 커버리지 18개 보고서·20개 단위에 위반이 없다. 변경 줄과 분기 하한은 각각 80%, 70%다. 두 app 변형은 79/95줄과 49/62분기, 디자인 시스템은 213/213줄과 102/112분기를 실행했다. 자동 검증에 포함된 도구 테스트는 정책 21건, 문서 93건, 품질 251건이 통과했다.
 - API 37 같은 부팅 세션에서 5c37a85와 최종 demoBenchmark를 동일한 테스트 APK로 비교했다. `StationListBenchmark`를 각 앱에서 실행해 콜드 스타트 10회, 스크롤·갱신·관심 진입 각 5회의 Perfetto 트레이스를 확인했다. 첫 표시와 전체 표시 중앙값 모두 10% 회귀 기준을 통과했다. 스크롤 CPU 중앙값은 조금 늘었고 P95와 프레임 초과 시간은 줄었다. 변경 전 시작 시간의 편차가 커서 실제 기기 성능 개선으로 해석하지 않는다.
-- 로컬 보고서는 `app/build/reports/app-icon-refinement/performance/REPORT.md`에 있다. 개별 측정값, APK 크기, 환경과 SHA-256을 원본 JSON과 함께 보관했다. 물리 기기가 연결되지 않아 저장소의 실기기 성능 표는 유지했다. 보고서와 영상은 빌드 산출물이므로 Git에 포함하지 않는다.
+- 로컬 보고서는 `app/build/reports/app-icon-refinement/performance/REPORT.md`에 있다. 개별 측정값, APK 크기, 환경과 SHA-256을 원본 JSON과 함께 보관했다. 물리 기기가 연결되지 않아 저장소의 실기기 성능 표는 유지했다. 성능 보고서와 아이콘 검사용 원본 영상은 로컬 빌드 산출물로 보관한다.
 - [44종 대조표](EVIDENCE.md), [기기별 검수](LAYOUT.md), README의 로컬 이미지와 링크를 점검했다. 상태 키 44개와 시안 PNG 44개는 일대일로 일치한다. `git diff --check 5c37a85`와 `scripts/agent/verify.sh docs`를 실행했다.
+
+## 추가 실사용 검수 · 2026년 12월 12일
+
+- `2d9b72e`에서 전용 API 37 에뮬레이터로 [조작 과정 96장](WALKTHROUGH.md)과 [데모 영상](evidence/walkthrough/demo.mp4)을 기록했다. `scripts/agent/verify.sh auto`가 통과했고 이 세션의 Android 충돌 로그는 비어 있었다.
+- 첫 검수에서 테스트로 비교했던 7개 상태를 기기에서 더 확인했다. [44종 대조](EVIDENCE.md)는 demo 24개, prod 로컬 프록시 2개, Roborazzi 18개로 구성된다. Android의 위치 권한 창과 Google Play 화면은 앱 디자인 상태 수에서 제외했다.
+- demo에서 유종 5개, 반경 3개, 브랜드 전체와 개별 항목 8개를 선택했다. 91–93번에서 조건 초기화 후 가격순·네이버지도·관심 3곳이 유지됐다. 데모 프로세스를 다시 시작하면 기본값으로 돌아가는 동작도 별도로 확인했다.
+- prod에서는 위치 서비스를 다시 켜고 조회 실패 후 재시도를 눌렀다. 강제 종료 [전](evidence/walkthrough/73.webp)과 [후](evidence/walkthrough/74.webp)에 반경 5km·경유·네이버지도가 같았다. 운영 API 응답과 prod 관심 목록의 재시작 후 복원은 이 세션에서 확인하지 못했다.
+- 네이버지도 미설치 시 [Google Play로 이동](evidence/walkthrough/36.webp)했다. 실제 지도 앱의 길안내와 스토어 연결까지 실패하는 경우는 기기에서 재현하지 않았다.
