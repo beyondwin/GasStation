@@ -70,7 +70,7 @@ internal fun GasStationBottomNavigation(
         GasStationNavigationBarItem(
             selected = selected == TopLevelDestination.Nearby,
             onClick = onNearby,
-            icon = { Icon(painterResource(DesignR.drawable.drive_pump), contentDescription = null) },
+            icon = { Icon(painterResource(if (selected == TopLevelDestination.Nearby) DesignR.drawable.drive_pump_selected else DesignR.drawable.drive_pump), contentDescription = null) },
             modifier = Modifier
                 .testTag(BOTTOM_NAV_NEARBY_TAG)
                 .semantics { contentDescription = nearbyLabel },
@@ -78,7 +78,7 @@ internal fun GasStationBottomNavigation(
         GasStationNavigationBarItem(
             selected = selected == TopLevelDestination.Watchlist,
             onClick = onWatchlist,
-            icon = { Icon(painterResource(DesignR.drawable.drive_save), contentDescription = null) },
+            icon = { Icon(painterResource(if (selected == TopLevelDestination.Watchlist) DesignR.drawable.drive_save_selected else DesignR.drawable.drive_save), contentDescription = null) },
             enabled = watchlistEnabled,
             modifier = Modifier
                 .testTag(BOTTOM_NAV_WATCHLIST_TAG)
@@ -92,7 +92,7 @@ internal fun GasStationBottomNavigation(
         GasStationNavigationBarItem(
             selected = selected == TopLevelDestination.Settings,
             onClick = onSettings,
-            icon = { Icon(painterResource(DesignR.drawable.drive_settings), contentDescription = null) },
+            icon = { Icon(painterResource(if (selected == TopLevelDestination.Settings) DesignR.drawable.drive_settings_selected else DesignR.drawable.drive_settings), contentDescription = null) },
             modifier = Modifier
                 .testTag(BOTTOM_NAV_SETTINGS_TAG)
                 .semantics { contentDescription = settingsLabel },

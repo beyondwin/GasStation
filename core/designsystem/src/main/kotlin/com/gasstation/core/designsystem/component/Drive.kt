@@ -147,9 +147,10 @@ fun DriveChoice(
         Column(Modifier.weight(1f)) {
             Text(
                 label,
+                Modifier.fillMaxWidth(),
                 style = GasStationTheme.typography.cardTitle,
                 color = if (enabled || selected) colors.onSurface else colors.outline,
-                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold,
             )
             if (saving && savingLabel != null && large) Text(savingLabel, style = GasStationTheme.typography.meta)
         }

@@ -19,8 +19,8 @@
 
     <!-- Filter menus -->
     <string name="station_list_filter_radius_title">검색 반경</string>
-    <string name="station_list_filter_fuel_title">유종 선택</string>
-    <string name="station_list_filter_brand_title">브랜드 선택</string>
+    <string name="station_list_filter_fuel_title">유종</string>
+    <string name="station_list_filter_brand_title">주유소 브랜드</string>
     <string name="station_list_filter_expand_menu">필터 메뉴 펼치기</string>
     <string name="station_list_filter_collapse_menu">필터 메뉴 접기</string>
 
@@ -39,18 +39,18 @@
 
     <!-- Decision summary -->
     <plurals name="station_list_decision_count">
-        <item quantity="one">%1$d곳</item>
-        <item quantity="other">%1$d곳</item>
+        <item quantity="one">주변 %1$d곳</item>
+        <item quantity="other">주변 %1$d곳</item>
     </plurals>
-    <string name="station_list_decision_lowest">최저 %1$s</string>
-    <string name="station_list_decision_tied_lowest">공동 최저 %1$s</string>
+    <string name="station_list_decision_lowest">%1$s 최저가</string>
+    <string name="station_list_decision_tied_lowest">%1$s 공동 최저가</string>
     <string name="station_list_decision_average">평균 %1$s</string>
     <string name="station_list_decision_savings">%1$s 저렴</string>
 
     <!-- Watch toggle -->
     <string name="station_list_watch_saved">저장됨</string>
     <string name="station_list_watch_not_saved">저장되지 않음</string>
-    <string name="station_list_watch_action">저장</string>
+    <string name="station_list_watch_action">%1$s 저장</string>
 
     <!-- Permission required state -->
     <string name="station_list_permission_required_title">위치 권한이 필요합니다.</string>
@@ -99,4 +99,13 @@
     <string name="station_list_observation_failed_title">저장된 목록의 변경을 확인하지 못했습니다.</string>
     <string name="station_list_observation_failed_body">새로고침하거나 다시 시도해주세요.</string>
     <string name="station_list_reset">조건 초기화</string>
+    <string name="station_list_here">현재 위치 주변</string>
+    <string name="station_list_litre">원/L</string>
+    <string name="station_list_single">검색 결과 1곳</string>
+    <string name="station_list_close">닫기</string>
+    <string name="station_list_directions">길찾기</string>
+    <string name="station_list_all_brands">전체 브랜드</string>
+    <string name="station_list_unsave">%1$s 관심 해제</string>
+    <string name="station_list_up">%1$d원 상승</string>
+    <string name="station_list_down">%1$d원 하락</string>
 </resources>

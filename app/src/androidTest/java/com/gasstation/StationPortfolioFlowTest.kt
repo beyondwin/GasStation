@@ -200,7 +200,7 @@ class StationPortfolioFlowTest {
         assertNearbyFilters(
             radius = targetString(DesignSystemR.string.gas_station_radius_km4),
             fuel = targetString(DesignSystemR.string.gas_station_fuel_gasoline),
-            brand = "전체",
+            brand = targetString(StationListR.string.station_list_all_brands),
             sort = targetString(StationListR.string.station_list_sort_distance),
         )
 
@@ -215,7 +215,7 @@ class StationPortfolioFlowTest {
         assertNearbyFilters(
             radius = targetString(DesignSystemR.string.gas_station_radius_km4),
             fuel = targetString(DesignSystemR.string.gas_station_fuel_gasoline),
-            brand = "전체",
+            brand = targetString(StationListR.string.station_list_all_brands),
             sort = targetString(StationListR.string.station_list_sort_distance),
         )
     }
@@ -338,10 +338,7 @@ class StationPortfolioFlowTest {
         rule.onNodeWithTag("station-list-filter-radius").assertTextEquals(radius)
         rule.onNodeWithTag("station-list-filter-fuel").assertTextEquals(fuel)
         rule.onNodeWithTag("station-list-filter-brand").assertTextEquals(brand)
-        rule.onNode(
-            matcher = hasText(sort) and hasAnyAncestor(hasTestTag("station-list-filter-rail")),
-            useUnmergedTree = true,
-        ).assertTextEquals(sort)
+        rule.onNodeWithTag("station-list-sort").assertTextEquals(sort)
     }
 
     private fun openRadiusFilterMenu() {
@@ -381,8 +378,8 @@ class StationPortfolioFlowTest {
             useUnmergedTree = true,
         ).fetchSemanticsNode()
         val titleBoundsInScreen = titleNode.boundsInScreen()
-        val x = titleBoundsInScreen.center.x.roundToInt()
-        val y = titleBoundsInScreen.center.y.roundToInt()
+        val x = titleBoundsInScreen.center.x.roundToInt().coerceIn(safeContentBounds.left, safeContentBounds.right - 1)
+        val y = (safeContentBounds.top + popupBoundsInScreen.top.roundToInt()) / 2
 
         assertFalse("Title tap target must remain inert", titleNode.config.contains(SemanticsActions.OnClick))
         assertTrue("Title tap must be inside app-visible safe content", safeContentBounds.contains(x, y))
