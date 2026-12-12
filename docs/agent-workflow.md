@@ -1,143 +1,78 @@
 # 작업 절차
 
-기능을 넣거나 고칠 때의 순서다. 짧은 규칙은 `AGENTS.md`, 구조와 쉬운 말은 `docs/architecture.md`, 위치는 `docs/module-contracts.md`다.
-
-## 기본
-
-화면 파일 하나부터 고치지 않는다. 계약 → 구현 → 상태 → 화면 → 검증 순이 안전하다.
-
-1. 목적을 한 문장으로 정한다.
-2. 관련 문서와 테스트를 찾는다.
-3. 정책을 누가 맡는지 정한다.
-4. domain 계약이 바뀌는지 본다.
-5. data/core 구현이 필요한지 본다.
-6. feature의 state, action, command, screen을 맞춘다.
-7. demo/prod와 테스트 범위를 본다.
-8. 문서가 약속한 동작이 바뀌면 문서를 고친다.
-
 ## 시작 전
 
-- `git status --short`
-- 활성 모듈은 `settings.gradle.kts`
-- 지금 동작은 live 문서와 코드
-- `docs/history/`, `docs/improvements/` 등은 이력이다
-- 구현보다 테스트를 먼저 읽는다
-- 새 dependency 전에 같은 계층의 기존 패턴을 찾는다
-- UI면 `core:designsystem`을 먼저 본다
-- 상태/캐시면 `docs/state-model.md`, `docs/offline-strategy.md`
-
-비사소한 변경은 `scripts/agent/preflight.sh`로 branch, worktree, dirty path, Java, SDK를 본다. 이어 할 작업이면 `git worktree list`와 그 공간의 status를 보고 같은 작업을 이어간다. 기존 변경을 stash/reset하지 않고, 같은 목적의 worktree를 중복 만들지 않는다.
+1. `git status --short`로 기존 변경을 확인한다. 이어서 작업한다면 `git worktree list`에서 작업 공간을 찾고 해당 브랜치의 변경 내역과 진행 기록을 읽는다. 다른 작업의 파일은 그대로 둔다.
+2. 단순 문구 수정 외에는 `scripts/agent/preflight.sh`로 브랜치, 작업 트리, Java, Android SDK를 확인한다.
+3. [코드 읽기](project-reading-guide.md)에서 관련 테스트를 찾아 현재 동작을 확인한다. 모듈을 추가하거나 의존성을 바꿀 때는 [활성 모듈](../settings.gradle.kts)과 [모듈 계약](module-contracts.md)을 함께 확인한다.
 
 ## 어디에 두나
 
-1. `settings.gradle.kts`에서 활성인지 확인
-2. `docs/module-contracts.md`에서 금지 항목 확인
-3. 정책은 domain/data, 화면은 feature, 조립은 app
-4. `core:*`가 앱 정책을 먹기 시작하면 domain/data가 맞는지 다시 본다
+검색 조건 하나를 추가한다고 가정하자. 서버에 보낼 값인지, 받은 결과를 화면에 표시할 때만 쓰는 값인지에 따라 수정할 곳이 달라진다. 예를 들어 반경은 캐시 키에 들어가지만 정렬 순서는 목록을 읽을 때 적용한다.
 
-## 새 기능
+| 바꾸려는 동작 | 먼저 읽을 코드 |
+| --- | --- |
+| 검색 조건과 결과 정렬 | `StationQuery`, `StationSearchResultAssembler.kt` |
+| 캐시 만료와 재시도 | `StationCachePolicy`, `StationRetryPolicy`, `core:database` |
+| 위치와 주소 표시 | `domain:location`, `core:location`, `AddressLabelNormalizer` |
+| 설정 저장과 초기화 | `domain:settings`, `DefaultSettingsRepository`, `core:datastore` |
+| 관심 목록과 가격 이력 | `DefaultStationRepository`, `feature:watchlist` |
+| 외부 지도 실행 | `ExternalMapLauncher` |
+| 오류와 이벤트 기록 | `CrashReporter`, `StationEvent` |
 
-1. 기존 route로 충분한지, 새 route가 필요한지
-2. 새 개념이면 `domain:*`부터
-3. 저장·원격·캐시면 `data:*` 또는 `core:*`
-4. feature에 action, state, command
-5. navigation은 마지막에 `app`
-6. 사용자에게 보이면 demo에서 재현되는지
-7. 테스트는 domain/data부터, feature로 흐름을 막는다
-
-값이 domain/data 원천인지 feature 파생인지 먼저 가른다.
-
-## 기존 동작
-
-- 검색 조건은 `StationQuery`, 브랜드 필터와 정렬은 `StationSearchResultAssembler.kt`
-- 위치 계약은 `domain:location`, 구현은 `core:location`
-- 주소: `AddressLabelNormalizer` → `core:location` → station-list 표시
-- 설정: `domain:settings` use case
-- cache/stale: `StationCachePolicy`, `core:database`
-- 재시도: `StationRetryPolicy`
-- 관심 비교: `DefaultStationRepository`, `feature:watchlist`
-- 이벤트: `StationEvent`, `CrashReporter`
-- 외부 지도: `ExternalMapLauncher`
+새 동작에 필요한 규칙을 `domain`에서 정하고, 데이터 조회와 저장은 `data`에서 구현한다. 공용 인프라는 `core`에 둔다. `feature`에서 상태와 사용자 동작을 화면에 연결한 뒤 새 화면으로 이동하거나 구현을 교체해야 할 때 `app`의 탐색과 Hilt 설정을 수정한다.
 
 ## UI
 
-기준 화면은 station list다.
+[디자인 기준](design-assets/drive/DESIGN.md)과 [화면 44종 비교](design-assets/drive/EVIDENCE.md)에서 바뀔 화면을 찾는다. 공통 색상·글꼴·컴포넌트는 `core:designsystem`을 먼저 확인한다.
 
-1. `core:designsystem` 토큰과 component
-2. feature에 중복 metric/row가 있으면 공유 primitive 후보인지 본다
-3. 가격이 첫 시선, 거리가 두 번째
-4. 주유소 행은 브랜드 아이콘만 쓰고 브랜드 선택 목록에는 이름도 표시한다
-5. permission, GPS, loading, empty, failure가 같은 guidance로 읽히게 한다
-6. semantics와 test tag를 지우면 대체 테스트를 같이 만든다
-7. `testTag`는 ASCII, 스크린 리더 문구는 `contentDescription`
-8. `주변·관심·설정` icon-only nav, SettingsDetail에서만 숨긴다
-
-[디자인 기준](design-assets/drive/DESIGN.md)과 [화면 44종 대조표](design-assets/drive/PLAN.md#화면-44종-대조표)에서 바뀌는 상태를 찾는다. 같은 유종·반경·브랜드·정렬을 적용한 시안과 Android 화면을 나란히 본다. 주간과 야간, 320–430dp 폭, 글자 200%에서 가격과 단위, 48dp 이상 터치 영역을 확인한다. 주변 행을 눌렀을 때는 외부 지도가 열리고, 북마크를 눌렀을 때는 관심 상태만 바뀌는지 본다.
+- 같은 유종·반경·브랜드·정렬을 적용한 시안과 앱을 나란히 놓고 가격, 단위, 거리를 확인한다. 주간과 야간, 320–430dp 폭과 글자 크기 200%에서도 읽을 수 있어야 한다.
+- 주변 목록의 행을 누르면 외부 지도가 열리고 북마크를 누르면 관심 상태만 바뀌어야 한다. 각 터치 영역은 48dp 이상으로 잡는다. 정유사 이름은 브랜드 선택 창에서 로고와 함께 보여준다.
+- 위치 권한과 GPS 안내, 대기, 빈 목록, 오류 화면에서 사용자가 다음에 할 수 있는 일을 확인한다. 앱의 권한 안내와 Android가 띄우는 권한 창은 [서로 다른 화면](design-assets/drive/WALKTHROUGH.md)이다.
+- 하단의 주변·관심·설정 탭은 아이콘으로 표시하고 설정 상세에서 숨긴다. 스크린 리더 설명과 자동화용 ASCII `testTag`를 따로 둔다. 접근성 정보나 선택자를 바꿨다면 UI 테스트와 벤치마크에서도 새 동작을 확인한다.
 
 ## 설정
 
-설정은 `feature:settings`와 `feature:station-list`에서 `domain:settings`의 use case를 통해 읽고 쓴다. `DefaultSettingsRepository`가 `UserPreferences`와 저장용 DTO를 변환하고 `core:datastore`가 저장한다. 검색 조건을 바꾸면 주변 목록의 재조회도 확인한다. `demo` 시작 시 기본값 복원은 `DemoSeedStartupHook`이 맡는다. feature가 `SettingsRepository`를 직접 부르지 않는다.
+`feature:settings`와 `feature:station-list`는 `domain:settings`의 유스케이스를 통해 설정을 읽고 쓴다. `DefaultSettingsRepository`가 `UserPreferences`와 저장용 DTO를 변환하고 `core:datastore`가 저장한다.
 
-조건 초기화는 `ResetSearchFiltersUseCase`로 반경·유종·브랜드만 한 번에 바꾼다. 주변과 설정에 같은 값이 보이고 정렬·길찾기 앱·관심 목록이 유지되는지 본다. 유종이 바뀌면 관심의 가격과 평균도 확인한다.
+`ResetSearchFiltersUseCase`는 반경·유종·브랜드만 한 번에 초기화한다. 주변과 설정에 같은 값이 보이는지, 정렬·길찾기 앱·관심 목록은 유지되는지 확인한다. 유종을 바꿨다면 관심 목록의 가격과 평균도 비교한다.
 
 ## 위치
 
-Gradle 의존 방향은 `feature:station-list → domain:location ← core:location`이다. `app`에서 Hilt로 구현을 연결한다.
+`feature:station-list`와 `core:location`은 각각 `domain:location`에 의존한다. `app`이 Hilt로 위치 구현을 연결한다.
 
-feature는 Android provider를 모른다. 권한 상태는 route에서 domain 타입으로 바꾼다. 현재 위치는 refresh 때 `GetCurrentLocationUseCase`, availability는 foreground에서 `ObserveLocationAvailabilityUseCase`다. 주소는 검색 입력이 아니라 표시다.
+권한 상태는 화면 진입부에서 도메인 타입으로 변환한다. 앱이 화면에 떠 있는 동안에는 `ObserveLocationAvailabilityUseCase`로 위치 서비스 상태를 관찰하고 새로고침할 때 `GetCurrentLocationUseCase`로 좌표를 얻는다. 주소는 화면 표시용이다.
 
 ## 검색과 캐시
 
-- 캐시 키는 위치 버킷, 반경, 유종
-- 브랜드·정렬은 읽기 모델
-- 좌표가 있는 상태에서 조건이 바뀌면 refresh를 다시 요청한다
-- 실패해도 기존 스냅샷은 유지한다
-- 성공한 빈 결과와 캐시 없음은 다르다
-- 전면 실패는 `hasCachedSnapshot`으로 본다
-- 재시도는 `StationRetryPolicy`, 결과는 `StationEvent.RetryAttempted`
+좌표가 있을 때 검색 조건을 바꾸면 새 조건으로 다시 조회한다. 위치 구역·반경·유종이 같으면 같은 캐시를 읽고, 브랜드와 정렬은 조회한 결과에 적용한다.
+
+갱신이 실패해도 이전에 성공한 결과는 남겨 둔다. 검색 결과가 0건이었던 경우도 포함한다. 전면 오류를 표시할지 결정할 때는 `hasCachedSnapshot`을 확인한다. 재시도 여부는 `StationRetryPolicy`가 정하고 시도한 내역은 `StationEvent.RetryAttempted`에 남긴다.
 
 <!-- station-data-policy-ref: retry -->[오프라인 전략의 구조화된 `retry` 계약](offline-strategy.md#기계-판독-정책-계약)
 
-동시성 변경은 [검증 매트릭스의 집중 회귀](verification-matrix.md#station-list-상태-동시성-집중-회귀)를 따른다.
+요청 순서나 취소 처리를 바꿨다면 [동시성 테스트](verification-matrix.md#station-list-상태-동시성-집중-회귀)로 이전 검색 결과가 새 목록을 덮지 않는지 확인한다.
 
 <!-- station-list-state-contract-ref -->[상태 모델의 구조화된 station-list 계약](state-model.md#station-list-결정적-상태-계약)
 
 ## 관심
 
-관심은 저장한 주유소를 비교한다. 기준 좌표는 navigation payload와 `SavedStateHandle`이다. 선택 유종의 가격이 없는 주유소도 저장 수와 목록에 남기고 평균에서는 뺀다. 360dp × 800dp에서 기본 다섯 행과 200% 글꼴의 스크롤을 확인한다. selector는 `bottom-nav-watchlist`, `station-list-watch-toggle`, `watchlist-card`다.
+기준 좌표가 준비되면 관심 탭이 활성화된다. 화면 이동 시 전달한 좌표와 `SavedStateHandle`에 보존한 값을 확인한다. 선택한 유종의 가격이 없는 주유소도 목록과 저장 개수에는 포함하고 평균에서만 뺀다.
+
+360×800dp에서 기본 글자 크기로 다섯 행이 보이고, 200%에서는 끝까지 스크롤할 수 있어야 한다. 벤치마크는 `station-list-watch-toggle`, `bottom-nav-watchlist`, `watchlist-card` 순으로 화면을 찾는다.
 
 ## demo / prod
 
-두 경로 모두 지원한다. [시작하기](onboarding/getting-started.md)에 따라 `demo`에서 사용자 흐름을 재현한다. `prod`는 실제 위치를 사용하고 Opinet에 직접 연결하거나 프록시를 거친다. 자동화 테스트는 실서버에 의존하지 않는다.
+[시작하기](onboarding/getting-started.md)에 따라 `demo`에서 동작을 재현한다. 새 프로세스가 시작되면 `DemoSeedStartupHook`이 설정과 관심 목록을 초기화하므로 저장값 복원을 시험할 때는 화면 재생성과 프로세스 재시작을 구분한다. `prod`는 실제 위치를 사용하며 오피넷에 직접 연결하거나 프록시를 거친다. 자동화 테스트는 실서버에 의존하지 않는다.
 
 ## 테스트 선택
 
-먼저 변경한 모듈의 테스트로 확인한다. 화면은 해당 feature와 Roborazzi, 앱 조립은 demo와 prod를 함께 본다. 이력 문구만 바꾸면 해당 파일의 diff를 검사한다. 그 외에는 `scripts/agent/verify.sh auto`를 실행하고 [검증 매트릭스](verification-matrix.md)에서 추가 검사를 확인한다.
+먼저 수정한 모듈의 테스트를 실행한다. 화면을 바꿨다면 Roborazzi 이미지도 살펴보고, 앱 조립을 바꿨다면 `demo`와 `prod`를 모두 빌드한다. 추가 검사는 [검증 매트릭스](verification-matrix.md)에서 고른다.
 
 ## 문서
 
-코드 변경으로 사용자 흐름이나 계약이 달라지면 해당 문서도 함께 고친다. 문서별 기준과 검토 시점은 [문서 목록](documentation-catalog.json)에서 확인한다.
-
-| 변경 | 문서 |
-| --- | --- |
-| 모듈·의존 | `module-contracts.md`, `architecture.md` |
-| 흐름 | `architecture.md` |
-| 상태 | `state-model.md` |
-| 캐시 | `offline-strategy.md` |
-| UI | `README.md`, `.impeccable.md` |
-| 테스트 의미 | `test-strategy.md` |
-| 명령·CI | `verification-matrix.md` |
-| 릴리스 | `deployment.md`, `CHANGELOG.md` |
-| 성능 | `performance.md` |
-| 보안 | `security-trade-offs.md` |
-
-AGENTS.md에는 항상 필요한 규칙만 넣는다.
+사용자가 겪는 변화는 [README](../README.md)와 [시작하기](onboarding/getting-started.md)에, 구현 규칙은 [문서 목록](documentation-catalog.json)에 나온 해당 문서에 반영한다. 저장소 전체에 적용되는 규칙만 `AGENTS.md`에 둔다.
 
 ## 끝내기 전
 
-- 활성 모듈 기준과 맞는가
-- feature가 infra를 직접 알게 되지 않았는가
-- domain이 Android/UI/storage DTO를 노출하지 않는가
-- data가 화면 문구를 소유하지 않는가
-- demo와 prod 중 하나만 우연히 동작하지 않는가
-- 문서의 사용자 흐름이 테스트로 막히는가
+이력 문구만 고쳤다면 해당 파일에 `git diff --check`를 실행한다. 그 외에는 `scripts/agent/verify.sh auto`로 변경 범위에 맞는 검사를 실행한다. 마지막으로 diff와 작업 트리를 확인하고 실행한 검사, 남은 검사와 이유, 로컬 및 원격 반영 여부를 기록한다.

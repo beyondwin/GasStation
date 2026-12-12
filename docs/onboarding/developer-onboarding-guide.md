@@ -1,40 +1,25 @@
 # 개발자 온보딩
 
-처음 맡았다면 여기서 고른다. 지금 동작은 코드와 `settings.gradle.kts`가 맞다.
+[시작하기](getting-started.md)에서 데모를 설치한 뒤, 주변 주유소를 관심 목록에 저장하고 유종을 바꿔 본다. 이 과정에서 위치 권한, 검색 조건, 가격 이력이 각 화면에 어떻게 반영되는지 확인할 수 있다.
 
-## 준비
+| 하려는 일 | 안내 |
+| --- | --- |
+| 개발 환경 준비와 첫 빌드 | [시작하기](getting-started.md)에서 `demo`와 `prod`의 실행 조건을 확인한다. |
+| 앱의 동작 이해 | [아키텍처 둘러보기](architecture-tour.md)에서 앱 시작부터 검색 결과가 표시되기까지 코드를 따라간다. |
+| 버그 수정과 기능 추가 | [변경 플레이북](change-playbook.md)에서 증상별로 관련 모듈과 테스트를 찾는다. |
+| 결과 확인과 공유 | [검증과 전달](verification-and-delivery.md)에서 변경 범위에 맞는 검사와 PR에 남길 내용을 확인한다. |
 
-- Java 21 이상, Android SDK 37. bytecode target은 JVM 17이다.
-- agent script는 Python 3.9 이상.
-- [`AGENTS.md`](../../AGENTS.md)와 [`docs/AGENTS.md`](../AGENTS.md)를 먼저 읽는다.
-- 활성 모듈은 [settings.gradle.kts](../../settings.gradle.kts)에서 `include`에 넘기는 `activeModulePaths`로 확인한다.
-- 첫 실행은 키가 필요 없는 `demo`다.
+## 코드를 수정하기 전에
 
-설치가 필요하면 [시작하기](getting-started.md)부터 한다.
+[저장소 지침](../../AGENTS.md)과 [작업 절차](../agent-workflow.md)를 읽는다. 문서를 고칠 때는 [문서 작업 규칙](../AGENTS.md)도 확인한다.
 
-## 경로
+- 구현 파일을 찾으려면 [읽기 가이드](../project-reading-guide.md)를 참고한다. 빌드에 포함되는 모듈은 [settings.gradle.kts](../../settings.gradle.kts)의 `activeModulePaths`에서 확인할 수 있다.
+- 모듈 간 의존 관계는 [아키텍처](../architecture.md)에, 코드를 둘 위치와 의존성 제한은 [모듈 계약](../module-contracts.md)에 정리했다.
+- 테스트가 무엇을 확인하는지는 [테스트 전략](../test-strategy.md)에, 실행 명령은 [검증 매트릭스](../verification-matrix.md)에 있다. 위치 정보나 API 키를 다룰 때는 [보안](../security-trade-offs.md)도 확인한다.
 
-| 목적 | 문서 | 끝나면 |
-| --- | --- | --- |
-| checkout, 도구, 첫 빌드 | [시작하기](getting-started.md) | `demo`를 빌드하고 `prod` 키 경계를 말할 수 있다 |
-| 제품과 레이어 | [아키텍처 둘러보기](architecture-tour.md) | 가격 우선을 지키며 어디를 고칠지 좁힌다 |
-| 첫 버그·기능 | [변경 플레이북](change-playbook.md) | 소유자와 테스트를 찾고 최소 수정을 한다 |
-| 검증과 전달 | [검증과 전달](verification-and-delivery.md) | 돌린 것과 안 돌린 것을 나눠 남긴다 |
+## 주변 검색의 세부 규칙
 
-처음부터면 `시작하기 → 둘러보기 → 플레이북 → 검증과 전달`이다. 파일이 필요하면 [읽기 가이드](../project-reading-guide.md), 작업 순서는 [작업 절차](../agent-workflow.md)다.
-
-## 계약
-
-- 모듈 그래프와 흐름, 쉬운 말: [아키텍처](../architecture.md)
-- 어디에 둘지: [모듈 계약](../module-contracts.md)
-- 목록 상태: [상태 모델](../state-model.md)
-- 캐시·실패: [오프라인 전략](../offline-strategy.md)
-- 테스트 의미: [테스트 전략](../test-strategy.md)
-- 명령 선택: [검증 매트릭스](../verification-matrix.md)
-- 보안: [보안](../security-trade-offs.md)
-- 전체 지도: [문서 허브](../README.md)
-
-문서와 코드가 다르면 코드를 먼저 본다. 과거 설계·계획 파일명으로 지금 완료를 판단하지 않는다.
+검색 결과가 언제 바뀌는지는 [상태 모델](../state-model.md), 저장한 결과를 언제 다시 쓸 수 있는지는 [오프라인 전략](../offline-strategy.md)에서 확인한다. 다음 세 항목은 문서 검사 스크립트도 참조한다.
 
 <!-- station-data-policy-ref: retry -->[오프라인 전략의 구조화된 `retry` 계약](../offline-strategy.md#기계-판독-정책-계약)
 

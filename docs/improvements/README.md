@@ -1,9 +1,10 @@
 # 개선 이력
 
-특정 개선 pass의 spec과 구현 기록이다. 이름에 `implementation`이 있어도 지금 merge를 뜻하지 않는다.
+코드 정리 작업의 제안과 구현 기록을 차수별로 묶었다. 이어서 수정할 때는 [현재 모듈 구성](../architecture.md)과 [모듈별 역할](../module-contracts.md)을 먼저 확인한다.
 
-지금 구조는 [아키텍처](../architecture.md)와 [모듈 계약](../module-contracts.md)다. 작업을 이어가면 [작업 절차](../agent-workflow.md)를 따른다.
+| 차수 | 제안 | 작업 기록 |
+| --- | --- | --- |
+| 1차 | [개선 범위](clean-code-improvements-spec.md) | [구현 기록](clean-code-improvements-implementation.md) |
+| 2차 | [개선 범위](clean-code-improvements-round2-spec.md) | [구현 기록](clean-code-improvements-round2-implementation.md) |
 
-- [Clean code spec](clean-code-improvements-spec.md)
-- [Clean code round 2](clean-code-improvements-round2-spec.md)
-- [문서 허브](../README.md)
+[개발 문서로 돌아가기](../README.md)

@@ -1,8 +1,5 @@
-# 결정 기록
+# 설계 결정
 
-중요한 선택의 배경과 조건을 남긴다. 날짜나 파일명만으로 지금 배포가 끝났다고 보지 않는다.
+[오피넷 API에 프록시를 도입하는 기준](2026-05-18-backend-proxy-escalation.md)은 2026년 5월에 검토한 배포 조건과 그 이유를 설명한다. 현재 앱에서 직접 연결과 프록시를 선택하는 방법은 [실행 안내](../../README.md#실행)와 [키 관리](../security-trade-offs.md)에 정리했다.
 
-지금 동작은 코드와 `settings.gradle.kts`가 먼저다. 구조는 [아키텍처](../architecture.md), 보안은 [보안](../security-trade-offs.md)이다.
-
-- [Backend proxy 승격](2026-05-18-backend-proxy-escalation.md)
-- [문서 허브](../README.md)
+[개발 문서로 돌아가기](../README.md)

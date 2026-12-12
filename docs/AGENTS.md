@@ -1,25 +1,16 @@
 # 문서 작업 규칙
 
-`docs/`를 바꿀 때 루트 `AGENTS.md`를 보완한다. 설명은 쉬운 말로 쓰고, 코드 이름과 잠긴 계약 문구는 그대로 둔다.
+`docs/`를 수정할 때는 [저장소 지침](../AGENTS.md)과 아래 규칙을 함께 따른다.
 
-## 범위
+## 작성과 갱신
 
-- live 문서 목록은 [`documentation-catalog.json`](documentation-catalog.json)이다.
-- 온보딩 입구는 `docs/onboarding/developer-onboarding-guide.md`다. 지금 동작의 설명은 연결된 live 문서가 맞는다.
-- `docs/history/`, `docs/improvements/`, `docs/compose-metrics/`, 과거 release note는 이력이거나 당시 증거다. 파일명만으로 지금 완료를 추론하지 않는다.
-
-## 기준
-
-- 지금 주장은 코드, `settings.gradle.kts`, Gradle task, `.github/workflows/android.yml`과 맞춘다.
-- 과거 plan이나 분석 리포트를 구현 증거로 쓰지 않는다.
+- [문서 목록](documentation-catalog.json)에서 각 문서의 범위와 근거를 찾는다. 처음 참여하는 개발자를 위한 안내는 [개발자 안내서](onboarding/developer-onboarding-guide.md)에서 시작한다.
+- 동작은 코드와 테스트로, 모듈·버전·명령은 `settings.gradle.kts`와 Gradle 설정으로 확인한다. CI 작업은 워크플로 정의와 실제 활성 상태를 구분한다.
+- 한국어로 쉽게 쓰되 코드 식별자와 자동 검사에 쓰이는 문구는 유지한다. 같은 절차를 여러 문서에 복사하는 대신 원문을 연결한다.
+- `docs/history/`, `docs/improvements/`, `docs/compose-metrics/`, 과거 릴리스 노트는 당시 기록으로 보존한다. 예전 계획이나 측정값을 현재 구현에 맞춰 다시 쓰지 않는다.
 
 ## 검증
 
-- live 문서를 바꾸면 `scripts/agent/verify.sh docs`를 실행한다.
-- 이력만 바꿨으면 `git diff --check -- <changed files>`로 그 파일만 본다.
-- 문서가 파일, 모듈, 명령, 버전, CI job을 지목하면 그게 실제로 있는지 확인한다.
+현재 동작을 설명하는 문서를 수정했다면 `scripts/agent/verify.sh auto` 결과에 `docs`가 포함됐는지 확인한다. 빠졌을 때만 `scripts/agent/verify.sh docs`를 실행한다. 파일 경로와 링크, 모듈, 버전, Gradle 명령, CI 작업 이름을 실제 정의와 대조한다.
 
-## 하지 말 것
-
-- 지금 코드에 맞추려고 과거 plan, 측정값, 경로, 완료 결과를 다시 쓰지 않는다.
-- 이력 문구만 고쳤을 때 관련 없는 Android suite를 돌리지 않는다.
+과거 기록의 문구만 고쳤다면 `git diff --check -- <changed files>`로 해당 파일을 검사한다. 변경 범위별 명령은 [검증 매트릭스](verification-matrix.md#문서-변경)를 따른다.

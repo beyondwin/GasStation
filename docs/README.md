@@ -1,67 +1,36 @@
-# 문서
+# 주유주유소 개발 문서
 
-필요한 문서만 고른다. 지금 동작은 코드와 `settings.gradle.kts`가 기준이다. 목록은 [documentation-catalog.json](documentation-catalog.json)이다.
+처음이라면 [시작하기](onboarding/getting-started.md)에서 데모 앱을 실행해 보세요. [개발자 안내서](onboarding/developer-onboarding-guide.md)는 앱을 둘러본 뒤 어떤 코드부터 읽으면 좋을지 안내합니다.
 
-지금 문서가 현재 계약이다. `docs/history/`, `docs/improvements/`는 그때의 기록이라 지금 완료로 읽지 않는다. 스냅샷, 오래됨, 요청 세대 같은 말은 [아키텍처 쉬운 말](architecture.md#쉬운-말)을 본다.
+## 화면과 디자인
 
-| 하고 싶은 일 | 문서 |
+- [브라우저에서 시안 열기](https://gasstation-demo.vercel.app/) · [디자인 기준](design-assets/drive/DESIGN.md) · [화면 작업 지침](../.impeccable.md)
+- [Android 데모 영상](design-assets/drive/evidence/walkthrough/demo.mp4) · [에뮬레이터에서 직접 조작한 화면 96장](design-assets/drive/WALKTHROUGH.md)
+- [시안과 앱 화면 44종 비교](design-assets/drive/EVIDENCE.md) · [화면 폭과 글자 크기별 비교](design-assets/drive/LAYOUT.md)
+- [구현 계획](design-assets/drive/PLAN.md) · [단계별 변경 사항과 검증 결과](design-assets/drive/PROGRESS.md)
+
+## 코드와 동작
+
+| 궁금한 점 | 관련 문서 |
 | --- | --- |
-| 앱을 돌려본다 | [README](../README.md), [시작하기](onboarding/getting-started.md) |
-| 앱 화면과 동작을 확인한다 | [조작 기록 96장](design-assets/drive/WALKTHROUGH.md), [시안과 Android 44종 대조](design-assets/drive/EVIDENCE.md), [화면 크기별 비교](design-assets/drive/LAYOUT.md), [검증 일지](design-assets/drive/PROGRESS.md) |
-| 디자인 기준을 확인한다 | [승인 시안](design-assets/drive/DESIGN.md), [구현 계획과 44종 대조표](design-assets/drive/PLAN.md) |
-| 처음 맡았다 | [온보딩](onboarding/developer-onboarding-guide.md) |
-| 어디를 고칠지 찾는다 | [읽기 가이드](project-reading-guide.md) |
-| 작업 순서 | [작업 절차](agent-workflow.md), [변경 플레이북](onboarding/change-playbook.md) |
-| 모듈을 어디에 둘지 | [모듈 계약](module-contracts.md) |
-| 구조와 흐름 | [아키텍처](architecture.md), [둘러보기](onboarding/architecture-tour.md) |
-| 화면 상태 | [상태 모델](state-model.md) |
-| 캐시·실패 | [오프라인 전략](offline-strategy.md) |
-| 어떤 테스트를 돌릴지 | [검증 매트릭스](verification-matrix.md), [테스트 전략](test-strategy.md) |
-| 릴리스 | [배포](deployment.md) |
-| 에이전트 규칙 | [AGENTS.md](../AGENTS.md) |
+| 화면에서 누른 버튼은 어떤 코드를 거칠까? | [코드 읽기](project-reading-guide.md) · [아키텍처 둘러보기](onboarding/architecture-tour.md) |
+| 새 기능은 어느 모듈에 넣을까? | [아키텍처](architecture.md) · [모듈별 역할과 의존성](module-contracts.md) |
+| 검색 조건을 바꾸면 목록은 언제 갱신될까? | [화면 상태](state-model.md) · [캐시와 재시도](offline-strategy.md) |
+| 위치와 API 키는 어떻게 다룰까? | [보안](security-trade-offs.md) · [프록시 도입 기준](adr/2026-05-18-backend-proxy-escalation.md) |
 
-## 시작
+## 개발과 배포
 
-- [README](../README.md) — 제품, demo/prod, 미리보기
-- [기여](../CONTRIBUTING.md) — 설치, 커밋
-- [AGENTS.md](../AGENTS.md), [docs/AGENTS.md](AGENTS.md) — 작업 규칙
-- [온보딩](onboarding/developer-onboarding-guide.md)
-  - [시작하기](onboarding/getting-started.md)
-  - [아키텍처 둘러보기](onboarding/architecture-tour.md)
-  - [변경 플레이북](onboarding/change-playbook.md)
-  - [검증과 전달](onboarding/verification-and-delivery.md)
-- [읽기 가이드](project-reading-guide.md)
-- [작업 절차](agent-workflow.md)
-- [디자인](../.impeccable.md)
+| 작업 | 관련 문서 |
+| --- | --- |
+| 개발 환경 준비 | [앱 소개와 빌드](../README.md) · [기여 방법](../CONTRIBUTING.md) |
+| 기능 수정 | [작업 순서](agent-workflow.md) · [변경 사례](onboarding/change-playbook.md) · [Room 작업 지침](../core/database/AGENTS.md) |
+| 테스트 선택 | [테스트 전략](test-strategy.md) · [검증 명령](verification-matrix.md) · [결과 정리](onboarding/verification-and-delivery.md) |
+| 기기와 빌드 환경 확인 | [운영 절차](runbooks/README.md) · [기기 검증](runbooks/device-verification.md) · [빌드 환경 재현](runbooks/build-input-provenance.md) |
+| 성능 측정 | [앱 성능](performance.md) · [벤치마크 지침](../benchmark/AGENTS.md) · [빌드 시간](build-velocity.md) |
+| 버전 관리 | [배포](deployment.md) · [변경 내역](../CHANGELOG.md) · [릴리스 노트](release-notes/README.md) |
 
-## 계약
+## 문서 관리와 이력
 
-- [아키텍처](architecture.md)
-- [모듈 계약](module-contracts.md)
-- [상태 모델](state-model.md)
-- [오프라인 전략](offline-strategy.md)
-- [보안](security-trade-offs.md)
-- [core:database](../core/database/AGENTS.md)
-- [benchmark](../benchmark/AGENTS.md)
+[문서 목록](documentation-catalog.json)에서 각 문서의 근거와 갱신 시점을 확인할 수 있습니다. 자동화 작업에는 [저장소 지침](../AGENTS.md)과 [문서 작성 지침](AGENTS.md)이 적용됩니다.
 
-## 검증·운영
-
-- [런북](runbooks/README.md)
-- [검증 매트릭스](verification-matrix.md)
-- [테스트 전략](test-strategy.md)
-- [기기 검증](runbooks/device-verification.md)
-- [빌드 입력](runbooks/build-input-provenance.md)
-- [배포](deployment.md)
-- [성능](performance.md)
-- [빌드 속도](build-velocity.md)
-- [CHANGELOG](../CHANGELOG.md)
-
-## 결정·이력
-
-이력은 그때의 기록이다. 지금 코드에 맞춰 다시 쓰지 않는다.
-
-- [ADR](adr/README.md), [Backend proxy](adr/2026-05-18-backend-proxy-escalation.md)
-- [분석 이력](history/README.md)
-- [개선 이력](improvements/README.md)
-- [Compose metrics](compose-metrics/README.md)
-- [릴리스 노트](release-notes/README.md)
+[설계 결정](adr/README.md) · [분석 보고서](history/README.md) · [개선 작업](improvements/README.md) · [Compose 컴파일러 보고서](compose-metrics/README.md)

@@ -1,17 +1,12 @@
 # 시작하기
 
-로컬에서 저장소를 열고 `demo`/`prod`를 처음 빌드한다. 규칙은 [`AGENTS.md`](../../AGENTS.md), 전체 경로는 [온보딩](developer-onboarding-guide.md)이다.
+처음에는 `demoDebug`로 실행한다. 저장소에 포함된 강남역 주변 주유소 데이터로 가격 비교와 관심 목록을 시험할 수 있다. Opinet API 키는 필요 없다.
 
-## 준비물
+## 개발 환경 준비
 
-- Java 21 이상. bytecode target은 JVM 17이다.
-- Android SDK 37, 저장소 Gradle wrapper.
-- agent script용 Python 3.9 이상.
-- direct `prod`를 실제로 켤 때만 `opinet.apikey`가 필요하다. direct/proxy 모두 위치·네트워크를 쓴다.
-
-첫 실행은 키나 실서버 없이 같은 조건을 재현할 수 있는 `demo`를 권장한다.
-
-## checkout
+- Gradle과 Robolectric을 실행하려면 Java 21 이상이 필요하다. 앱의 JVM 타깃은 17이다.
+- Android SDK 37을 설치한다. Gradle은 저장소에 있는 `./gradlew`를 사용한다.
+- 저장소의 점검 스크립트를 실행하려면 Python 3.9 이상이 필요하다.
 
 ```bash
 git clone https://github.com/beyondwin/GasStation.git
@@ -20,53 +15,46 @@ git status --short
 scripts/agent/preflight.sh
 ```
 
-이미 worktree가 있으면 새로 만들기 전에 `git worktree list`와 그 공간의 status, diff를 본다. 기존 변경을 자동으로 stash/reset/clean하지 않는다.
+이미 저장소가 있다면 해당 디렉터리에서 마지막 두 명령만 실행한다. 기존 작업을 이어갈 때는 `git worktree list`로 작업 위치를 찾고 그곳에서 `git diff`와 `git diff --cached`를 확인한다.
 
-## 첫 `demo`
+## 데모 설치
 
 ```bash
 ./gradlew :app:assembleDemoDebug
 ```
 
-APK는 `app/build/outputs/apk/demo/debug/`에 생긴다. Android Studio에서 `demoDebug`를 고르거나 아래처럼 설치한다.
+APK는 `app/build/outputs/apk/demo/debug/`에 생성된다. Android Studio에서 `demoDebug`를 선택해 실행하거나, 에뮬레이터 또는 기기를 연결하고 아래 명령으로 설치한 뒤 앱을 연다.
 
 ```bash
 ./gradlew :app:installDemoDebug
 ```
 
-1. 앱 프로세스가 시작되면 [`DemoSeedStartupHook`](../../app/src/demo/kotlin/com/gasstation/startup/DemoSeedStartupHook.kt)이 캐시와 가격 이력을 시드로 다시 채우고 관심 목록을 비운다. 설정도 휘발유·3km·전체 브랜드·거리순·티맵으로 돌아간다.
-2. 앱의 [위치 안내](../design-assets/drive/evidence/walkthrough/02.webp)에서 ‘위치 권한 요청’을 누르면 [Android 권한 창](../design-assets/drive/evidence/walkthrough/03.webp)이 열린다. 대략적인 위치 또는 정확한 위치를 허용하면 강남역 2번 출구를 기준으로 휘발유 3km 주변 36곳이 거리순으로 보인다. 권한을 거부하면 데모 데이터가 있어도 목록을 표시하지 않는다.
-3. 주유소 행을 누르면 외부 지도 앱으로 목적지를 보낸다. 북마크를 누르면 관심 탭에서 해당 주유소를 비교할 수 있다. 앱 프로세스를 다시 시작하면 저장한 데모 항목도 초기화된다.
+### 첫 실행에서 확인할 동작
 
-[데모 영상](../design-assets/drive/evidence/walkthrough/demo.mp4)처럼 가격순으로 바꾸고 처음 세 곳을 저장해 본다. 경유로 변경한 뒤 관심에서 가격이 없는 곳도 남는지 확인한다. 탭을 옮겨도 설정과 관심 목록은 유지된다.
+1. 기기 위치 서비스를 켠다. 앱의 [위치 안내](../design-assets/drive/evidence/walkthrough/02.webp)에서 **위치 권한 요청**을 누르면 [Android 권한 창](../design-assets/drive/evidence/walkthrough/03.webp)이 열린다. 대략적인 위치와 정확한 위치 중 어느 쪽을 허용해도 데모는 강남역 2번 출구를 기준으로 검색한다.
+2. **주변** 탭에 반경 3km 안의 휘발유 판매 주유소 36곳이 거리순으로 표시된다. 주유소 이름을 누르면 기본 지도 앱인 티맵으로 목적지를 보낸다. 티맵을 실행할 수 없으면 스토어에서 앱을 찾는다. 지도 앱은 **설정**에서 바꿀 수 있다.
+3. [데모 영상](../design-assets/drive/evidence/walkthrough/demo.mp4)처럼 가격순으로 바꾼 뒤 처음 세 곳의 북마크를 누른다. 경유로 바꾸고 **관심** 탭을 열면 세 곳 모두 남아 있다. ‘가격 정보 없음’으로 표시된 곳은 평균에서 빠진다.
+4. **주변**에서 LPG와 GS칼텍스를 함께 고르면 검색 결과가 없다. **조건 초기화**를 누르면 휘발유·3km·전체 브랜드로 돌아간다. 정렬 순서와 지도 앱, 관심 목록은 그대로다.
 
-데모 단위 테스트는 다음 명령으로 실행한다.
+탭을 옮길 때는 설정과 관심 목록이 유지된다. 데모 **프로세스가 새로 시작될 때마다** [DemoSeedStartupHook](../../app/src/demo/kotlin/com/gasstation/startup/DemoSeedStartupHook.kt)이 캐시와 가격 이력을 다시 채우고 관심 목록을 비운다. 설정도 [기본값](../../domain/settings/src/main/kotlin/com/gasstation/domain/settings/model/UserPreferences.kt)으로 돌아간다.
+
+데모 앱의 단위 테스트는 다음 명령으로 실행한다.
 
 ```bash
 ./gradlew :app:testDemoDebugUnitTest
 ```
 
-실제 검증 범위는 [검증 매트릭스](../verification-matrix.md)에서 고른다.
+## 실제 위치로 실행하기
 
-## `prod`
-
-`prod`는 실제 위치와 Opinet(또는 proxy)을 쓴다. 빈 키로 빌드는 되지만 direct 모드로 시작하면 `ProdSecretsStartupHook`가 바로 실패한다. proxy 모드는 앱에 Opinet 키 없이 시작한다.
-
-키는 저장소 `gradle.properties`에 쓰지 않는다. 넣는 위치와 한계는 [README 실행](../../README.md#실행)과 [보안](../security-trade-offs.md)을 본다.
+`prod`는 기기 위치를 기준으로 Opinet에서 가격을 조회한다. 아래 명령은 키 없이도 빌드할 수 있다.
 
 ```bash
 ./gradlew :app:assembleProdDebug
 ```
 
-[에뮬레이터 조작 기록](../design-assets/drive/WALKTHROUGH.md)의 73–74번에서 `prod` 재시작 전후의 설정값을 비교할 수 있다. 로컬 프록시로 조회 실패를 재현했으며 실시간 가격은 검증하지 않았다.
+- **직접 연결**이 기본값이다. 빌드 전에 `~/.gradle/gradle.properties`에 `opinet.apikey`를 설정한다. 키가 비어 있으면 [ProdSecretsStartupHook](../../app/src/prod/kotlin/com/gasstation/startup/ProdSecretsStartupHook.kt)에서 앱 시작을 중단한다.
+- **프록시 연결**은 서버가 인증을 맡는다. `gasstation.stationEndpointMode=proxy`와 `gasstation.proxyBaseUrl`을 설정하고 빌드한다. [앱 빌드 설정](../../app/build.gradle.kts)은 전달된 키를 모든 `prod` 빌드에 포함하므로 프록시를 사용할 때는 `opinet.apikey`를 비워 둔다.
 
-공개 배포 전 proxy 승격은 ADR과 보안 문서를 본다. `prod` 실서버 호출은 로컬 검증의 전제가 아니다.
+키를 저장소에 커밋하지 않는다. 배포 시 주의할 점은 [키 관리](../security-trade-offs.md)와 [프록시 전환 결정](../adr/2026-05-18-backend-proxy-escalation.md)에 정리했다.
 
-## 끝나면
-
-- wrapper가 Java와 SDK를 찾는다.
-- 키 없이 `demoDebug`가 빌드된다.
-- `demo`에서 시드 초기화 시점과 위치 권한이 필요한 시점을 구분할 수 있다.
-- `prod` 키를 저장소에 커밋하지 않는다.
-
-다음은 [아키텍처 둘러보기](architecture-tour.md) 또는 [변경 플레이북](change-playbook.md). 전체 지도는 [문서 허브](../README.md)다.
+[에뮬레이터 조작 기록](../design-assets/drive/WALKTHROUGH.md)의 73–74번에는 `prod`를 재시작해도 설정이 유지되는 모습이 담겨 있다. 이때는 조회 실패를 재현하기 위해 로컬 프록시 주소를 사용했고, 실시간 가격은 확인하지 않았다.

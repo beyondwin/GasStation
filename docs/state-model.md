@@ -1,112 +1,111 @@
 # 상태 모델
 
-상태가 어디서 생기고 얼마나 사는지 설명한다. 요청 세대, 명령 대기열, 화면 조합은 [아키텍처 쉬운 말](architecture.md#쉬운-말)을 본다.
+주변과 관심은 같은 설정을 읽지만 검색 조건을 적용하는 방식이 다르다. 주변에서는 반경·유종·브랜드에 맞는 주유소를 찾는다. 관심에서는 저장한 주유소를 그대로 두고 선택한 유종의 가격을 비교한다.
 
 ## 층
 
-| 층 | 대표 타입 | 유지 | 역할 |
-| --- | --- | --- | --- |
-| 영속 선호 | `UserPreferences` | `prod`는 재시작 후에도 유지, `demo`는 프로세스 시작 시 초기화 | 반경, 유종, 브랜드, 정렬, 지도 앱 |
-| 목록 위치 | `LocationStateMachine` | ViewModel 동안 | 권한, GPS, 좌표, 주소 |
-| navigation 좌표 | `GasStationNavHost` | navigation graph 동안 | 관심 탭, 거리 기준 |
-| 목록 검색 | `StationSearchOrchestrator` | ViewModel 동안 | query, 캐시, 관찰 결과, 전면 실패 |
-| 목록 refresh | `RefreshCoordinator` | ViewModel 동안 | 한 번에 하나의 refresh |
-| 목록 UI 조합 | `StationListStateAssembler` | 조합 결과는 ViewModel 동안 | 최종 `StationListUiState` |
-| 목록 연결 | `StationListViewModel` | ViewModel 동안 | 수집, action, 게시 |
-| 저장소 읽기 | `StationSearchResult`, `WatchedStationSummary` | 다시 계산 가능 | 화면에 그릴 데이터 |
-| 설정 화면 | `SettingsUiState` | 선호값에서 재생성 | 라벨과 옵션 |
-| UI command | `StationListCommandQueue` | ViewModel 동안 | snackbar, 위치 설정, 외부 지도 FIFO |
-| 이벤트 | `StationEvent` | 저장하지 않음 | 관찰/진단 |
-| 비치명 보고 | `CrashReporter` | 저장하지 않음 | nonfatal 예외 |
+| 상태 | 담당 | 유지 기간 |
+| --- | --- | --- |
+| 검색 조건, 정렬, 지도 앱 | `UserPreferences` | `prod`는 재시작 후에도 유지한다. `demo`는 프로세스를 시작할 때 초기화한다. |
+| 검색 결과와 가격 이력, 관심 주유소 | Room | [오프라인 전략](offline-strategy.md)에 따라 보관한다. |
+| 관심 탭의 기준 좌표와 위치 권한 수준 | `GasStationNavHost` | 화면을 복원할 때 현재 권한과 대조한다. |
+| 위치, 검색 진행 상황, 새로고침, 대기 중인 명령 | `StationListViewModel`과 아래 담당 클래스 | ViewModel이 유지되는 동안 남는다. |
+| 주변·관심·설정 화면 | `StationListUiState`, `WatchlistUiState`, `SettingsUiState` | 각 ViewModel이 최신 데이터로 다시 만든다. |
+| 동작 기록과 오류 보고 | `StationEvent`, `CrashReporter` | 화면 복원에 사용하지 않는다. |
 
 ## 영속 선호
 
-원천은 `UserPreferences` 하나다. 저장은 `core:datastore`, 매핑은 `data:settings`. Nearby와 Settings는 DataStore 첫 값이 오기 전에 `UserPreferences.default()`를 쓰지 않는다. 기본값은 새 저장소와 demo 초기화에 쓰고, 설정을 읽은 뒤에는 검색 조건의 변경 여부를 판단하거나 사용자가 조건을 초기화할 때도 쓴다.
+`UserPreferences`에는 반경(`searchRadius`), 유종(`fuelType`), 브랜드(`brandFilter`), 정렬(`sortOrder`), 지도 앱(`mapProvider`)이 들어 있다. `core:datastore`가 값을 저장하고 `data:settings`의 `DefaultSettingsRepository`가 저장 형식과 도메인 모델 사이를 변환한다.
 
-포함하는 값: `searchRadius`, `fuelType`, `brandFilter`, `sortOrder`, `mapProvider`.
+새로 설치한 앱과 프로세스를 다시 시작한 `demo`의 기본값은 3km, 휘발유, 전체 브랜드, 거리순, 티맵이다. 주변과 설정 화면은 DataStore의 첫 값을 기다린다. 저장된 설정을 읽기도 전에 기본값으로 검색을 시작하면 사용자가 고른 조건과 다른 가격이 잠시 보일 수 있다.
 
-`demo`는 시작 때 default로 덮어 같은 검토 상태를 만든다. Kakao 이름은 `KAKAO_MAP`이다. 옛 `KAKAO_NAVI`는 읽을 때 복원한다.
+이전 버전에서 저장한 `KAKAO_NAVI`는 `KAKAO_MAP`으로, 브랜드 필터 `RTO`·`RTX`·`NHO`는 `ALTEUL`로 읽는다. 다음에 설정을 저장할 때는 현재 이름을 쓴다.
 
 ## 목록 런타임
 
-한 reducer가 아니다.
-
-- `LocationStateMachine` — 권한, GPS, 좌표, 주소, 네 요청 세대
-- `StationSearchOrchestrator` — 검색, 캐시, 관찰, 전면 실패
-- `RefreshCoordinator` — 위치 획득과 한 번에 하나인 새로고침
-- `StationListCommandQueue` — 들어온 순서 대기열과 맨 앞 항목만 승인
-- assembler — 한 시점 입력을 화면으로 모은다. 저장·네트워크 없음
-- ViewModel — 연결만. 요청 세대, 새로고침 신원, 재시도, 화면 조합, 대기열 정책을 다시 구현하지 않는다
-
-이 값은 저장되지 않는다. 화면을 떠나면 사라진다.
-
-권한 dialog는 CTA에서만 연다. 거부는 demo 좌표나 캐시보다 먼저다. 정밀 권한이 대략으로 낮아지면 좌표와 주소를 지운다. GPS 꺼짐은 권한 거부와 다른 안내다.
-
-앱은 관심 탭의 기준 좌표와 함께 위치 권한 수준을 보관한다. 탭 복원과 앱 복귀 시 권한이 달라지면 좌표와 이전 관심 경로를 지운다. 이미 저장된 관심 주유소는 유지된다. 대기하던 지도 명령의 출발점은 실행 당시에도 위치를 사용할 수 있고 좌표가 일치할 때만 전달한다. 목적지와 지도 앱 선택은 유지한다.
-
-저장소 예외나 예기치 않은 관찰 종료는 현재 session의 `observationFailed`가 된다. 캐시가 있으면 기존 결과와 오류 배너를 함께 보여주고, 없으면 다시 시도할 수 있는 실패 화면을 보여준다. `RetryClicked`는 설정 읽기가 실패했으면 설정을 다시 읽고, 검색 관찰이 실패했으면 같은 query를 다시 구독한다. 그 밖에는 위치부터 새로고침한다. 상단·당겨서 새로고침은 실패한 관찰을 다시 구독한 뒤 위치와 원격 refresh를 진행한다. 캐시 의미는 `hasCachedSnapshot`만 쓴다.
-
-Nearby는 권한, GPS, 좌표, 설정이 준비된 뒤에만 `StationQuery`를 만든다. 좌표가 있는 상태에서 반경·유종·브랜드·정렬이 바뀌면 refresh를 다시 요청한다. 브랜드·정렬은 캐시 키가 아니지만 읽기 모델에는 들어간다.
-
-`StationListDecisionSummary`는 현재 조건에 맞는 모든 결과에서 최저가를 찾는다. 거리순에서도 같은 최저가를 보여준다. 결과가 없으면 요약을 숨기고, 한 곳이면 평균과 차액을 생략한다. 두 곳 이상이면 평균을 원 단위로 반올림하고 최저가와의 차액이 양수일 때만 표시한다. 최저가가 같은 곳이 여럿이면 `공동 최저가`라고 표시한다.
-
-빈 결과에서 반경·유종·브랜드 중 하나라도 기본값과 다르면 `조건 초기화`, 같으면 다시 시도를 제공한다. `ResetSearchFiltersRequested`는 `ResetSearchFiltersUseCase`로 3km·휘발유·전체 브랜드를 한 번에 저장한다. 정렬·길찾기 앱·관심 목록은 유지한다. 설정을 읽기 전이거나 이미 기본 조건이면 초기화를 건너뛴다. 주변에서 설정을 쓰는 동안 `pendingPreferenceWrite`로 조건과 정렬의 중복 변경을 막고, 실패하면 저장된 조건을 유지한 채 안내한다.
-
-`StationSearchResult`:
-
-| 필드 | 의미 |
+| 담당 | 하는 일 |
 | --- | --- |
-| `stations` | 목록에 그릴 항목 |
-| `freshness` | `Fresh` 또는 `Stale` |
-| `fetchedAt` | 마지막 성공 시각 |
-| `hasCachedSnapshot` | 이 버킷에 스냅샷 마커가 있는지 |
+| `LocationStateMachine` | 권한, GPS, 위치 조회, 주소 조회에 각각 번호를 붙여 늦게 도착한 응답을 걸러 낸다. |
+| `StationSearchOrchestrator` | 현재 검색 조건에 맞는 결과를 구독하고 오류가 나면 기존 결과를 보여줄 수 있는지 확인한다. |
+| `RefreshCoordinator` | 위치 조회와 새로고침을 조율한다. 새 요청으로 교체된 작업은 결과를 전달하지 않는다. |
+| `StationListCommandQueue` | 화면에서 실행할 명령을 접수 순서대로 보관한다. |
+| `StationListStateAssembler` | 저장소를 읽거나 네트워크를 호출하지 않고 전달받은 값으로 화면 상태를 만든다. |
+| `StationListViewModel` | 사용자 동작을 담당 클래스에 전달하고 설정 읽기와 쓰기를 관리한다. 조합한 상태를 화면에 전달한다. |
 
-빈 성공과 캐시 없음은 다르다. body 순서는 permission → GPS → 설정 실패/로딩 → 스냅샷 없는 실패/로딩 → 결과다.
+### 권한과 위치
+
+앱이 그리는 위치 안내 화면에서 사용자가 권한 요청 버튼을 누르면 Android가 시스템 권한 창을 띄운다. 대략적인 위치만 허용해도 검색할 수 있다. 정밀 위치에서 대략적인 위치로 바꾸면 이전 좌표와 주소를 지운다. 권한이 없으면 데모 좌표나 캐시를 사용하지 않는다. 기기 위치가 꺼져 있을 때는 위치 설정으로 안내한다.
+
+관심 탭을 복원하거나 앱으로 돌아올 때 위치 권한 수준이 달라졌으면 기준 좌표와 이전 관심 화면의 탐색 기록을 지운다. 저장한 주유소는 유지한다. 대기 중인 길찾기 명령은 실행 시점에도 위치를 사용할 수 있고 좌표가 일치할 때만 출발점을 전달한다. 목적지와 선택한 지도 앱은 그대로 둔다.
+
+### 검색 결과와 가격 요약
+
+위치 권한, GPS, 좌표, 설정이 모두 준비되면 `StationQuery`를 만든다. 반경·유종·브랜드·정렬이 바뀌면 다시 조회한다. 브랜드와 정렬만 바뀌었다면 [같은 캐시](offline-strategy.md#캐시-키)를 쓸 수 있다.
+
+| `StationSearchResult` 필드 | 의미 |
+| --- | --- |
+| `stations` | 필터와 정렬을 적용한 목록 |
+| `freshness` | 마지막 갱신 이후 경과 시간에 따른 `Fresh` 또는 `Stale` |
+| `fetchedAt` | 마지막으로 검색에 성공한 시각 |
+| `hasCachedSnapshot` | 해당 검색의 성공 기록이 있는지 여부. 결과가 0건이어도 기록이 있으면 참이다. |
+
+`StationListDecisionSummary`는 거리순에서도 **검색 결과 전체의 최저가**를 표시한다. 결과가 없으면 요약을 숨기고 한 곳이면 평균과 차액을 생략한다. 두 곳 이상이면 평균을 원 단위로 반올림하고 최저가보다 높을 때만 차액을 표시한다. 최저가가 같은 곳이 여럿이면 **공동 최저가**로 표시한다.
+
+### 빈 목록과 조건 초기화
+
+반경·유종·브랜드 중 하나라도 기본값과 다르면 빈 목록에 **조건 초기화**를 표시한다. 모두 기본값이면 **다시 시도**를 표시한다.
+
+`ResetSearchFiltersRequested`를 받으면 `ResetSearchFiltersUseCase`가 3km·휘발유·전체 브랜드를 한 번에 저장한다. 정렬·지도 앱·관심 목록은 유지한다. 아직 설정을 읽지 못했거나 이미 기본 조건이면 저장을 건너뛴다. 저장 중에는 `pendingPreferenceWrite`로 조건과 정렬의 중복 변경을 막는다. 저장에 실패하면 기존 조건을 유지하고 오류를 알린다.
 
 ## 전면 실패
 
-캐시가 있으면 위치·refresh 실패에도 목록을 유지하고 snackbar를 보여준다. 관찰 실패는 목록 위의 오류 배너로 계속 알린다. 캐시가 없을 때만 `LocationTimedOut`, `LocationFailed`, `RefreshTimedOut`, `RefreshFailed`가 전면 실패가 된다. orchestrator는 캐시가 정말 없는지 확인한 뒤에만 확정한다.
+주변 화면은 위치 권한, 기기 위치, 설정 읽기, 검색 결과 순으로 확인한다. 앞 단계에서 사용자 조치가 필요하면 그 안내부터 표시한다.
+
+- **위치 조회나 새로고침 실패** — 표시할 결과가 있으면 목록을 유지하고 스낵바로 알린다. 결과가 없을 때만 `LocationTimedOut`, `LocationFailed`, `RefreshTimedOut`, `RefreshFailed` 중 해당 오류를 화면 전체에 표시한다.
+- **검색 결과 구독 중단** — 저장소가 예외를 던지거나 예기치 않게 구독을 종료하면 `observationFailed`를 설정한다. 기존 결과가 있으면 목록 위에 오류 배너를 표시한다. 없으면 다시 시도할 수 있는 오류 화면을 연다.
+
+**다시 시도**(`RetryClicked`)는 실패한 단계부터 시작한다. 설정을 읽지 못했다면 설정을 다시 읽고, 검색 결과 구독이 끊겼다면 원격 조회 없이 같은 조건으로 다시 구독한다. 그 밖에는 위치부터 확인한다. 상단 버튼이나 당겨서 새로고침을 사용하면 끊긴 구독을 복구한 뒤 위치와 가격도 갱신한다.
 
 ## 관심
 
-좌표는 `SavedStateHandle`에서 읽고 유종은 설정 첫 값을 기다린다. 저장 시각이 최신인 순서로, 같은 시각이면 주유소 ID 오름차순으로 보여준다. 반경·브랜드·주변 정렬은 포함 여부와 순서를 바꾸지 않는다.
+`WatchlistViewModel`은 `SavedStateHandle`에서 기준 좌표를 읽고 설정에서 유종을 받아 `WatchlistQuery`를 만든다. 저장 시각이 최근인 순서로 보여주고, 같은 시각이면 주유소 ID 오름차순으로 정렬한다. 설정이나 관심 목록을 읽지 못하면 `RetryLoad`로 다시 구독한다.
 
-`WatchlistSummaryUiModel`은 저장한 모든 곳을 세고 선택 유종의 가격이 있는 곳만 평균에 넣는다. 가격이 없는 행은 `가격 정보 없음`으로 남기고 모두 없으면 평균을 0원으로 표시하지 않는다. 최근 확인 시각은 각 행의 확인 시각 중 가장 늦은 값이다. 모두 없으면 `아직 확인한 기록이 없어요`를 보여준다.
+`WatchlistSummaryUiModel`은 저장한 주유소 수와 가격을 확인한 주유소 수를 구분한다. 예를 들어 5곳을 저장하고 4곳에서만 경유 가격을 확인했다면 제목 옆에는 **5**를 표시하고 평균은 4곳의 가격으로 계산한다. 화면 읽기 프로그램에는 **저장한 5곳**이라고 안내한다. 나머지 한 곳에는 **가격 정보 없음**과 **선택한 유종의 기록이 없어요**를 표시한다.
 
-watch 변경은 station ID별 마지막 의도만 Room에 들어간다. 반복 ON은 처음 `watchedAt`을 지킨다. `WatchToggled`는 `Committed`만 기록한다. 저장·해제 실패는 이전 관심 상태를 유지하고 다시 시도 안내를 보여준다. cancellation은 사용자 오류로 바꾸지 않는다. 관심 화면의 제거 실패 안내는 ViewModel에 ID로 남겨, 화면이 다시 활성화되어 snackbar 표시를 마친 뒤 같은 ID를 확인했을 때만 지운다.
+모든 가격이 비어 있으면 요약에도 **가격 정보 없음**을 표시한다. 최근 확인 시각은 목록에서 가장 늦은 값이다. 확인한 시각이 하나도 없으면 **아직 확인한 기록이 없어요**로 표시한다.
+
+주변에서 저장하고 관심에서 바로 해제하는 등 요청이 겹치면 `LatestWatchIntentGate`가 같은 주유소에 대한 마지막 요청만 반영한다. 이미 저장한 곳을 다시 저장해도 처음 기록한 `watchedAt`은 바뀌지 않는다. `WatchMutationResult.Committed`일 때만 `WatchToggled`를 기록한다.
+
+저장이나 해제가 실패하면 이전 상태를 유지하고 다시 시도할 수 있도록 안내한다. 관심 화면의 해제 실패 메시지는 화면이 다시 활성화될 때까지 ViewModel에 남는다. 스낵바 표시를 마친 뒤 메시지 ID가 일치할 때만 지운다. 코루틴 취소는 오류로 표시하지 않는다.
 
 ## 설정
 
-요약과 상세 다섯 곳은 같은 `SettingsViewModel`을 쓴다. 첫 설정값을 기다리는 동안 `Loading`, 읽기에 실패하면 `LoadFailed`를 보여준다. `RetryLoad`는 설정을 다시 구독한다.
+요약과 상세 화면 다섯 개는 같은 `SettingsViewModel`을 쓴다. 첫 설정값을 기다리는 동안은 `Loading`, 읽기에 실패하면 `LoadFailed` 상태가 된다. `RetryLoad`로 설정을 다시 구독할 수 있다.
 
-`Ready.preferences`는 저장된 값이고 `pendingSelection`은 저장을 요청한 선택지다. 해당 행에만 `저장 중`을 표시하고 중복 선택과 뒤로 가기를 막는다. 저장 중 설정 관찰이 끊기면 쓰기가 끝난 뒤 다시 구독한다.
+`Ready.preferences`는 저장된 값이고 `pendingSelection`은 사용자가 방금 선택한 값이다. 선택한 행에만 **저장 중**을 표시하고 중복 선택과 뒤로 가기를 막는다. 저장 중 설정 구독이 끊기면 쓰기가 끝난 뒤 다시 구독한다.
 
-- 성공하면 저장 결과를 반영하고 `SelectionSaved(section, id)`을 받은 해당 상세에서 요약으로 돌아간다.
-- 실패하면 대기 중인 선택을 지우고 최근에 읽은 설정을 유지한다. `SaveFailed(section, id)`을 받은 해당 상세에서 안내를 보고 다시 선택할 수 있다.
+- 저장에 성공하면 새 값을 반영한다. `SelectionSaved(section, id)`를 받은 상세 화면이 요약으로 돌아간다.
+- 저장에 실패하면 대기 중인 선택을 지우고 최근에 읽은 설정을 유지한다. `SaveFailed(section, id)`를 받은 상세 화면에서 오류를 확인하고 다시 선택할 수 있다.
 
 ## UI command
 
-프로세스 재시작 후 복원하지 않지만, collector가 잠시 없어도 잃으면 안 되는 반응은 ViewModel FIFO에 둔다.
+화면이 잠시 보이지 않아도 실행해야 할 명령은 ViewModel의 `StationListCommandQueue`에서 순서대로 처리한다. 스낵바 표시(`ShowSnackbar`), 위치 설정 열기(`OpenLocationSettings`), 지도 앱 열기(`OpenExternalMap`)가 여기에 해당한다.
 
-- `ShowSnackbar`
-- `OpenLocationSettings`
-- `OpenExternalMap`
-
-head의 handler가 정상 끝나고 coroutine이 살아 있을 때만 그 ID를 승인한다. 실패·취소한 head는 다음 START에서 다시 시도한다. 외부 실행은 at-least-once다. 정확히 한 번이나 process-death 복원은 약속하지 않는다.
+맨 앞 명령이 정상적으로 끝나고 코루틴이 여전히 활성 상태일 때만 해당 ID를 확인해 대기열에서 제거한다. 처리 중 오류가 나거나 취소되면 다음 `ON_START` 또는 화면이 다시 연결될 때 재시도한다. 따라서 외부 앱이 두 번 열릴 수 있다. 프로세스를 다시 시작하면 대기열은 복원되지 않는다.
 
 ## 이벤트
 
-화면 복원용이 아니다.
-
-- `WatchToggled` — 저장/해제 성공
-- `SearchRefreshed` — 스냅샷 저장 성공
-- `CompareViewed` — 관심 비교가 처음 보일 때 한 번
-- `ExternalMapOpened` — 지도 앱 요청. 실제 실행 성공이 아님
-- `RefreshFailed`, `LocationFailed`, `RetryAttempted`
+| 이벤트 | 기록 시점 |
+| --- | --- |
+| `WatchToggled` | 관심 주유소 저장 또는 해제가 확정됐을 때 |
+| `SearchRefreshed` | 새 검색 결과를 저장했을 때 |
+| `CompareViewed` | 관심 ViewModel이 첫 결과를 받았을 때 한 번. 빈 목록도 포함한다. |
+| `ExternalMapOpened` | 길찾기 명령을 대기열에 넣었을 때. 실제 지도 실행 성공 여부는 알 수 없다. |
+| `RefreshFailed`, `LocationFailed`, `RetryAttempted` | 새로고침 실패, 위치 조회 실패, 재시도 결과를 기록할 때 |
 
 ## Station-list 결정적 상태 계약
 
-아래 JSON은 구조화 source와 같아야 한다. 테스트 수나 기기 상태는 넣지 않는다.
+아래 JSON은 [station-list-state-contract.json](station-list-state-contract.json)과 같은 값으로 유지한다. 테스트 수와 기기별 실행 결과는 이 계약에 포함하지 않는다.
 
 <!-- station-list-state-contract:start -->
 ```json
@@ -192,14 +191,8 @@ head의 handler가 정상 끝나고 coroutine이 살아 있을 때만 그 ID를 
 ```
 <!-- station-list-state-contract:end -->
 
-이 계약을 바꾸면 JSON source와 이 block을 같이 고친다. 여덟 consumer는 정책을 다시 쓰지 말고 이 heading만 가리킨다.
+다른 문서에서는 [참조 목록](station-list-state-contract-consumers.json)에 따라 이 절에 링크한다.
 
 ## 한 줄
 
-- 오래 남는 선택: `UserPreferences`
-- 실행 중 위치: `LocationStateMachine`
-- 검색/캐시/실패: `StationSearchOrchestrator`
-- 새로고침: `RefreshCoordinator`
-- 명령 대기열: `StationListCommandQueue`
-- 연결: `StationListViewModel`
-- 최종 화면: `StationListStateAssembler`
+주변 화면에서 동작을 추적하려면 `StationListViewModel.onAction`에서 시작해 [해당 동작을 처리하는 클래스](#목록-런타임)를 거쳐 `StationListStateAssembler`가 만든 화면 상태를 확인한다.
