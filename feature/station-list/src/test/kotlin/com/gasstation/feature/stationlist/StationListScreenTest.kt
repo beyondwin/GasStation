@@ -33,6 +33,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeDown
@@ -49,6 +50,7 @@ import com.gasstation.core.model.MapProvider
 import com.gasstation.core.model.SearchRadius
 import com.gasstation.domain.location.LocationPermissionState
 import com.gasstation.domain.settings.model.UserPreferences
+import com.gasstation.domain.station.model.MapLaunchOutcome
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runCurrent
@@ -89,6 +91,7 @@ class StationListScreenTest {
         val command = StationListUiCommand(
             id = 17L,
             payload = StationListCommandPayload.OpenExternalMap(
+                stationId = "station-1",
                 provider = MapProvider.NAVER_MAP,
                 stationName = "강남주유소",
                 originLatitude = 37.498095,
@@ -105,7 +108,7 @@ class StationListScreenTest {
                 handle = { payload ->
                     openExternalMapOrShowFailure(
                         command = payload as StationListCommandPayload.OpenExternalMap,
-                        onOpenExternalMap = { false },
+                        onOpenExternalMap = { MapLaunchOutcome.Failed },
                         snackbarHostState = snackbarHostState,
                         resources = ApplicationProvider.getApplicationContext<android.content.Context>().resources,
                     )
@@ -351,6 +354,34 @@ class StationListScreenTest {
     }
 
     @Test
+    fun `lowest price jump scrolls a distant row into view without changing the sort`() {
+        val actions = mutableListOf<StationListAction>()
+        val stations = List(32) { index ->
+            testStation().copy(id = "item-$index", name = "Station $index", priceWon = 1800 - index)
+        }
+        composeRule.setContent {
+            StationListScreen(
+                uiState = StationListUiState(
+                    permissionState = LocationPermissionState.PreciseGranted,
+                    stations = stations,
+                    preferences = UserPreferences.default(),
+                ),
+                snackbarHostState = androidx.compose.material3.SnackbarHostState(),
+                onAction = actions::add,
+                onPermissionAction = {},
+                onOpenLocationSettings = {},
+            )
+        }
+        composeRule.onNodeWithTag("station-list-volume", useUnmergedTree = true).performClick()
+        composeRule.onNodeWithText("Station 31", useUnmergedTree = true).assertDoesNotExist()
+        composeRule.onNodeWithTag("station-list-cheapest", useUnmergedTree = true).performClick()
+        composeRule.onNodeWithText("Station 31", useUnmergedTree = true).assertIsDisplayed()
+        composeRule.onNodeWithTag("station-list-items").performScrollToIndex(0)
+        composeRule.onNodeWithText("60L", substring = true, useUnmergedTree = true).assertIsDisplayed()
+        assertTrue(actions.isEmpty())
+    }
+
+    @Test
     fun `nearby comparison chrome shows filters summary and flat rows`() {
         val stations = listOf(
             testStation(),
@@ -385,7 +416,7 @@ class StationListScreenTest {
         composeRule.onAllNodesWithContentDescription("북마크").assertCountEquals(0)
         composeRule.onAllNodesWithContentDescription("설정").assertCountEquals(0)
         composeRule.onNodeWithTag("station-list-filter-rail").assertExists()
-        composeRule.onNodeWithTag("station-list-decision-summary").assertExists()
+        composeRule.onNodeWithTag("station-list-decision-summary", useUnmergedTree = true).assertExists()
         composeRule.onAllNodesWithTag("station-list-row", useUnmergedTree = true).assertCountEquals(3)
         composeRule.onNodeWithContentDescription("자영알뜰 브랜드").assertExists()
     }
@@ -1758,6 +1789,7 @@ class StationListScreenTest {
                 }
             }
         }
+        if (fontScale > 1f) composeRule.onNodeWithTag("station-list-items").performScrollToIndex(1)
     }
 
     private fun filterOptionTextNode(brandFilter: BrandFilter, label: String): SemanticsNodeInteraction = composeRule.onNode(

@@ -59,7 +59,18 @@ public abstract interface class com/gasstation/domain/station/StationRepository 
 	public abstract fun observeWatchlist (Lcom/gasstation/domain/station/model/WatchlistQuery;)Lkotlinx/coroutines/flow/Flow;
 	public abstract fun refreshNearbyStations (Lcom/gasstation/domain/station/model/StationQuery;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun removeWatchedStation (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun restoreWatchedStation (Lcom/gasstation/domain/station/model/WatchedStationSummary;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun updateWatchState (Lcom/gasstation/domain/station/model/Station;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/gasstation/domain/station/model/MapLaunchOutcome : java/lang/Enum {
+	public static final field DemoNotice Lcom/gasstation/domain/station/model/MapLaunchOutcome;
+	public static final field Failed Lcom/gasstation/domain/station/model/MapLaunchOutcome;
+	public static final field Opened Lcom/gasstation/domain/station/model/MapLaunchOutcome;
+	public static final field StoreOpened Lcom/gasstation/domain/station/model/MapLaunchOutcome;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/gasstation/domain/station/model/MapLaunchOutcome;
+	public static fun values ()[Lcom/gasstation/domain/station/model/MapLaunchOutcome;
 }
 
 public final class com/gasstation/domain/station/model/Station {
@@ -97,12 +108,25 @@ public final class com/gasstation/domain/station/model/StationEvent$CompareViewe
 	public fun toString ()Ljava/lang/String;
 }
 
-public final class com/gasstation/domain/station/model/StationEvent$ExternalMapOpened : com/gasstation/domain/station/model/StationEvent {
+public final class com/gasstation/domain/station/model/StationEvent$ExternalMapFinished : com/gasstation/domain/station/model/StationEvent {
+	public fun <init> (Lcom/gasstation/core/model/MapProvider;Lcom/gasstation/domain/station/model/MapLaunchOutcome;)V
+	public final fun component1 ()Lcom/gasstation/core/model/MapProvider;
+	public final fun component2 ()Lcom/gasstation/domain/station/model/MapLaunchOutcome;
+	public final fun copy (Lcom/gasstation/core/model/MapProvider;Lcom/gasstation/domain/station/model/MapLaunchOutcome;)Lcom/gasstation/domain/station/model/StationEvent$ExternalMapFinished;
+	public static synthetic fun copy$default (Lcom/gasstation/domain/station/model/StationEvent$ExternalMapFinished;Lcom/gasstation/core/model/MapProvider;Lcom/gasstation/domain/station/model/MapLaunchOutcome;ILjava/lang/Object;)Lcom/gasstation/domain/station/model/StationEvent$ExternalMapFinished;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getOutcome ()Lcom/gasstation/domain/station/model/MapLaunchOutcome;
+	public final fun getProvider ()Lcom/gasstation/core/model/MapProvider;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/gasstation/domain/station/model/StationEvent$ExternalMapRequested : com/gasstation/domain/station/model/StationEvent {
 	public fun <init> (Ljava/lang/String;Lcom/gasstation/core/model/MapProvider;)V
 	public final fun component1 ()Ljava/lang/String;
 	public final fun component2 ()Lcom/gasstation/core/model/MapProvider;
-	public final fun copy (Ljava/lang/String;Lcom/gasstation/core/model/MapProvider;)Lcom/gasstation/domain/station/model/StationEvent$ExternalMapOpened;
-	public static synthetic fun copy$default (Lcom/gasstation/domain/station/model/StationEvent$ExternalMapOpened;Ljava/lang/String;Lcom/gasstation/core/model/MapProvider;ILjava/lang/Object;)Lcom/gasstation/domain/station/model/StationEvent$ExternalMapOpened;
+	public final fun copy (Ljava/lang/String;Lcom/gasstation/core/model/MapProvider;)Lcom/gasstation/domain/station/model/StationEvent$ExternalMapRequested;
+	public static synthetic fun copy$default (Lcom/gasstation/domain/station/model/StationEvent$ExternalMapRequested;Ljava/lang/String;Lcom/gasstation/core/model/MapProvider;ILjava/lang/Object;)Lcom/gasstation/domain/station/model/StationEvent$ExternalMapRequested;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getProvider ()Lcom/gasstation/core/model/MapProvider;
 	public final fun getStationId ()Ljava/lang/String;
@@ -335,27 +359,32 @@ public final class com/gasstation/domain/station/model/WatchMutationResult : jav
 }
 
 public final class com/gasstation/domain/station/model/WatchedStationSummary {
-	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Lcom/gasstation/core/model/Brand;Lcom/gasstation/core/model/MoneyWon;ILcom/gasstation/core/model/Coordinates;Lcom/gasstation/domain/station/model/StationPriceDelta;Ljava/time/Instant;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Lcom/gasstation/core/model/Brand;Lcom/gasstation/core/model/MoneyWon;Lcom/gasstation/core/model/DistanceMeters;Lcom/gasstation/core/model/Coordinates;Lcom/gasstation/domain/station/model/StationPriceDelta;Ljava/time/Instant;Ljava/time/Instant;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Lcom/gasstation/core/model/Brand;Lcom/gasstation/core/model/MoneyWon;Lcom/gasstation/core/model/DistanceMeters;Lcom/gasstation/core/model/Coordinates;Lcom/gasstation/domain/station/model/StationPriceDelta;Ljava/time/Instant;Ljava/time/Instant;ZLkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Ljava/lang/String;
+	public final fun component10 ()Z
 	public final fun component2 ()Ljava/lang/String;
 	public final fun component3 ()Lcom/gasstation/core/model/Brand;
 	public final fun component4-No0eK-E ()Lcom/gasstation/core/model/MoneyWon;
-	public final fun component5-joe-zjA ()I
+	public final fun component5-Fxu-4BQ ()Lcom/gasstation/core/model/DistanceMeters;
 	public final fun component6 ()Lcom/gasstation/core/model/Coordinates;
 	public final fun component7 ()Lcom/gasstation/domain/station/model/StationPriceDelta;
 	public final fun component8 ()Ljava/time/Instant;
-	public final fun copy-z1Lh68s (Ljava/lang/String;Ljava/lang/String;Lcom/gasstation/core/model/Brand;Lcom/gasstation/core/model/MoneyWon;ILcom/gasstation/core/model/Coordinates;Lcom/gasstation/domain/station/model/StationPriceDelta;Ljava/time/Instant;)Lcom/gasstation/domain/station/model/WatchedStationSummary;
-	public static synthetic fun copy-z1Lh68s$default (Lcom/gasstation/domain/station/model/WatchedStationSummary;Ljava/lang/String;Ljava/lang/String;Lcom/gasstation/core/model/Brand;Lcom/gasstation/core/model/MoneyWon;ILcom/gasstation/core/model/Coordinates;Lcom/gasstation/domain/station/model/StationPriceDelta;Ljava/time/Instant;ILjava/lang/Object;)Lcom/gasstation/domain/station/model/WatchedStationSummary;
+	public final fun component9 ()Ljava/time/Instant;
+	public final fun copy-Qa37oAA (Ljava/lang/String;Ljava/lang/String;Lcom/gasstation/core/model/Brand;Lcom/gasstation/core/model/MoneyWon;Lcom/gasstation/core/model/DistanceMeters;Lcom/gasstation/core/model/Coordinates;Lcom/gasstation/domain/station/model/StationPriceDelta;Ljava/time/Instant;Ljava/time/Instant;Z)Lcom/gasstation/domain/station/model/WatchedStationSummary;
+	public static synthetic fun copy-Qa37oAA$default (Lcom/gasstation/domain/station/model/WatchedStationSummary;Ljava/lang/String;Ljava/lang/String;Lcom/gasstation/core/model/Brand;Lcom/gasstation/core/model/MoneyWon;Lcom/gasstation/core/model/DistanceMeters;Lcom/gasstation/core/model/Coordinates;Lcom/gasstation/domain/station/model/StationPriceDelta;Ljava/time/Instant;Ljava/time/Instant;ZILjava/lang/Object;)Lcom/gasstation/domain/station/model/WatchedStationSummary;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getBrand ()Lcom/gasstation/core/model/Brand;
 	public final fun getCoordinates ()Lcom/gasstation/core/model/Coordinates;
-	public final fun getDistance-joe-zjA ()I
+	public final fun getDistance-Fxu-4BQ ()Lcom/gasstation/core/model/DistanceMeters;
 	public final fun getId ()Ljava/lang/String;
 	public final fun getLastSeenAt ()Ljava/time/Instant;
 	public final fun getName ()Ljava/lang/String;
 	public final fun getPrice-No0eK-E ()Lcom/gasstation/core/model/MoneyWon;
 	public final fun getPriceDelta ()Lcom/gasstation/domain/station/model/StationPriceDelta;
+	public final fun getWatchedAt ()Ljava/time/Instant;
 	public fun hashCode ()I
+	public final fun isStale ()Z
 	public fun toString ()Ljava/lang/String;
 }
 
@@ -390,6 +419,7 @@ public final class com/gasstation/domain/station/usecase/RefreshNearbyStationsUs
 public final class com/gasstation/domain/station/usecase/RemoveWatchedStationUseCase {
 	public fun <init> (Lcom/gasstation/domain/station/StationRepository;)V
 	public final fun invoke (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun undo (Lcom/gasstation/domain/station/model/WatchedStationSummary;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
 public final class com/gasstation/domain/station/usecase/UpdateWatchStateUseCase {

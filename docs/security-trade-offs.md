@@ -9,9 +9,9 @@
 | `direct` | 오피넷에 API 키, 변환한 좌표, 반경, 유종, 정렬 조건을 보낸다. | 앱을 시작할 때 `ProdSecretsStartupHook`이 키를 확인한다. |
 | `proxy` | 프록시 서버에 위도·경도, 반경, 유종을 보낸다. | 서버가 오피넷 키를 관리한다. 앱은 키 없이 실행할 수 있다. |
 
-**프록시용 APK를 빌드할 때도 `opinet.apikey`를 빌드 환경에서 빼야 한다.** [앱 빌드 설정](../app/build.gradle.kts)은 연결 방식과 관계없이 `prod`에 전달된 키를 `BuildConfig.OPINET_API_KEY`에 넣는다. APK에 포함된 키는 다른 사람이 추출해 API 호출 한도를 소진할 수 있다. `demo`는 이 필드에 빈 문자열을 쓴다.
+프록시 빌드에는 키를 전달할 필요가 없다. [앱 빌드 설정](../app/build.gradle.kts)은 `prod` 직접 연결에서만 키를 넣고 프록시와 `demo`의 `BuildConfig.OPINET_API_KEY`를 비운다. 직접 연결 APK에 포함된 키는 추출될 수 있다.
 
-프록시를 사용하려면 서버를 별도로 준비하고 `gasstation.stationEndpointMode=proxy`와 `gasstation.proxyBaseUrl`을 함께 지정한다. [NetworkModule](../core/network/src/main/kotlin/com/gasstation/core/network/di/NetworkModule.kt)은 HTTP 또는 HTTPS 절대 URL을 받는다. 호스트만 입력하면 경로를 `/`로 채운다. 경로를 직접 입력할 때는 끝에 `/`를 붙인다. 배포용 서버에는 HTTPS를 사용한다.
+프록시를 사용하려면 서버를 별도로 준비하고 `gasstation.stationEndpointMode=proxy`와 `gasstation.proxyBaseUrl`을 함께 지정한다. [NetworkModule](../core/network/src/main/kotlin/com/gasstation/core/network/di/NetworkModule.kt)은 HTTP 또는 HTTPS 절대 URL을 받는다. 호스트만 입력하면 경로를 `/`로 채운다. 경로를 직접 입력할 때는 끝에 `/`를 붙인다. [배포 설정 검사](deployment.md#공개-배포-전-보안-gate)는 HTTPS만 허용하고 사용자 정보·쿼리·프래그먼트를 거부한다.
 
 배포 대상을 넓히거나 앱 업데이트 없이 키를 교체해야 할 때, 호출량 제한과 모니터링이 필요할 때는 [프록시 전환 기준](adr/2026-05-18-backend-proxy-escalation.md)을 따른다.
 

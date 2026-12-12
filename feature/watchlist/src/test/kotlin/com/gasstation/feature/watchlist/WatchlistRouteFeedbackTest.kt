@@ -161,6 +161,8 @@ private class FailingRemovalRepository : StationRepository {
 
     override fun observeWatchlist(query: WatchlistQuery): Flow<List<WatchedStationSummary>> = summaries
 
+    override suspend fun restoreWatchedStation(station: WatchedStationSummary): WatchMutationResult = error("Unexpected restore")
+
     override suspend fun removeWatchedStation(stationId: String): WatchMutationResult = error("disk write failed")
 
     override fun observeNearbyStations(query: StationQuery): Flow<StationSearchResult> = error("Nearby is not used by watchlist")

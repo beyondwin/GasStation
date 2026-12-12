@@ -1288,6 +1288,22 @@
           "priceWon": 1998,
           "latitude": 37.4928537518744,
           "longitude": 126.98317430553207
+        },
+        {
+          "stationId": "DEMO-RTO-001",
+          "brandCode": "RTO",
+          "name": "행복드림 알뜰주유소",
+          "priceWon": 1968,
+          "latitude": 37.4935,
+          "longitude": 127.0258
+        },
+        {
+          "stationId": "DEMO-ETC-001",
+          "brandCode": "ETC",
+          "name": "우리동네 주유소",
+          "priceWon": 1987,
+          "latitude": 37.5004,
+          "longitude": 127.0321
         }
       ]
     },
@@ -2558,6 +2574,22 @@
           "priceWon": 2381,
           "latitude": 37.540935680741626,
           "longitude": 127.01139933997025
+        },
+        {
+          "stationId": "DEMO-RTO-001",
+          "brandCode": "RTO",
+          "name": "행복드림 알뜰주유소",
+          "priceWon": 1968,
+          "latitude": 37.4935,
+          "longitude": 127.0258
+        },
+        {
+          "stationId": "DEMO-ETC-001",
+          "brandCode": "ETC",
+          "name": "우리동네 주유소",
+          "priceWon": 1987,
+          "latitude": 37.5004,
+          "longitude": 127.0321
         }
       ]
     },

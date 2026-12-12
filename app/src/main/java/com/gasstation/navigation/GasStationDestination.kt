@@ -25,6 +25,9 @@ sealed interface GasStationDestination {
     data object Watchlist : GasStationDestination {
         override val route: String = "watchlist/{latitude}/{longitude}"
 
-        fun createRoute(coordinates: Coordinates): String = "watchlist/${coordinates.latitude}/${coordinates.longitude}"
+        const val WITHOUT_ORIGIN = "watchlist/none/none"
+
+        fun createRoute(coordinates: Coordinates?): String =
+            if (coordinates == null) WITHOUT_ORIGIN else "watchlist/${coordinates.latitude}/${coordinates.longitude}"
     }
 }

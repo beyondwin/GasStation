@@ -33,7 +33,7 @@ CI의 `static-analysis`에서 `verifyModuleBoundaries`가 18개 모듈의 직접
 | `app` | 시작, 화면 이동, 빌드별 구현 연결, 지도 앱 실행, 서버 선택 | `feature:*`, `data:*`, 일부 `core:*`와 `domain:*` | 캐시 정책, 검색 규칙 |
 | `feature:station-list` | 위치 요청, 검색 결과 구독, 새로고침, 명령 대기열, 화면 상태 | `domain:location`, `domain:station`, `domain:settings`, `core:designsystem`, `core:model` | Room·Retrofit·`core:location` 직접 호출 |
 | `feature:settings` | 설정 요약과 상세 화면 | `core:model`, `domain:settings`, `core:designsystem` | 저장 구현, 네트워크 |
-| `feature:watchlist` | 관심 주유소 비교와 해제 | `domain:station`, `domain:settings`, `core:model`, `core:designsystem` | 위치 조회, 주변 목록 새로고침 |
+| `feature:watchlist` | 관심 목록 비교·정렬, 해제·취소와 길찾기 요청 | `domain:station`, `domain:settings`, `core:model`, `core:designsystem` | 위치 조회, 주변 목록 새로고침 |
 | `domain:location` | 위치 권한과 조회 결과 타입, 위치 유스케이스 | `core:model` | Android 위치 API |
 | `domain:settings` | `UserPreferences`, 설정 조회·변경 유스케이스 | `core:model` | DataStore, Android 타입 |
 | `domain:station` | 검색과 관심 비교, `WatchMutationResult`, `StationEvent` | `core:model` | Room 엔티티, Retrofit DTO, SDK |

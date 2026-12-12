@@ -17,5 +17,7 @@ public interface StationRepository {
 
     public suspend fun updateWatchState(station: Station, watched: Boolean): WatchMutationResult
 
+    public suspend fun restoreWatchedStation(station: WatchedStationSummary): WatchMutationResult
+
     public suspend fun removeWatchedStation(stationId: String): WatchMutationResult
 }

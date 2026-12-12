@@ -24,15 +24,16 @@ data class WatchlistItemUiModel(
     val priceLabel: String?,
     val priceNumberLabel: String?,
     val priceUnitLabel: String?,
-    val distanceLabel: String,
-    val distanceNumberLabel: String,
-    val distanceUnitLabel: String,
+    val distanceLabel: String?,
+    val distanceNumberLabel: String?,
+    val distanceUnitLabel: String?,
     val priceDeltaWon: Int?,
     val priceDeltaTone: WatchlistPriceDeltaTone = WatchlistPriceDeltaTone.Neutral,
     val lastSeenAt: Instant?,
     val lastSeenLabel: String,
     val latitude: Double,
     val longitude: Double,
+    val isStale: Boolean = false,
 ) {
     init {
         if (priceWon != null) {
@@ -43,12 +44,13 @@ data class WatchlistItemUiModel(
             require(priceNumberLabel == null) { "priceNumberLabel must be null when price is unavailable" }
             require(priceUnitLabel == null) { "priceUnitLabel must be null when price is unavailable" }
         }
-        require(distanceNumberLabel.isNotBlank()) { "distanceNumberLabel must not be blank" }
-        require(distanceUnitLabel.isNotBlank()) { "distanceUnitLabel must not be blank" }
+        require(distanceLabel == null || !distanceNumberLabel.isNullOrBlank()) { "distanceNumberLabel must not be blank" }
+        require(distanceLabel == null || !distanceUnitLabel.isNullOrBlank()) { "distanceUnitLabel must not be blank" }
     }
 
     constructor(summary: WatchedStationSummary) : this(
         id = summary.id,
+        isStale = summary.isStale,
         name = summary.name,
         brand = summary.brand,
         brandLabel = summary.brand.gasStationBrandLabel(),
@@ -56,9 +58,9 @@ data class WatchlistItemUiModel(
         priceLabel = summary.price?.gasStationPriceLabel(),
         priceNumberLabel = summary.price?.gasStationPriceDigits(),
         priceUnitLabel = summary.price?.let { GAS_STATION_WON_UNIT },
-        distanceLabel = summary.distance.gasStationDistanceLabel(),
-        distanceNumberLabel = summary.distance.gasStationDistanceDigits(),
-        distanceUnitLabel = GAS_STATION_DISTANCE_UNIT,
+        distanceLabel = summary.distance?.gasStationDistanceLabel(),
+        distanceNumberLabel = summary.distance?.gasStationDistanceDigits(),
+        distanceUnitLabel = summary.distance?.let { GAS_STATION_DISTANCE_UNIT },
         priceDeltaWon = summary.priceDelta.amountWonOrNull,
         priceDeltaTone = summary.priceDelta.toTone(),
         lastSeenAt = summary.lastSeenAt,

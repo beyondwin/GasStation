@@ -27,9 +27,11 @@ import com.gasstation.domain.station.model.WatchlistQuery
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
@@ -136,8 +138,23 @@ class DefaultStationRepository @Inject internal constructor(
                         history = historyRowsByStationId[watchedStation.stationId].orEmpty(),
                     )
                 }
-            }
+            }.flatMapLatest(::withWatchlistFreshness)
         }
+
+    private fun withWatchlistFreshness(rows: List<WatchedStationSummary>): Flow<List<WatchedStationSummary>> = flow {
+        var now = clock.instant()
+        while (true) {
+            emit(
+                rows.map { row ->
+                    row.copy(isStale = row.lastSeenAt?.let { cachePolicy.freshnessOf(it, now) } == StationFreshness.Stale)
+                },
+            )
+            val next = rows.mapNotNull { it.lastSeenAt }
+                .mapNotNull { cachePolicy.staleBoundaryDelay(it, now) }.minOrNull() ?: break
+            delay(next.toMillis().coerceAtLeast(1))
+            now = maxOf(clock.instant(), now.plus(next))
+        }
+    }
 
     override suspend fun refreshNearbyStations(query: StationQuery) {
         val cacheKey = query.toCacheKey(bucketMeters = DEFAULT_BUCKET_METERS)
@@ -284,6 +301,19 @@ class DefaultStationRepository @Inject internal constructor(
         } else {
             deleteWatchedStation(station.id)
         }
+    }
+
+    override suspend fun restoreWatchedStation(station: WatchedStationSummary): WatchMutationResult = mutateWatchState(station.id) {
+        watchedStationDao.insertIfAbsent(
+            WatchedStationEntity(
+                stationId = station.id,
+                name = station.name,
+                brandCode = station.brand.name,
+                latitude = station.coordinates.latitude,
+                longitude = station.coordinates.longitude,
+                watchedAtEpochMillis = station.watchedAt.toEpochMilli(),
+            ),
+        )
     }
 
     override suspend fun removeWatchedStation(stationId: String): WatchMutationResult = mutateWatchState(stationId) {

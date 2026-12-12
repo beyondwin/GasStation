@@ -385,7 +385,7 @@ class RefreshCoordinatorTest {
         fixture.requestActive(this, QUERY)
         runCurrent()
 
-        fixture.latestQuery = QUERY.copy(sortOrder = SortOrder.DISTANCE)
+        fixture.latestQuery = QUERY.copy(coordinates = Coordinates(37.498096, 127.027610))
         refreshRelease.complete(Unit)
         advanceUntilIdle()
 
@@ -394,15 +394,34 @@ class RefreshCoordinatorTest {
     }
 
     @Test
-    fun `same-coordinate criteria changes require refresh while different coordinates do not`() {
+    fun `only radius and fuel force refresh without waiting for cache at known location`() {
         val fixture = coordinatorFixture()
         val criteriaQuery = QUERY.copy(brandFilter = BrandFilter.GSC)
         val movedQuery = criteriaQuery.copy(coordinates = Coordinates(37.5, 127.03))
 
-        assertTrue(fixture.coordinator.requiresRefresh(QUERY, criteriaQuery))
+        assertFalse(fixture.coordinator.requiresRefresh(QUERY, criteriaQuery))
+        assertTrue(fixture.coordinator.requiresRefresh(QUERY, QUERY.copy(fuelType = FuelType.DIESEL)))
         assertFalse(fixture.coordinator.requiresRefresh(QUERY, movedQuery))
         assertFalse(fixture.coordinator.requiresRefresh(null, criteriaQuery))
         assertFalse(fixture.coordinator.requiresRefresh(QUERY, null))
+    }
+
+    @Test
+    fun `display changes before dispatch and completion retain work and deliver latest criteria`() = runTest {
+        val release = CompletableDeferred<Unit>()
+        val fixture = coordinatorFixture(refresh = { release.await() }).apply { makeLocationUsable() }
+        fixture.latestQuery = QUERY
+        fixture.requestActive(this, QUERY)
+        val sorted = QUERY.copy(sortOrder = SortOrder.DISTANCE)
+        fixture.latestQuery = sorted
+        runCurrent()
+        val filtered = sorted.copy(brandFilter = BrandFilter.GSC)
+        fixture.latestQuery = filtered
+        release.complete(Unit)
+        advanceUntilIdle()
+        assertEquals(listOf(sorted), fixture.stationRepository.refreshedQueries)
+        assertEquals(RefreshCoordinatorResult.RefreshSucceeded(filtered), fixture.results.last())
+        assertEquals(RefreshCoordinatorState(), fixture.coordinator.state.value)
     }
 
     @Test
@@ -571,6 +590,8 @@ private class CoordinatorStationRepository(private val refresh: suspend (Station
     }
 
     override suspend fun updateWatchState(station: Station, watched: Boolean): WatchMutationResult = WatchMutationResult.Committed
+
+    override suspend fun restoreWatchedStation(station: WatchedStationSummary): WatchMutationResult = error("Unexpected restore")
 
     override suspend fun removeWatchedStation(stationId: String): WatchMutationResult = WatchMutationResult.Committed
 }

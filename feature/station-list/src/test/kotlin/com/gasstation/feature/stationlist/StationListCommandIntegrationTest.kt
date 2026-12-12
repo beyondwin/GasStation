@@ -6,6 +6,7 @@ import com.gasstation.core.model.MapProvider
 import com.gasstation.domain.location.LocationLookupResult
 import com.gasstation.domain.location.LocationPermissionState
 import com.gasstation.domain.settings.model.UserPreferences
+import com.gasstation.domain.station.model.MapLaunchOutcome
 import com.gasstation.domain.station.model.StationEvent
 import com.gasstation.domain.station.model.StationFreshness
 import com.gasstation.domain.station.model.StationSearchResult
@@ -107,6 +108,7 @@ class StationListCommandIntegrationTest {
 
         assertEquals(
             StationListCommandPayload.OpenExternalMap(
+                stationId = "station-1",
                 provider = MapProvider.NAVER_MAP,
                 stationName = "강남주유소",
                 originLatitude = 37.498095,
@@ -117,7 +119,7 @@ class StationListCommandIntegrationTest {
             viewModel.uiState.value.pendingCommands.single().payload,
         )
         val expectedEvents = listOf(
-            StationEvent.ExternalMapOpened(
+            StationEvent.ExternalMapRequested(
                 stationId = "station-1",
                 provider = MapProvider.NAVER_MAP,
             ),
@@ -139,6 +141,7 @@ class StationListCommandIntegrationTest {
         assertEquals(expectedEvents, analytics.events)
         assertEquals(listOf(command), viewModel.uiState.value.pendingCommands)
 
+        repeat(2) { viewModel.recordMapResult(command.id, MapLaunchOutcome.StoreOpened) }
         handleAndAcknowledgeStationListCommand(
             command = command,
             handle = {},
@@ -146,7 +149,10 @@ class StationListCommandIntegrationTest {
         )
         advanceUntilIdle()
 
-        assertEquals(expectedEvents, analytics.events)
+        assertEquals(
+            expectedEvents + StationEvent.ExternalMapFinished(MapProvider.NAVER_MAP, MapLaunchOutcome.StoreOpened),
+            analytics.events,
+        )
         assertTrue(viewModel.uiState.value.pendingCommands.isEmpty())
     }
 
@@ -291,6 +297,7 @@ class StationListCommandIntegrationTest {
 
         assertEquals(
             StationListCommandPayload.OpenExternalMap(
+                stationId = "station-1",
                 provider = MapProvider.NAVER_MAP,
                 stationName = "강남주유소",
                 originLatitude = 37.498095,

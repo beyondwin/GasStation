@@ -12,15 +12,18 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToIndex
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.test.espresso.Espresso
@@ -268,16 +271,29 @@ class StationPortfolioFlowTest {
         awaitPreferences("Map provider selection") { it.mapProvider == MapProvider.NAVER_MAP }
         rule.onNodeWithTag("bottom-nav-nearby", useUnmergedTree = true).performClick()
         waitForNearby()
-        rule.onAllNodesWithTag("station-list-row", useUnmergedTree = true)
-            .onFirst()
-            .performClick()
+        rule.onAllNodesWithTag("station-list-row", useUnmergedTree = true).onFirst().performClick()
+        rule.waitUntil(5_000) {
+            rule.onAllNodesWithText(targetString(StationListR.string.station_list_demo_map)).fetchSemanticsNodes().isNotEmpty()
+        }
+        assertTrue((externalMapLauncher as RecordingExternalMapLauncher).providers.isEmpty())
+        // The command queue acknowledges the demo notice after its snackbar closes.
+        rule.mainClock.advanceTimeBy(5_000)
+        rule.waitUntil(5_000) {
+            rule.onAllNodesWithText(targetString(StationListR.string.station_list_demo_map)).fetchSemanticsNodes().isEmpty()
+        }
+        // Leave one row above the target so the pinned filters cannot intercept the tap.
+        rule.onNodeWithTag("station-list-items").performScrollToIndex(4)
+        rule.onNode(
+            hasTestTag("station-list-row") and hasAnyDescendant(hasText("에너지플러스허브 삼방주유소")),
+            useUnmergedTree = true,
+        ).performClick()
 
         rule.waitUntil(5_000) {
-            (externalMapLauncher as RecordingExternalMapLauncher).providers.isNotEmpty()
+            externalMapLauncher.providers.isNotEmpty()
         }
         assertEquals(
             listOf(MapProvider.NAVER_MAP),
-            (externalMapLauncher as RecordingExternalMapLauncher).providers,
+            externalMapLauncher.providers,
         )
     }
 

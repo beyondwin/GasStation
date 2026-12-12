@@ -111,12 +111,12 @@ class RefreshCoordinator @Inject constructor(
     fun requiresRefresh(previous: StationQuery?, next: StationQuery?): Boolean = previous != null &&
         next != null &&
         previous.coordinates == next.coordinates &&
-        (
-            previous.radius != next.radius ||
-                previous.fuelType != next.fuelType ||
-                previous.brandFilter != next.brandFilter ||
-                previous.sortOrder != next.sortOrder
-            )
+        !previous.sameRequest(next)
+
+    fun canJoin(query: StationQuery): Boolean {
+        val state = state.value
+        return state.isRefreshing && (state.activeQuery == null || state.activeQuery.sameRequest(query))
+    }
 
     private suspend fun executeLocationRequest(
         scope: CoroutineScope,
@@ -178,7 +178,7 @@ class RefreshCoordinator @Inject constructor(
         latestEligibleQuery: () -> StationQuery?,
         onResult: suspend (RefreshCoordinatorResult) -> Unit,
     ) {
-        if (!ensureCurrent(work) || latestEligibleQuery() != query) return
+        if (!ensureCurrent(work)) return
         executeRefresh(work, query, latestEligibleQuery, onResult)
     }
 
@@ -188,12 +188,13 @@ class RefreshCoordinator @Inject constructor(
         latestEligibleQuery: () -> StationQuery?,
         onResult: suspend (RefreshCoordinatorResult) -> Unit,
     ) {
-        if (!ensureCurrent(work) || latestEligibleQuery() != query) return
-        if (!deliver(work, RefreshCoordinatorResult.RefreshStarting(query), onResult)) return
-        if (!ensureCurrent(work) || latestEligibleQuery() != query) return
+        if (!ensureCurrent(work)) return
+        val starting = latestEligibleQuery()?.takeIf(query::sameRequest) ?: return
+        if (!deliver(work, RefreshCoordinatorResult.RefreshStarting(starting), onResult)) return
+        if (!ensureCurrent(work)) return
 
         val outcome = try {
-            refreshNearbyStations(query)
+            refreshNearbyStations(latestEligibleQuery()?.takeIf(query::sameRequest) ?: return)
             RefreshExecutionResult.Succeeded
         } catch (cancellationException: CancellationException) {
             throw cancellationException
@@ -201,17 +202,18 @@ class RefreshCoordinator @Inject constructor(
             RefreshExecutionResult.Failed((exception as? StationRefreshException)?.reason)
         }
 
-        if (!ensureCurrent(work) || latestEligibleQuery() != query) return
+        if (!ensureCurrent(work)) return
+        val latest = latestEligibleQuery()?.takeIf(query::sameRequest) ?: return
         when (outcome) {
             RefreshExecutionResult.Succeeded -> deliver(
                 work,
-                RefreshCoordinatorResult.RefreshSucceeded(query),
+                RefreshCoordinatorResult.RefreshSucceeded(latest),
                 onResult,
             )
 
             is RefreshExecutionResult.Failed -> deliver(
                 work,
-                RefreshCoordinatorResult.RefreshFailed(query, outcome.reason),
+                RefreshCoordinatorResult.RefreshFailed(latest, outcome.reason),
                 onResult,
             )
         }
@@ -278,3 +280,6 @@ private sealed interface RefreshExecutionResult {
 
     data class Failed(val reason: StationRefreshFailureReason?) : RefreshExecutionResult
 }
+
+internal fun StationQuery.sameRequest(other: StationQuery?): Boolean =
+    coordinates == other?.coordinates && radius == other.radius && fuelType == other.fuelType

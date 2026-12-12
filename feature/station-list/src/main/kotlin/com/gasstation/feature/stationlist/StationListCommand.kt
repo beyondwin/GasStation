@@ -7,6 +7,7 @@ data class StationListUiCommand(val id: Long, val payload: StationListCommandPay
 
 sealed interface StationListCommandPayload {
     data class OpenExternalMap(
+        val stationId: String,
         val provider: MapProvider,
         val stationName: String,
         val originLatitude: Double?,

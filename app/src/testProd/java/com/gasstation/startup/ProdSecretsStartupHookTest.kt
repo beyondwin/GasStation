@@ -28,6 +28,15 @@ class ProdSecretsStartupHookTest {
     }
 
     @Test
+    fun `missing or malformed proxy fails before first request`() {
+        for (url in listOf("", "not-a-url", "https://proxy.example/missing-slash")) {
+            assertThrows(IllegalArgumentException::class.java) {
+                ProdSecretsStartupHook(NetworkRuntimeConfig("", StationEndpointMode.Proxy, url)).run(Application())
+            }
+        }
+    }
+
+    @Test
     fun `proxy endpoint starts without an embedded Opinet key`() {
         ProdSecretsStartupHook(
             NetworkRuntimeConfig(

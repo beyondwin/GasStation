@@ -17,6 +17,7 @@ import com.gasstation.domain.station.model.StationListEntry
 import com.gasstation.domain.station.model.StationPriceDelta
 import com.gasstation.domain.station.model.StationQuery
 import com.gasstation.domain.station.model.StationSearchResult
+import com.gasstation.domain.station.model.WatchMutationResult
 import com.gasstation.domain.station.model.WatchedStationSummary
 import com.gasstation.domain.station.model.WatchlistQuery
 import com.gasstation.domain.station.usecase.ObserveNearbyStationsUseCase
@@ -466,6 +467,8 @@ private class ScriptedObservationRepository(var refreshFailure: Throwable? = nul
 
     override suspend fun updateWatchState(station: Station, watched: Boolean) =
         com.gasstation.domain.station.model.WatchMutationResult.Committed
+
+    override suspend fun restoreWatchedStation(station: WatchedStationSummary): WatchMutationResult = error("Unexpected restore")
 
     override suspend fun removeWatchedStation(stationId: String) = com.gasstation.domain.station.model.WatchMutationResult.Committed
 }

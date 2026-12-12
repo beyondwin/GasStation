@@ -76,20 +76,23 @@ object DemoSeedAssetVerifier {
             }
         }
 
-        val portfolioSnapshot = document.queries.single {
-            it.radiusMeters == SearchRadius.KM_3.meters && it.fuelType == FuelType.GASOLINE.name
-        }
-        DemoPortfolioStations.forQuery(SearchRadius.KM_3, FuelType.GASOLINE).forEach { expected ->
-            val actual = portfolioSnapshot.stations.singleOrNull { it.stationId == expected.stationId }
-            require(
-                actual != null &&
-                    actual.brandCode == expected.brandCode &&
-                    actual.name == expected.name &&
-                    actual.priceWon == expected.priceWon &&
-                    actual.latitude == expected.coordinates.latitude &&
-                    actual.longitude == expected.coordinates.longitude,
-            ) {
-                "Missing or invalid approved portfolio station ${expected.stationId}."
+        val examples = DemoPortfolioStations.forQuery(SearchRadius.KM_3, FuelType.GASOLINE)
+        document.queries.forEach { snapshot ->
+            examples.forEach { expected ->
+                val actual = snapshot.stations.singleOrNull { it.stationId == expected.stationId }
+                if (snapshot.fuelType != FuelType.GASOLINE.name) {
+                    require(actual == null) { "Unexpected example in ${snapshot.fuelType}." }
+                } else {
+                    require(
+                        actual != null &&
+                            actual.brandCode == expected.brandCode &&
+                            actual.name == expected.name &&
+                            actual.priceWon == expected.priceWon &&
+                            actual.latitude == expected.coordinates.latitude &&
+                            actual.longitude == expected.coordinates.longitude &&
+                            historyByKey[snapshot.fuelType to actual.stationId]?.entries?.last()?.priceWon == actual.priceWon,
+                    ) { "Missing or invalid approved portfolio station ${expected.stationId}." }
+                }
             }
         }
     }

@@ -1,6 +1,7 @@
 package com.gasstation.startup
 
 import android.app.Application
+import com.gasstation.core.network.di.NetworkModule
 import com.gasstation.core.network.di.NetworkRuntimeConfig
 import com.gasstation.core.network.di.StationEndpointMode
 import timber.log.Timber
@@ -13,7 +14,11 @@ class ProdSecretsStartupHook @Inject constructor(private val networkConfig: Netw
     }
 
     internal fun requireLocalSecrets() {
-        check(networkConfig.stationEndpointMode != StationEndpointMode.DirectOpinet || networkConfig.opinetApiKey.isNotBlank()) {
+        if (networkConfig.stationEndpointMode == StationEndpointMode.Proxy) {
+            NetworkModule.requireValidProxyBaseUrl(networkConfig.stationBaseUrl)
+            return
+        }
+        check(networkConfig.opinetApiKey.isNotBlank()) {
             "Direct prod endpoint requires local secret: opinet.apikey."
         }
     }

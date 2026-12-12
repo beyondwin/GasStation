@@ -2,7 +2,7 @@
 
 앱 시작 시간과 스크롤 성능은 같은 데이터를 반복해서 불러올 수 있는 `demoBenchmark`로 측정한다. `prod`에서는 기기 위치와 네트워크, 서버 응답 시간이 매번 달라진다.
 
-아래 실기기 기록은 2026년 5월 18일에 측정했다. 이후 [화면 개편 전후 비교](design-assets/drive/PROGRESS.md)는 API 37 에뮬레이터에서 진행했다. 아직 개편 후 실기기 측정값은 없다.
+아래 실기기 기록은 2026년 5월 18일에 측정했다. 이후 [화면 개편 전후 비교](design-assets/drive/PROGRESS.md)는 API 37 에뮬레이터에서 진행했다. 아래 표는 개편 전 기록이다.
 
 ## 핵심 흐름
 
@@ -45,7 +45,9 @@
 
 `BaselineProfileGenerator.collectHeroJourney`는 앱을 열고 첫 목록이 보이면 새로고침과 스크롤을 한 뒤, 한 곳을 저장해 관심 탭을 연다.
 
-관심 탭 진입에 사용하는 표시는 순서대로 `station-list-watch-toggle`, `bottom-nav-watchlist`, `watchlist-card`다. 이 세 `testTag`는 리소스 ID로 노출된다. [벤치마크 코드](../benchmark/src/main/kotlin/com/gasstation/benchmark/GasStationBenchmarkActions.kt)는 새로고침 버튼을 접근성 설명 ‘새로고침’으로 찾고 ‘가격 갱신 중’ 문구가 사라질 때까지 기다린다. 각 대기 시간은 최대 20초다.
+관심 탭 진입에 사용하는 표시는 순서대로 `station-list-watch-toggle`, `bottom-nav-watchlist`, `watchlist-card`다. 이 세 `testTag`는 리소스 ID로 노출된다. [벤치마크 코드](../benchmark/src/main/kotlin/com/gasstation/benchmark/GasStationBenchmarkActions.kt)는 활성화된 새로고침 버튼의 `station-refresh-N-success`에서 완료 번호를 읽는다. 누른 뒤 바로 완료되더라도 다음 번호의 성공과 목록 표시를 모두 확인한다. 실패 상태나 시간 초과는 측정 실패로 처리한다. 각 대기 시간은 최대 20초다.
+
+콜드 시작 추적에서 `DemoSeedStartupHook` 구간은 데모 데이터 초기화에 걸린 시간이다. 첫 화면 전체 표시에 걸린 시간과 구분한다.
 
 ## 명령
 

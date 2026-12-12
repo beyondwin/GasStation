@@ -118,6 +118,8 @@ ls -l app/build/outputs/apk/prod/release/
 
 ## 공개 배포 전 보안 gate
 
+배포할 때는 같은 Gradle 속성으로 `./gradlew :app:verifyProdDeployment`를 실행하고 `./gradlew :app:assembleProdRelease -Pgasstation.deployment=true`로 빌드한다. 이 옵션을 쓰면 운영 빌드 과정에서도 직접 연결 키 누락이나 잘못된 HTTPS 프록시 주소를 차단한다. 키의 유효성이나 서버 응답은 별도 확인이 필요하다. `scripts/agent/verify.sh release`는 키 없이도 서명 전 APK를 빌드할 수 있다.
+
 기본 모드인 `gasstation.stationEndpointMode=direct`에서는 앱을 시작할 때 Opinet 키가 필요하다. 개발용 키는 `~/.gradle/gradle.properties`의 `opinet.apikey` 또는 `-Popinet.apikey=<issued-key>`로 전달한다. 운영 빌드에 키를 넘기면 `BuildConfig`에 들어가 APK에서 꺼낼 수 있다.
 
 프록시를 쓰려면 키를 빌드에 넘기지 않고 `-Pgasstation.stationEndpointMode=proxy -Pgasstation.proxyBaseUrl=<https-url>`을 지정한다. 앱은 `BuildConfig`의 `STATION_ENDPOINT_MODE`와 `PROXY_BASE_URL`을 읽는다.

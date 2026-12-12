@@ -189,7 +189,89 @@ class StationListRefreshIntegrationTest {
     }
 
     @Test
-    fun `changing any station search criterion with a current location refreshes the new query`() = runTest(dispatcher) {
+    fun `manual refresh consumes deferred display refresh before first stale snapshot`() = runTest(dispatcher) {
+        val result = StationSearchResult(emptyList(), StationFreshness.Stale, Instant.EPOCH, true)
+        val repository = FakeStationRepository(result, useObservedResultsFlow = true, initialObservedResult = null)
+        val settings = SettingsUseCaseTestFixture(UserPreferences.default())
+        val vm = stationListViewModel(repository = repository, settingsFixture = settings, locationRepository = FakeLocationRepository())
+        vm.onAction(StationListAction.PermissionChanged(LocationPermissionState.PreciseGranted))
+        vm.onAction(StationListAction.GpsAvailabilityChanged(true))
+        vm.onAction(StationListAction.RefreshRequested)
+        advanceUntilIdle()
+        settings.updatePreferences { it.copy(sortOrder = SortOrder.PRICE) }
+        advanceUntilIdle()
+        assertEquals(1, repository.refreshedQueries.size)
+        vm.onAction(StationListAction.RefreshRequested)
+        advanceUntilIdle()
+        repository.emitObservedResult(result)
+        advanceUntilIdle()
+        assertEquals(2, repository.refreshedQueries.size)
+    }
+
+    @Test
+    fun `fresh empty snapshot is redisplayed without refresh or persistence even after clearing brand`() = runTest(dispatcher) {
+        val result = StationSearchResult(emptyList(), StationFreshness.Fresh, Instant.EPOCH, true)
+        val repository = FakeStationRepository(result, useObservedResultsFlow = true, initialObservedResult = null)
+        val settings = SettingsUseCaseTestFixture(UserPreferences.default())
+        val vm = stationListViewModel(repository = repository, settingsFixture = settings, locationRepository = FakeLocationRepository())
+        vm.onAction(StationListAction.PermissionChanged(LocationPermissionState.PreciseGranted))
+        vm.onAction(StationListAction.GpsAvailabilityChanged(true))
+        vm.onAction(StationListAction.RefreshRequested)
+        advanceUntilIdle()
+        settings.updatePreferences { it.copy(sortOrder = SortOrder.PRICE) }
+        advanceUntilIdle()
+        assertEquals(1, repository.refreshedQueries.size)
+        repository.emitObservedResult(result)
+        advanceUntilIdle()
+        for (brand in listOf(BrandFilter.GSC, BrandFilter.ALL)) {
+            settings.updatePreferences { it.copy(brandFilter = brand) }
+            advanceUntilIdle()
+            repository.emitObservedResult(result)
+            advanceUntilIdle()
+            assertTrue(vm.uiState.value.hasCachedSnapshot)
+        }
+        assertEquals(BrandFilter.ALL, repository.observedQueries.last().brandFilter)
+        assertEquals(1, repository.refreshedQueries.size)
+        assertEquals(1, repository.persistedRefreshQueries.size)
+    }
+
+    @Test
+    fun `display changes join a delayed failure and keep the final cached empty snapshot`() = runTest(dispatcher) {
+        val release = CompletableDeferred<Unit>()
+        val repository = FakeStationRepository(
+            result = StationSearchResult(emptyList(), StationFreshness.Stale, Instant.EPOCH, true),
+            releaseRefresh = release,
+            refreshFailure = StationRefreshException(StationRefreshFailureReason.Timeout),
+        )
+        val settings = SettingsUseCaseTestFixture(UserPreferences.default())
+        val vm = stationListViewModel(repository = repository, settingsFixture = settings, locationRepository = FakeLocationRepository())
+        vm.onAction(StationListAction.PermissionChanged(LocationPermissionState.PreciseGranted))
+        vm.onAction(StationListAction.GpsAvailabilityChanged(true))
+        vm.onAction(StationListAction.RefreshRequested)
+        runCurrent()
+        settings.updatePreferences { it.copy(sortOrder = SortOrder.PRICE) }
+        runCurrent()
+        settings.updatePreferences { it.copy(brandFilter = BrandFilter.GSC) }
+        runCurrent()
+        assertTrue(vm.uiState.value.isRefreshing)
+        release.complete(Unit)
+        advanceUntilIdle()
+        val ui = vm.uiState.value
+        assertEquals(1, repository.refreshedQueries.size)
+        assertEquals(BrandFilter.GSC, ui.preferences?.brandFilter)
+        assertEquals(Instant.EPOCH, ui.lastUpdatedAt)
+        assertTrue(ui.hasCachedSnapshot && ui.stations.isEmpty())
+        assertEquals(StationListBodyState.Results, ui.toBodyState())
+        assertEquals(1, ui.pendingCommands.size)
+        assertFalse(ui.isRefreshing || ui.isLoading)
+        assertEquals("station-refresh-1-failure", vm.completion.value.tag)
+        settings.updatePreferences { it.copy(brandFilter = BrandFilter.ALL) }
+        advanceUntilIdle()
+        assertEquals(2, repository.refreshedQueries.size)
+    }
+
+    @Test
+    fun `without a snapshot each criterion change refreshes the new query`() = runTest(dispatcher) {
         val repository = FakeStationRepository(
             result = StationSearchResult(
                 stations = listOf(stationEntry()),

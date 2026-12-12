@@ -33,12 +33,16 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.gasstation.BuildConfig
 import com.gasstation.core.model.Coordinates
+import com.gasstation.core.model.MapProvider
+import com.gasstation.domain.station.model.MapLaunchOutcome
 import com.gasstation.feature.settings.SettingsDetailRoute
 import com.gasstation.feature.settings.SettingsRoute
 import com.gasstation.feature.settings.SettingsSection
 import com.gasstation.feature.stationlist.StationListCommandPayload
 import com.gasstation.feature.stationlist.StationListRoute
+import com.gasstation.feature.watchlist.WatchlistItemUiModel
 import com.gasstation.feature.watchlist.WatchlistRoute
 import com.gasstation.map.ExternalMapLaunchResult
 import com.gasstation.map.ExternalMapLauncher
@@ -76,18 +80,25 @@ internal fun GasStationNavigationRoot(
     val navigationState = TopLevelNavigationState(
         origin = validWatchlistOrigin(originLatitude, originLongitude, originGrant, currentGrant),
     )
-    val watchlistEnabled by rememberUpdatedState(navigationState.watchlistEnabled)
+    val hasInvalidOrigin = originLatitude != null && navigationState.origin == null
+    val canShowSaved by rememberUpdatedState(!hasInvalidOrigin)
     val currentBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = currentBackStackEntry?.destination?.route
     // Wait for the restored graph before removing an active or saved watchlist entry.
-    val hasWatchlistState = originLatitude != null || lastWatchlistRoute != null || currentRoute == GasStationDestination.Watchlist.route
-    if (currentRoute != null && hasWatchlistState && (originGrant == null || originGrant != currentGrant)) {
+    if (currentRoute != null && hasInvalidOrigin) {
         LaunchedEffect(currentRoute, originGrant, currentGrant) {
             discardWatchlistRoute(navController, lastWatchlistRoute)
             originLatitude = null
             originLongitude = null
             originGrant = null
             lastWatchlistRoute = null
+            if (currentRoute == GasStationDestination.Watchlist.route) {
+                lastWatchlistRoute = navigateTopLevelDestination(
+                    navController,
+                    GasStationDestination.Watchlist.WITHOUT_ORIGIN,
+                    null,
+                )
+            }
         }
     }
     val navigateTopLevel: (String) -> Unit = { route ->
@@ -108,11 +119,7 @@ internal fun GasStationNavigationRoot(
                         navigateTopLevel(GasStationDestination.StationList.route)
                     },
                     onWatchlist = {
-                        navigationState.origin?.let { availableOrigin ->
-                            navigateTopLevel(
-                                GasStationDestination.Watchlist.createRoute(availableOrigin),
-                            )
-                        }
+                        navigateTopLevel(GasStationDestination.Watchlist.createRoute(navigationState.origin))
                     },
                     onSettings = {
                         navigateTopLevel(GasStationDestination.Settings.route)
@@ -127,7 +134,7 @@ internal fun GasStationNavigationRoot(
             modifier = Modifier.padding(innerPadding),
         ) {
             destinations(
-                { watchlistEnabled },
+                { canShowSaved },
                 { coordinates ->
                     if (coordinates != null) originGrant = context.locationGrant()
                     originLatitude = coordinates?.latitude
@@ -173,6 +180,7 @@ private fun NavGraphBuilder.gasStationDestinations(
     ) {
         StationListRoute(
             onCoordinatesAvailable = onCoordinatesAvailable,
+            demo = BuildConfig.DEMO_MODE,
             onOpenExternalMap = { command -> openExternalMapCommand(externalMapLauncher, command) },
             onFirstContentDrawn = onStationListFirstContentDrawn,
         )
@@ -224,6 +232,10 @@ private fun NavGraphBuilder.gasStationDestinations(
     ) {
         if (canShowWatchlist()) {
             WatchlistRoute(
+                demo = BuildConfig.DEMO_MODE,
+                onOpenMap = { station, provider, origin ->
+                    openExternalMapCommand(externalMapLauncher, station.mapCommand(provider, origin, canShowWatchlist()))
+                },
                 onNavigateNearby = {
                     onNavigateTopLevel(GasStationDestination.StationList.route)
                 },
@@ -232,17 +244,46 @@ private fun NavGraphBuilder.gasStationDestinations(
     }
 }
 
+internal fun WatchlistItemUiModel.mapCommand(
+    provider: MapProvider,
+    origin: Coordinates?,
+    originAllowed: Boolean,
+): StationListCommandPayload.OpenExternalMap {
+    val start = origin?.takeIf { originAllowed }
+    return StationListCommandPayload.OpenExternalMap(
+        stationId = id,
+        provider = provider,
+        stationName = name,
+        originLatitude = start?.latitude,
+        originLongitude = start?.longitude,
+        latitude = latitude,
+        longitude = longitude,
+    )
+}
+
 internal fun openExternalMapCommand(
     externalMapLauncher: ExternalMapLauncher,
     command: StationListCommandPayload.OpenExternalMap,
-): Boolean = externalMapLauncher.open(
-    provider = command.provider,
-    stationName = command.stationName,
-    originLatitude = command.originLatitude,
-    originLongitude = command.originLongitude,
-    latitude = command.latitude,
-    longitude = command.longitude,
-) != ExternalMapLaunchResult.Failed
+    demo: Boolean = BuildConfig.DEMO_MODE,
+): MapLaunchOutcome {
+    if (demo && (command.stationId == "DEMO-RTO-001" || command.stationId == "DEMO-ETC-001")) {
+        return MapLaunchOutcome.DemoNotice
+    }
+    return when (
+        externalMapLauncher.open(
+            provider = command.provider,
+            stationName = command.stationName,
+            originLatitude = command.originLatitude,
+            originLongitude = command.originLongitude,
+            latitude = command.latitude,
+            longitude = command.longitude,
+        )
+    ) {
+        ExternalMapLaunchResult.Opened -> MapLaunchOutcome.Opened
+        ExternalMapLaunchResult.StoreOpened -> MapLaunchOutcome.StoreOpened
+        ExternalMapLaunchResult.Failed -> MapLaunchOutcome.Failed
+    }
+}
 
 internal fun navigateTopLevelDestination(navController: NavHostController, route: String, lastWatchlistRoute: String?): String? {
     val nextWatchlistRoute = route.takeIf { it.isConcreteWatchlistRoute() }
@@ -252,7 +293,7 @@ internal fun navigateTopLevelDestination(navController: NavHostController, route
 
     navController.navigate(route) {
         launchSingleTop = TOP_LEVEL_NAVIGATION_POLICY.launchSingleTop
-        restoreState = TOP_LEVEL_NAVIGATION_POLICY.restoreState
+        restoreState = TOP_LEVEL_NAVIGATION_POLICY.restoreState && (nextWatchlistRoute == null || nextWatchlistRoute == lastWatchlistRoute)
         popUpTo(navController.graph.startDestinationId) {
             saveState = TOP_LEVEL_NAVIGATION_POLICY.saveState
         }

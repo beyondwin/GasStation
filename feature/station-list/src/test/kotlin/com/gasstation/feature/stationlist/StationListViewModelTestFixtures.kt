@@ -89,6 +89,8 @@ internal class FakeStationRepository(
         return watchMutationResult
     }
 
+    override suspend fun restoreWatchedStation(station: WatchedStationSummary): WatchMutationResult = error("Unexpected restore")
+
     override suspend fun removeWatchedStation(stationId: String): WatchMutationResult = WatchMutationResult.Committed
 }
 
@@ -236,6 +238,8 @@ internal class FailingObservationStationRepository(private val failingSubscripti
     }
 
     override suspend fun updateWatchState(station: Station, watched: Boolean): WatchMutationResult = WatchMutationResult.Committed
+
+    override suspend fun restoreWatchedStation(station: WatchedStationSummary): WatchMutationResult = error("Unexpected restore")
 
     override suspend fun removeWatchedStation(stationId: String): WatchMutationResult = WatchMutationResult.Committed
 }

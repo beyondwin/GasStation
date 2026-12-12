@@ -2,6 +2,7 @@ package com.gasstation.feature.watchlist
 
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -27,6 +28,7 @@ import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -69,6 +71,7 @@ fun WatchlistScreen(
     uiState: WatchlistUiState,
     onAction: (WatchlistAction) -> Unit,
     onNavigateNearby: () -> Unit,
+    onDirections: (WatchlistItemUiModel) -> Unit = {},
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
 ) {
     val compact = LocalWindowInfo.current.containerDpSize.height <= 833.dp && LocalDensity.current.fontScale <= 1.15f
@@ -81,7 +84,7 @@ fun WatchlistScreen(
         },
         topBar = {
             val count = if (uiState.isLoading || uiState.loadFailed) null else uiState.summary.count
-            WatchlistTitle(count, compact)
+            WatchlistTitle(count, compact, uiState.sortByPrice) { onAction(WatchlistAction.ToggleSort) }
         },
     ) { innerPadding ->
         val contentModifier = Modifier.fillMaxSize().padding(innerPadding)
@@ -98,13 +101,13 @@ fun WatchlistScreen(
                 modifier = contentModifier,
             )
 
-            else -> SavedStations(uiState, compact, onAction, contentModifier)
+            else -> SavedStations(uiState, compact, onAction, onDirections, contentModifier)
         }
     }
 }
 
 @Composable
-private fun WatchlistTitle(count: Int?, compact: Boolean) {
+private fun WatchlistTitle(count: Int?, compact: Boolean, byPrice: Boolean, toggle: () -> Unit) {
     Row(
         Modifier.fillMaxWidth()
             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
@@ -115,7 +118,7 @@ private fun WatchlistTitle(count: Int?, compact: Boolean) {
     ) {
         Text(
             stringResource(R.string.watchlist_title),
-            Modifier.weight(1f, fill = false).semantics { heading() },
+            Modifier.weight(1f).semantics { heading() },
             style = GasStationTheme.typography.topBarTitle,
         )
         if (count != null) {
@@ -127,6 +130,15 @@ private fun WatchlistTitle(count: Int?, compact: Boolean) {
                 style = GasStationTheme.typography.metricValue.copy(fontSize = 17.sp, lineHeight = 22.sp),
             )
         }
+        if (count != null && count > 1) {
+            TextButton(onClick = toggle, modifier = Modifier.heightIn(min = 48.dp).testTag("watchlist-sort")) {
+                Text(
+                    stringResource(if (byPrice) R.string.watchlist_price_order else R.string.watchlist_saved_order),
+                    style = GasStationTheme.typography.chip,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+            }
+        }
     }
 }
 
@@ -135,6 +147,7 @@ private fun SavedStations(
     uiState: WatchlistUiState,
     compact: Boolean,
     onAction: (WatchlistAction) -> Unit,
+    onDirections: (WatchlistItemUiModel) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val edge = driveEdge()
@@ -144,11 +157,12 @@ private fun SavedStations(
         contentPadding = PaddingValues(bottom = 8.dp),
     ) {
         item(key = "watchlist-summary") {
-            WatchlistSummary(uiState.summary, fuel, compact, Modifier.padding(horizontal = edge))
+            WatchlistSummary(uiState.summary, fuel, compact, uiState.demo, Modifier.padding(horizontal = edge))
         }
         itemsIndexed(uiState.stations, key = { _, station -> station.id }) { index, station ->
             WatchlistRow(
                 station = station,
+                onDirections = { onDirections(station) },
                 onRemove = { onAction(WatchlistAction.RemoveClicked(station.id)) },
                 modifier = Modifier.animateItem(
                     fadeInSpec = tween(180),
@@ -162,14 +176,20 @@ private fun SavedStations(
 }
 
 @Composable
-private fun WatchlistSummary(summary: WatchlistSummaryUiModel, fuel: String, compact: Boolean, modifier: Modifier = Modifier) {
+private fun WatchlistSummary(
+    summary: WatchlistSummaryUiModel,
+    fuel: String,
+    compact: Boolean,
+    demo: Boolean,
+    modifier: Modifier = Modifier,
+) {
     val colors = MaterialTheme.colorScheme
     val showArt = LocalDensity.current.fontScale <= 1.15f
     Row(
         modifier.fillMaxWidth()
             .padding(top = if (compact) 2.dp else 6.dp, bottom = 5.dp)
             .background(colors.surfaceVariant, RoundedCornerShape(19.dp))
-            .padding(horizontal = 16.dp, vertical = if (compact) 5.dp else 10.dp),
+            .padding(horizontal = 16.dp, vertical = if (compact) 2.dp else 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
@@ -193,9 +213,18 @@ private fun WatchlistSummary(summary: WatchlistSummaryUiModel, fuel: String, com
                 }
             }
             Text(
-                text = summary.latestSeenAt?.let { latest ->
-                    stringResource(R.string.watchlist_summary_latest_seen, latest.toWatchlistLastSeenLabel())
-                } ?: stringResource(R.string.watchlist_summary_no_seen),
+                stringResource(R.string.watchlist_coverage, summary.count, summary.pricedCount, summary.staleCount),
+                style = GasStationTheme.typography.meta,
+                color = colors.onSurfaceVariant,
+            )
+            Text(
+                text = if (demo) {
+                    stringResource(R.string.watchlist_demo)
+                } else {
+                    summary.latestSeenAt?.let { latest ->
+                        stringResource(R.string.watchlist_summary_latest_seen, latest.toWatchlistLastSeenLabel())
+                    } ?: stringResource(R.string.watchlist_summary_no_seen)
+                },
                 color = colors.onSurfaceVariant,
                 style = GasStationTheme.typography.meta,
             )
@@ -205,13 +234,19 @@ private fun WatchlistSummary(summary: WatchlistSummaryUiModel, fuel: String, com
 }
 
 @Composable
-internal fun WatchlistRow(station: WatchlistItemUiModel, onRemove: () -> Unit, modifier: Modifier = Modifier) {
+internal fun WatchlistRow(
+    station: WatchlistItemUiModel,
+    onRemove: () -> Unit,
+    modifier: Modifier = Modifier,
+    onDirections: () -> Unit = {},
+) {
     val compact = LocalWindowInfo.current.containerDpSize.width <= 375.dp
     val stacked = LocalDensity.current.fontScale > 1.15f
     val edge = driveEdge()
     Row(
         modifier.fillMaxWidth().heightIn(min = UrbanSignalTokens.compactRowMinHeight)
             .testTag(WATCHLIST_ROW_TAG)
+            .clickable(onClickLabel = stringResource(R.string.watchlist_directions), onClick = onDirections)
             .padding(start = edge, end = edge - 12.dp, top = 5.dp, bottom = 5.dp),
         verticalAlignment = if (stacked) Alignment.Top else Alignment.CenterVertically,
     ) {
@@ -257,7 +292,7 @@ private fun SavedBrand(station: WatchlistItemUiModel, compact: Boolean) {
 private fun Distance(station: WatchlistItemUiModel) {
     val compact = LocalWindowInfo.current.containerDpSize.width <= 375.dp
     Text(
-        station.distanceLabel,
+        station.distanceLabel ?: return,
         style = GasStationTheme.typography.metricValue.copy(
             fontSize = if (compact) 14.sp else 15.sp,
             lineHeight = 21.sp,

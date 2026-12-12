@@ -26,6 +26,7 @@ data class StationListItemUiModel(
     val isWatched: Boolean,
     val latitude: Double,
     val longitude: Double,
+    val distanceMeters: Int = 0,
 ) {
     init {
         require(priceNumberLabel.isNotBlank()) { "priceNumberLabel must not be blank" }
@@ -41,6 +42,7 @@ data class StationListItemUiModel(
         brandLabel = entry.station.brand.gasStationBrandLabel(),
         priceWon = entry.station.price.value,
         priceLabel = entry.station.price.gasStationPriceLabel(),
+        distanceMeters = entry.station.distance.value,
         distanceLabel = entry.station.distance.gasStationDistanceLabel(),
         priceNumberLabel = entry.station.price.gasStationPriceDigits(),
         priceUnitLabel = GAS_STATION_WON_UNIT,

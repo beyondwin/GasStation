@@ -6,7 +6,7 @@ import com.gasstation.core.model.SearchRadius
 
 internal object DemoPortfolioStations {
     fun forQuery(radius: SearchRadius, fuelType: FuelType): List<DemoSeedRemoteStation> {
-        if (radius != SearchRadius.KM_3 || fuelType != FuelType.GASOLINE) return emptyList()
+        if (radius.meters < SearchRadius.KM_3.meters || fuelType != FuelType.GASOLINE) return emptyList()
 
         return listOf(
             DemoSeedRemoteStation(

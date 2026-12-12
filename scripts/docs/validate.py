@@ -177,14 +177,14 @@ EXPECTED_STATION_LIST_STATE_CONTRACT = {
         "normalCompletion": "observation_failed",
         "cancellation": "rethrow",
         "sameQueryRetry": "resubscribe_without_remote_refresh",
-        "queryChange": "clear_old_unkeyed_result_and_failures",
+        "queryChange": "project_only_matching_query_and_clear_old_failures",
         "cacheEvidence": "hasCachedSnapshot",
     },
     "watch": {
         "owner": "LatestWatchIntentGate",
         "domainResult": "WatchMutationResult",
         "key": "stationId",
-        "sharedOperations": ["updateWatchState", "removeWatchedStation"],
+        "sharedOperations": ["updateWatchState", "removeWatchedStation", "restoreWatchedStation"],
         "onConflict": "insert_ignore_preserves_original_watchedAt",
         "ordering": ["watchedAtEpochMillis DESC", "stationId ASC"],
         "superseded": "normal_silent",
@@ -201,8 +201,9 @@ EXPECTED_STATION_LIST_STATE_CONTRACT = {
     "refresh": {
         "owner": "RefreshCoordinator",
         "work": "single_exact_identity_job",
+        "displayChange": "join_active_or_wait_for_snapshot_refresh_only_missing_or_stale",
         "completion": "registered_before_start_and_identity_guarded",
-        "query": "revalidate_before_refresh_and_terminal_delivery",
+        "query": "revalidate_exact_coordinates_radius_fuel_and_deliver_latest_display",
         "address": "caller_scope_nonblocking_after_successful_acquisition",
         "resultDelivery": "inline_suspending_callback",
         "superseded": "normal_silent",
@@ -1300,6 +1301,7 @@ def station_list_state_source_surface_issues(root: Path) -> list[str]:
             "WatchMutationResult.Superseded",
             "updateWatchState",
             "removeWatchedStation",
+            "restoreWatchedStation",
         ),
     }
     for name, tokens in required_tokens.items():

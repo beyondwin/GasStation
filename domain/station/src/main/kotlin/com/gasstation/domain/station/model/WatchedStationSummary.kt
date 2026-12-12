@@ -11,8 +11,10 @@ public data class WatchedStationSummary(
     val name: String,
     val brand: Brand,
     val price: MoneyWon?,
-    val distance: DistanceMeters,
+    val distance: DistanceMeters?,
     val coordinates: Coordinates,
     val priceDelta: StationPriceDelta,
     val lastSeenAt: Instant?,
+    val watchedAt: Instant = Instant.EPOCH,
+    val isStale: Boolean = false,
 )
