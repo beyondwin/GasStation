@@ -4,10 +4,10 @@
 
 ## 준비
 
-- Java 21, Android SDK 37. bytecode target은 JVM 17이다.
+- Java 21 이상, Android SDK 37. bytecode target은 JVM 17이다.
 - agent script는 Python 3.9 이상.
 - [`AGENTS.md`](../../AGENTS.md)와 [`docs/AGENTS.md`](../AGENTS.md)를 먼저 읽는다.
-- 활성 모듈은 `settings.gradle.kts`의 `include(...)`다.
+- 활성 모듈은 [settings.gradle.kts](../../settings.gradle.kts)에서 `include`에 넘기는 `activeModulePaths`로 확인한다.
 - 첫 실행은 키가 필요 없는 `demo`다.
 
 설치가 필요하면 [시작하기](getting-started.md)부터 한다.

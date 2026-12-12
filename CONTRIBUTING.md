@@ -6,7 +6,7 @@
 
 1. Java 21 이상, Android SDK 37. 앱 bytecode target은 JVM 17이다.
 2. agent script와 Codex/Claude/Grok hook은 Python 3.9 이상 표준 라이브러리만 쓴다. PreToolUse는 `tool_input`과 `toolInput`을 같은 정책으로 본다.
-3. `prod`를 실행할 때만 `~/.gradle/gradle.properties`에 `opinet.apikey`를 둔다. `demo`는 키가 필요 없다.
+3. `demo` 실행과 기존 시드 검증에는 키가 필요 없다. Opinet에 직접 연결하는 `prod`를 실행하거나 실제 데이터로 시드를 다시 생성할 때만 [실행 안내](README.md#실행)에 따라 `opinet.apikey`를 제공한다. 프록시 모드는 키 없이 시작한다.
 4. 처음에는 `demo`로 확인한다.
 
 ```bash
@@ -16,9 +16,8 @@
 
 ## 규칙
 
-- 작업자는 `AGENTS.md`를 먼저 읽는다.
-- 작업 순서는 `docs/agent-workflow.md`.
-- 모듈 경계는 `docs/module-contracts.md`.
+- [작업 지침](AGENTS.md)과 수정할 디렉터리의 지침을 먼저 읽는다.
+- [작업 절차](docs/agent-workflow.md)에서 변경 순서를, [모듈 계약](docs/module-contracts.md)에서 의존 방향을 확인한다.
 
 ## 머지 전
 

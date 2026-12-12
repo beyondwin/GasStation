@@ -86,9 +86,9 @@ flowchart LR
 | `demo` | 같은 시작 상태를 반복 | 권한 허용 뒤에만 강남역 2번 출구 고정 좌표. API 키 없음 | `./gradlew :app:assembleDemoDebug` |
 | `prod` | 실제 위치와 API | direct 모드는 시작 시 `opinet.apikey`를 검사한다. proxy 모드는 앱에 키가 필요 없다 | `./gradlew :app:assembleProdDebug` |
 
-`prod` 기본 direct 모드 실행에는 발급받은 키가 필요하다. 명시적으로 선택한 proxy 모드는 앱에 Opinet 키를 넣지 않는다. 저장소 `gradle.properties`에 넣지 말고 `~/.gradle/gradle.properties`나 `-Popinet.apikey=<issued-key>`로 넘긴다. [오피넷](https://www.opinet.co.kr), [Open API](https://www.opinet.co.kr/user/custapi/openApiIntro.do).
+`prod` 기본 direct 모드 실행에는 발급받은 키가 필요하다. 키는 저장소 `gradle.properties`에 넣지 말고 `~/.gradle/gradle.properties`나 `-Popinet.apikey=<issued-key>`로 넘긴다. [오피넷](https://www.opinet.co.kr), [Open API](https://www.opinet.co.kr/user/custapi/openApiIntro.do).
 
-키는 Android `BuildConfig`로 들어간다. 한계와 승격 조건은 [보안](docs/security-trade-offs.md)을 본다. 앱은 로컬 캐시/설정을 Android backup으로 내보내지 않는다.
+`prod` 빌드는 연결 모드와 관계없이 전달된 키를 `BuildConfig`에 넣는다. proxy 빌드에는 키를 제공하지 않는다. 키 관리의 한계와 프록시 전환 조건은 [보안](docs/security-trade-offs.md)을 본다. 앱은 로컬 캐시/설정을 Android backup으로 내보내지 않는다.
 
 공개 배포용 proxy 빌드는 `-Pgasstation.stationEndpointMode=proxy -Pgasstation.proxyBaseUrl=<https-url>`이다. 체크인된 기본값은 `direct`다.
 
