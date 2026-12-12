@@ -46,6 +46,27 @@ import com.gasstation.map.ExternalMapLauncher
 @Composable
 fun GasStationNavHost(externalMapLauncher: ExternalMapLauncher, onStationListFirstContentDrawn: () -> Unit = {}) {
     val navController = rememberNavController()
+    GasStationNavigationRoot(navController) { canShowWatchlist, onCoordinatesAvailable, onNavigateTopLevel ->
+        gasStationDestinations(
+            navController = navController,
+            externalMapLauncher = externalMapLauncher,
+            canShowWatchlist = canShowWatchlist,
+            onCoordinatesAvailable = onCoordinatesAvailable,
+            onNavigateTopLevel = onNavigateTopLevel,
+            onStationListFirstContentDrawn = onStationListFirstContentDrawn,
+        )
+    }
+}
+
+@Composable
+internal fun GasStationNavigationRoot(
+    navController: NavHostController,
+    destinations: NavGraphBuilder.(
+        canShowWatchlist: () -> Boolean,
+        onCoordinatesAvailable: (Coordinates?) -> Unit,
+        onNavigateTopLevel: (String) -> Unit,
+    ) -> Unit,
+) {
     var originLatitude by rememberSaveable { mutableStateOf<Double?>(null) }
     var originLongitude by rememberSaveable { mutableStateOf<Double?>(null) }
     var lastWatchlistRoute by rememberSaveable { mutableStateOf<String?>(null) }
@@ -105,17 +126,14 @@ fun GasStationNavHost(externalMapLauncher: ExternalMapLauncher, onStationListFir
             startDestination = GasStationDestination.StationList.route,
             modifier = Modifier.padding(innerPadding),
         ) {
-            gasStationDestinations(
-                navController = navController,
-                externalMapLauncher = externalMapLauncher,
-                canShowWatchlist = { watchlistEnabled },
-                onCoordinatesAvailable = { coordinates ->
+            destinations(
+                { watchlistEnabled },
+                { coordinates ->
                     if (coordinates != null) originGrant = context.locationGrant()
                     originLatitude = coordinates?.latitude
                     originLongitude = coordinates?.longitude
                 },
-                onNavigateTopLevel = navigateTopLevel,
-                onStationListFirstContentDrawn = onStationListFirstContentDrawn,
+                navigateTopLevel,
             )
         }
     }
