@@ -152,7 +152,7 @@ class StationListScreenTest {
         composeRule.onNodeWithTag(STATION_LIST_FUEL_FILTER_TAG).performClick()
 
         composeRule.onNodeWithTag(STATION_LIST_FILTER_MENU_TAG).assertExists()
-        composeRule.onNodeWithText("유종 선택").assertExists()
+        composeRule.onNodeWithText("유종").assertExists()
         FuelType.entries.forEach { fuelType ->
             assertFilterOptionText(fuelType.name, filterFuelLabel(fuelType))
         }
@@ -164,7 +164,7 @@ class StationListScreenTest {
 
         composeRule.onNodeWithTag(STATION_LIST_BRAND_FILTER_TAG).performClick()
 
-        composeRule.onNodeWithText("브랜드 선택").assertExists()
+        composeRule.onNodeWithText("주유소 브랜드").assertExists()
         composeRule.onNodeWithText("알뜰").assertExists()
         composeRule.onNodeWithText("자가상표").assertExists()
         listOf("자영알뜰", "고속도로알뜰", "농협알뜰").forEach { label ->
@@ -180,7 +180,7 @@ class StationListScreenTest {
         composeRule.onNodeWithTag(STATION_LIST_FUEL_FILTER_TAG).performClick()
 
         composeRule.onAllNodesWithTag(STATION_LIST_FILTER_MENU_TAG).assertCountEquals(1)
-        composeRule.onNodeWithText("유종 선택").assertExists()
+        composeRule.onNodeWithText("유종").assertExists()
     }
 
     @Test
@@ -288,6 +288,7 @@ class StationListScreenTest {
 
     @Test
     @Config(qualifiers = "ko-rKR-w320dp-h260dp-xhdpi")
+    @org.robolectric.annotation.GraphicsMode(org.robolectric.annotation.GraphicsMode.Mode.NATIVE)
     fun `brand filter menu remains contained and selectable at two times font scale`() {
         val actions = mutableListOf<StationListAction>()
         setFilterContent(
@@ -296,7 +297,7 @@ class StationListScreenTest {
             height = 260.dp,
             fontScale = 2f,
         )
-        composeRule.onNodeWithTag(STATION_LIST_BRAND_FILTER_TAG).performClick()
+        composeRule.onNodeWithTag(STATION_LIST_BRAND_FILTER_TAG).performScrollTo().performClick()
 
         val rootBounds = composeRule.onNodeWithTag(STATION_LIST_ROOT_TAG, useUnmergedTree = true)
             .fetchSemanticsNode()
@@ -306,8 +307,8 @@ class StationListScreenTest {
             .boundsInRoot
         assertBoundsContained("brand menu", menuBounds, rootBounds)
 
-        val titleNode = composeRule.onNodeWithText("브랜드 선택", useUnmergedTree = true)
-            .assertTextEquals("브랜드 선택")
+        val titleNode = composeRule.onNodeWithText("주유소 브랜드", useUnmergedTree = true)
+            .assertTextEquals("주유소 브랜드")
         assertTextFitsHorizontally("brand menu title", titleNode, menuBounds, rootBounds)
 
         BrandFilter.entries.forEach { brandFilter ->
@@ -371,7 +372,7 @@ class StationListScreenTest {
             }
         }
 
-        composeRule.onNodeWithText("주변 주유소").assertExists()
+        composeRule.onNodeWithText("현재 위치 주변").assertExists()
         composeRule.onNodeWithContentDescription("새로고침").assertExists()
         composeRule.onAllNodesWithContentDescription("북마크").assertCountEquals(0)
         composeRule.onAllNodesWithContentDescription("설정").assertCountEquals(0)
@@ -416,15 +417,14 @@ class StationListScreenTest {
     @Test
     fun `decision summary visibly renders count lowest average and savings`() {
         composeRule.setContent {
-            Box(modifier = Modifier.size(width = 360.dp, height = 800.dp)) {
-                StationListDecisionSummaryStrip(
-                    summary = decisionSummary(),
-                )
+            androidx.compose.foundation.layout.Column {
+                StationListDecisionSummaryStrip(fuel = "휘발유", summary = decisionSummary())
+                StationSortBar(comparisonUiState(), 36) {}
             }
         }
 
-        composeRule.onNodeWithTag(STATION_LIST_DECISION_LOWEST_TAG).assertTextEquals("최저 1,968원")
-        composeRule.onNodeWithTag(STATION_LIST_DECISION_COUNT_TAG).assertTextEquals("36곳")
+        composeRule.onNodeWithTag(STATION_LIST_DECISION_LOWEST_TAG).assertTextEquals("1,968", "원/L")
+        composeRule.onNodeWithTag(STATION_LIST_DECISION_COUNT_TAG).assertTextEquals("주변 36곳")
         composeRule.onNodeWithTag(STATION_LIST_DECISION_AVERAGE_TAG).assertTextEquals("평균 2,070원")
         composeRule.onNodeWithTag(STATION_LIST_DECISION_SAVINGS_TAG).assertTextEquals("102원 저렴")
     }
@@ -448,10 +448,14 @@ class StationListScreenTest {
             STATION_LIST_DECISION_SAVINGS_TAG,
         ).forEach { tag ->
             val textLayoutResults = mutableListOf<TextLayoutResult>()
-            composeRule.onNodeWithTag(tag, useUnmergedTree = true)
-                .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { action ->
-                    action(textLayoutResults)
-                }
+            val node = if (tag == STATION_LIST_DECISION_LOWEST_TAG) {
+                composeRule.onNode(hasText("1,689") and hasAnyAncestor(hasTestTag(tag)), useUnmergedTree = true)
+            } else {
+                composeRule.onNodeWithTag(tag, useUnmergedTree = true)
+            }
+            node.performSemanticsAction(SemanticsActions.GetTextLayoutResult) { action ->
+                action(textLayoutResults)
+            }
             assertEquals(
                 "Expected $tag to use tabular numbers.",
                 "tnum",
@@ -464,12 +468,13 @@ class StationListScreenTest {
     @Config(qualifiers = "en-rUS-w360dp-h800dp-xhdpi")
     fun `decision summary localizes average copy in English`() {
         composeRule.setContent {
-            StationListDecisionSummaryStrip(
-                summary = decisionSummary(),
-            )
+            androidx.compose.foundation.layout.Column {
+                StationListDecisionSummaryStrip(fuel = "휘발유", summary = decisionSummary())
+                StationSortBar(comparisonUiState(), 36) {}
+            }
         }
 
-        composeRule.onNodeWithTag(STATION_LIST_DECISION_LOWEST_TAG).assertTextEquals("Lowest 1,968원")
+        composeRule.onNodeWithTag(STATION_LIST_DECISION_LOWEST_TAG).assertTextEquals("1,968", "₩/L")
         composeRule.onNodeWithTag(STATION_LIST_DECISION_COUNT_TAG).assertTextEquals("36 stations")
         composeRule.onNodeWithTag(STATION_LIST_DECISION_AVERAGE_TAG).assertTextEquals("Average 2,070원")
         composeRule.onNodeWithTag(STATION_LIST_DECISION_SAVINGS_TAG).assertTextEquals("102원 below average")
@@ -484,6 +489,7 @@ class StationListScreenTest {
             ) {
                 Box(modifier = Modifier.size(width = 320.dp, height = 800.dp)) {
                     StationListDecisionSummaryStrip(
+                        fuel = "휘발유",
                         summary = decisionSummary(),
                     )
                 }
@@ -495,7 +501,6 @@ class StationListScreenTest {
             .fetchSemanticsNode()
             .boundsInRoot
         listOf(
-            STATION_LIST_DECISION_COUNT_TAG,
             STATION_LIST_DECISION_LOWEST_TAG,
             STATION_LIST_DECISION_AVERAGE_TAG,
             STATION_LIST_DECISION_SAVINGS_TAG,
@@ -514,6 +519,7 @@ class StationListScreenTest {
     fun `single station summary omits average and savings`() {
         composeRule.setContent {
             StationListDecisionSummaryStrip(
+                fuel = "휘발유",
                 summary = StationListDecisionSummary(
                     count = 1,
                     lowestPriceWon = 1_968,
@@ -524,8 +530,8 @@ class StationListScreenTest {
             )
         }
 
-        composeRule.onNodeWithTag(STATION_LIST_DECISION_COUNT_TAG).assertTextEquals("1곳")
-        composeRule.onNodeWithTag(STATION_LIST_DECISION_LOWEST_TAG).assertTextEquals("최저 1,968원")
+        composeRule.onNodeWithText("검색 결과 1곳").assertExists()
+        composeRule.onNodeWithTag(STATION_LIST_DECISION_LOWEST_TAG).assertTextEquals("1,968", "원/L")
         composeRule.onNodeWithTag(STATION_LIST_DECISION_AVERAGE_TAG).assertDoesNotExist()
         composeRule.onNodeWithTag(STATION_LIST_DECISION_SAVINGS_TAG).assertDoesNotExist()
     }
@@ -534,11 +540,13 @@ class StationListScreenTest {
     fun `tied lowest decision summary identifies the shared lowest price`() {
         composeRule.setContent {
             StationListDecisionSummaryStrip(
+                fuel = "휘발유",
                 summary = decisionSummary().copy(isLowestPriceTied = true),
             )
         }
 
-        composeRule.onNodeWithTag(STATION_LIST_DECISION_LOWEST_TAG).assertTextEquals("공동 최저 1,968원")
+        composeRule.onNodeWithTag(STATION_LIST_DECISION_LOWEST_TAG).assertTextEquals("1,968", "원/L")
+        composeRule.onNodeWithText("휘발유 공동 최저가").assertExists()
     }
 
     @Test
@@ -579,7 +587,8 @@ class StationListScreenTest {
         composeRule.onNodeWithTag(STATION_LIST_QUERY_CONTEXT_TAG).assertExists()
         composeRule.onNodeWithTag(STATION_LIST_QUERY_CONTEXT_LOCATION_ICON_TAG).assertExists()
         composeRule.onNodeWithText("서울 영등포구 당산동").assertExists()
-        composeRule.onNodeWithText("3km · 휘발유 기준").assertExists()
+        composeRule.onNodeWithTag(STATION_LIST_RADIUS_FILTER_TAG).assertTextEquals("3km")
+        composeRule.onNodeWithTag(STATION_LIST_FUEL_FILTER_TAG).assertTextEquals("휘발유")
         composeRule.onNodeWithText("현재 조건").assertDoesNotExist()
         composeRule.onNodeWithText("반경과 유종 기준으로 정렬합니다.").assertDoesNotExist()
     }
@@ -622,8 +631,10 @@ class StationListScreenTest {
         }
 
         composeRule.onNodeWithTag(STATION_LIST_QUERY_CONTEXT_TAG).assertExists()
-        composeRule.onNodeWithTag(STATION_LIST_QUERY_CONTEXT_LOCATION_ICON_TAG).assertDoesNotExist()
-        composeRule.onNodeWithText("3km · 휘발유 기준").assertExists()
+        composeRule.onNodeWithTag(STATION_LIST_QUERY_CONTEXT_LOCATION_ICON_TAG).assertExists()
+        composeRule.onNodeWithText("현재 위치 주변").assertExists()
+        composeRule.onNodeWithTag(STATION_LIST_RADIUS_FILTER_TAG).assertTextEquals("3km")
+        composeRule.onNodeWithTag(STATION_LIST_FUEL_FILTER_TAG).assertTextEquals("휘발유")
         composeRule.onNodeWithText("현재 조건").assertDoesNotExist()
         composeRule.onNodeWithText("반경과 유종 기준으로 정렬합니다.").assertDoesNotExist()
     }
@@ -786,7 +797,7 @@ class StationListScreenTest {
     }
 
     @Test
-    fun `station card places price comparison to the right of fuel and brand icon row`() {
+    fun `station card places price comparison after the price and brand icon`() {
         composeRule.setContent {
             StationListScreen(
                 uiState = StationListUiState(
@@ -823,8 +834,8 @@ class StationListScreenTest {
             .onNodeWithContentDescription("GS칼텍스 브랜드", useUnmergedTree = true)
             .fetchSemanticsNode()
             .boundsInRoot.right
-        val fuelChipBounds = composeRule
-            .onNodeWithTag(STATION_LIST_FUEL_CHIP_TAG, useUnmergedTree = true)
+        val priceBounds = composeRule
+            .onNodeWithTag(STATION_LIST_METRIC_ROW_TAG, useUnmergedTree = true)
             .fetchSemanticsNode()
             .boundsInRoot
         val priceComparisonBounds = composeRule
@@ -836,16 +847,12 @@ class StationListScreenTest {
             "Expected price comparison text to appear to the right of brand icon row.",
             priceComparisonBounds.left > brandIconRight,
         )
-        assertEquals(
-            "Expected fuel and price history to share the default-font metadata row.",
-            fuelChipBounds.top,
-            priceComparisonBounds.top,
-            0.1f,
-        )
+        assertTrue("Expected price change after the number", priceComparisonBounds.left >= priceBounds.right)
+        assertTrue("Expected price and history to share the line", priceComparisonBounds.center.y in priceBounds.top..priceBounds.bottom)
     }
 
     @Test
-    fun `station card wraps only metadata without displacing price or name at large font`() {
+    fun `station card stacks metadata before the name at large font`() {
         composeRule.setContent {
             val density = LocalDensity.current
             CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale = 2f)) {
@@ -895,10 +902,6 @@ class StationListScreenTest {
             .onNodeWithTag(STATION_LIST_CARD_TITLE_TAG, useUnmergedTree = true)
             .fetchSemanticsNode()
             .boundsInRoot
-        val fuelChipBounds = composeRule
-            .onNodeWithTag(STATION_LIST_FUEL_CHIP_TAG, useUnmergedTree = true)
-            .fetchSemanticsNode()
-            .boundsInRoot
         val brandIconBounds = composeRule
             .onNodeWithContentDescription("현대오일뱅크 브랜드", useUnmergedTree = true)
             .fetchSemanticsNode()
@@ -911,15 +914,10 @@ class StationListScreenTest {
         assertTrue("Expected metric row to stay inside the narrow screen.", metricBounds.right <= rootRight)
         assertTrue("Expected station title to stay inside the narrow screen.", titleBounds.right <= rootRight)
         assertTrue("Expected brand logo tile to stay inside the narrow screen.", brandIconBounds.right <= rootRight)
-        assertTrue("Expected fuel chip to stay inside the narrow screen.", fuelChipBounds.right <= rootRight)
         assertTrue("Expected price delta to stay inside the narrow screen.", priceComparisonBounds.right <= rootRight)
         assertTrue("Expected price hero to remain above the station title.", metricBounds.bottom <= titleBounds.top)
-        assertTrue("Expected station title to remain above metadata.", titleBounds.bottom <= fuelChipBounds.top)
-        assertTrue(
-            "Expected only price history to wrap below fuel metadata " +
-                "(fuel=$fuelChipBounds, history=$priceComparisonBounds).",
-            fuelChipBounds.bottom <= priceComparisonBounds.top,
-        )
+        assertTrue("Brand precedes the price", brandIconBounds.bottom <= metricBounds.top)
+        assertTrue("Delta stays above the station name", priceComparisonBounds.bottom <= titleBounds.top)
     }
 
     @Test
@@ -1001,17 +999,17 @@ class StationListScreenTest {
     }
 
     @Test
-    fun `cached refresh query context begins below the rail`() {
+    fun `cached refresh rail begins below the query context`() {
         setCachedRefreshContent(fontScale = 1f)
 
-        assertQueryContextBeginsBelowRefreshRail()
+        assertRefreshRailBeginsBelowQueryContext()
     }
 
     @Test
-    fun `cached refresh query context begins below the rail at two times font scale`() {
+    fun `cached refresh rail begins below the query context at two times font scale`() {
         setCachedRefreshContent(fontScale = 2f)
 
-        assertQueryContextBeginsBelowRefreshRail()
+        assertRefreshRailBeginsBelowQueryContext()
     }
 
     @Test
@@ -1483,6 +1481,7 @@ class StationListScreenTest {
                 uiState = StationListUiState(
                     permissionState = LocationPermissionState.PreciseGranted,
                     preferences = UserPreferences.default(),
+                    hasCachedSnapshot = true,
                 ),
                 snackbarHostState = androidx.compose.material3.SnackbarHostState(),
                 onAction = {},
@@ -1514,7 +1513,8 @@ class StationListScreenTest {
 
         composeRule.onAllNodesWithContentDescription("북마크").assertCountEquals(0)
         composeRule.onAllNodesWithTag(STATION_LIST_WATCHLIST_ACTION_TAG, useUnmergedTree = true).assertCountEquals(0)
-        composeRule.onNodeWithContentDescription("저장").assertExists()
+        composeRule.onNodeWithContentDescription("테스트 주유소 관심 해제").assertExists()
+        composeRule.onNodeWithContentDescription("1,689원, 0.3km, 테스트 주유소, GS칼텍스, 휘발유, 변동 없음").assertExists()
         composeRule.onNodeWithTag(STATION_LIST_WATCH_TOGGLE_TAG, useUnmergedTree = true).assertExists()
     }
 
@@ -1838,7 +1838,7 @@ class StationListScreenTest {
         composeRule.waitForIdle()
     }
 
-    private fun assertQueryContextBeginsBelowRefreshRail() {
+    private fun assertRefreshRailBeginsBelowQueryContext() {
         val railBounds = composeRule
             .onNodeWithTag(STATION_LIST_REFRESH_RAIL_TAG, useUnmergedTree = true)
             .fetchSemanticsNode()
@@ -1849,9 +1849,9 @@ class StationListScreenTest {
             .boundsInRoot
 
         assertTrue(
-            "Expected query context to begin below the refresh rail " +
+            "Expected refresh rail below the query context " +
                 "(railBottom=${railBounds.bottom}, queryTop=${queryBounds.top}).",
-            queryBounds.top >= railBounds.bottom,
+            railBounds.top >= queryBounds.bottom,
         )
     }
 }

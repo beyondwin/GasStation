@@ -50,7 +50,7 @@
     <!-- Watch toggle -->
     <string name="station_list_watch_saved">Saved</string>
     <string name="station_list_watch_not_saved">Not saved</string>
-    <string name="station_list_watch_action">Save</string>
+    <string name="station_list_watch_action">Save %1$s</string>
 
     <!-- Permission required state -->
     <string name="station_list_permission_required_title">Location permission required.</string>
@@ -99,4 +99,13 @@
     <string name="station_list_observation_failed_title">Could not read changes to the saved results.</string>
     <string name="station_list_observation_failed_body">Refresh or try again.</string>
     <string name="station_list_reset">Reset filters</string>
+    <string name="station_list_here">Current location</string>
+    <string name="station_list_litre">₩/L</string>
+    <string name="station_list_single">1 station found</string>
+    <string name="station_list_close">Close</string>
+    <string name="station_list_directions">Get directions</string>
+    <string name="station_list_all_brands">All brands</string>
+    <string name="station_list_unsave">Remove %1$s from saved stations</string>
+    <string name="station_list_up">Up %1$d won</string>
+    <string name="station_list_down">Down %1$d won</string>
 </resources>

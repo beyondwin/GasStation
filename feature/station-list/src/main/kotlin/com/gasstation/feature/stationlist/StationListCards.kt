@@ -1,7 +1,5 @@
 package com.gasstation.feature.stationlist
 
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -11,50 +9,44 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Bookmark
-import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.gasstation.core.designsystem.ColorBlack
+import androidx.compose.ui.unit.sp
 import com.gasstation.core.designsystem.ColorGray2
-import com.gasstation.core.designsystem.ColorGray4
 import com.gasstation.core.designsystem.ColorSupportError
 import com.gasstation.core.designsystem.ColorSupportInfo
 import com.gasstation.core.designsystem.ColorSupportInfoOnDark
-import com.gasstation.core.designsystem.ColorYellow
 import com.gasstation.core.designsystem.GasStationTheme
+import com.gasstation.core.designsystem.component.DriveBookmark
+import com.gasstation.core.designsystem.component.DrivePrice
 import com.gasstation.core.designsystem.component.GasStationBrandLogoTile
-import com.gasstation.core.designsystem.component.GasStationComparisonRow
-import com.gasstation.core.designsystem.component.GasStationMetricBlock
-import com.gasstation.core.designsystem.component.GasStationMetricEmphasis
 import com.gasstation.core.designsystem.component.UrbanSignalTokens
+import com.gasstation.core.designsystem.R as DesignR
 
 internal const val STATION_LIST_ROW_TAG = "station-list-row"
 internal const val STATION_LIST_METRIC_ROW_TAG = "station-list-metric-row"
 internal const val STATION_LIST_CARD_TITLE_TAG = "station-list-card-title"
 internal const val STATION_LIST_PRICE_CHANGE_TAG = "station-list-price-change"
-internal const val STATION_LIST_FUEL_CHIP_TAG = "station-list-fuel-chip"
 
 @Composable
 internal fun StationCard(
@@ -64,69 +56,87 @@ internal fun StationCard(
     onClick: () -> Unit,
     onWatchToggle: () -> Unit,
 ) {
-    GasStationComparisonRow(
-        modifier = modifier
-            .heightIn(min = UrbanSignalTokens.mainRowMinHeight)
-            .testTag(STATION_LIST_ROW_TAG)
-            .clickable(onClick = onClick),
-        leading = {
-            GasStationBrandLogoTile(
-                brand = station.brand,
-                contentDescription = stringResource(
-                    R.string.station_list_brand_description,
-                    station.brandLabel,
+    val large = LocalDensity.current.fontScale > 1.2f
+    val width = LocalConfiguration.current.screenWidthDp
+    val small = width <= 375
+    val history = station.priceHistory.presentation()
+    val change = when (val delta = station.priceHistory) {
+        is StationListPriceHistoryUiModel.Increased -> stringResource(R.string.station_list_up, delta.amountWon)
+        is StationListPriceHistoryUiModel.Decreased -> stringResource(R.string.station_list_down, delta.amountWon)
+        else -> history.label
+    }
+    val description = listOf(station.priceLabel, station.distanceLabel, station.name, station.brandLabel, fuelTypeLabel, change).joinToString(", ")
+    val info = @Composable {
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(if (small) 5.dp else 8.dp)) {
+                DrivePrice(
+                    station.priceNumberLabel,
+                    station.priceUnitLabel,
+                    Modifier.testTag(STATION_LIST_METRIC_ROW_TAG).align(Alignment.CenterVertically),
+                    size = when {
+                        width <= 340 && !large -> 24
+                        small || large -> 27
+                        else -> 29
+                    },
+                    unitSize = 14,
+                )
+                PriceDeltaIndicator(history, Modifier.align(Alignment.CenterVertically).testTag(STATION_LIST_PRICE_CHANGE_TAG))
+            }
+            Text(
+                station.name,
+                Modifier.testTag(STATION_LIST_CARD_TITLE_TAG),
+                style = GasStationTheme.typography.body.copy(fontSize = 15.sp, lineHeight = 20.sp, lineBreak = androidx.compose.ui.text.style.LineBreak.Heading, fontWeight = FontWeight.Medium),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+    val logo = @Composable {
+        GasStationBrandLogoTile(
+            station.brand,
+            stringResource(R.string.station_list_brand_description, station.brandLabel),
+            tileSize = if (small) 40.dp else 46.dp,
+            logoSize = if (small) 32.dp else 38.dp,
+        )
+    }
+    val distance = @Composable {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+            if (width > 340 || large) {
+                Icon(painterResource(DesignR.drawable.drive_route), null, Modifier.size(15.dp), tint = MaterialTheme.colorScheme.outline)
+            }
+            Text(
+                station.distanceLabel,
+                style = GasStationTheme.typography.metricValue.copy(
+                    fontSize = if (small) 14.sp else 15.sp,
+                    lineHeight = 21.sp,
+                    letterSpacing = (-0.3).sp,
                 ),
             )
-        },
-        primary = {
-            GasStationMetricBlock(
-                number = station.priceNumberLabel,
-                unit = station.priceUnitLabel,
-                emphasis = GasStationMetricEmphasis.Primary,
-                modifier = Modifier.testTag(STATION_LIST_METRIC_ROW_TAG),
-            )
-            Text(
-                text = station.name,
-                modifier = Modifier.testTag(STATION_LIST_CARD_TITLE_TAG),
-                style = GasStationTheme.typography.cardTitle,
-                color = MaterialTheme.colorScheme.onBackground,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-            StationRowMetadata(station = station, fuelTypeLabel = fuelTypeLabel)
-        },
-        trailing = {
-            Column(
-                modifier = Modifier.widthIn(max = 76.dp),
-                horizontalAlignment = Alignment.End,
-            ) {
-                Text(
-                    text = station.distanceLabel,
-                    style = GasStationTheme.typography.metricValue,
-                    color = MaterialTheme.colorScheme.onBackground,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                WatchToggleButton(station.isWatched, onWatchToggle)
+        }
+    }
+    Row(modifier.fillMaxWidth(), verticalAlignment = if (large) Alignment.Top else Alignment.CenterVertically) {
+        val body = Modifier.weight(1f).heightIn(min = UrbanSignalTokens.mainRowMinHeight)
+            .testTag(STATION_LIST_ROW_TAG)
+            .clickable(role = Role.Button, onClickLabel = stringResource(R.string.station_list_directions), onClick = onClick)
+            .semantics { contentDescription = description }
+            .padding(vertical = 12.dp)
+        if (large) {
+            Column(body, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                logo()
+                info()
+                distance()
             }
-        },
-    )
-}
-
-@Composable
-private fun StationRowMetadata(station: StationListItemUiModel, fuelTypeLabel: String) {
-    val maxItemsInEachRow = if (LocalDensity.current.fontScale >= 1.5f) 1 else 2
-    FlowRow(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-        maxItemsInEachRow = maxItemsInEachRow,
-    ) {
-        FuelChip(text = fuelTypeLabel)
-        PriceDeltaIndicator(
-            history = station.priceHistory,
-            modifier = Modifier.testTag(STATION_LIST_PRICE_CHANGE_TAG),
-        )
+        } else {
+            Row(
+                body,
+                horizontalArrangement = Arrangement.spacedBy(if (small) 9.dp else 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                logo()
+                Column(Modifier.weight(1f)) { info() }
+                distance()
+            }
+        }
+        WatchToggleButton(station.name, station.isWatched, onWatchToggle)
     }
 }
 
@@ -156,13 +166,13 @@ private fun StationListPriceHistoryUiModel.presentation(): PriceHistoryPresentat
 }
 
 @Composable
-private fun PriceDeltaIndicator(history: StationListPriceHistoryUiModel, modifier: Modifier = Modifier) {
+private fun PriceDeltaIndicator(history: PriceHistoryPresentation, modifier: Modifier = Modifier) {
     val typography = GasStationTheme.typography
-    val (label, tone) = history.presentation()
+    val (label, tone) = history
     val stockColor = tone.toColor()
     val darkCanvas = MaterialTheme.colorScheme.background.luminance() < 0.5f
     val color = when (tone) {
-        PriceDeltaTone.Rise -> if (darkCanvas) MaterialTheme.colorScheme.onErrorContainer else stockColor
+        PriceDeltaTone.Rise -> if (darkCanvas) MaterialTheme.colorScheme.error else stockColor
 
         PriceDeltaTone.Fall -> if (darkCanvas) {
             ColorSupportInfoOnDark
@@ -176,54 +186,16 @@ private fun PriceDeltaIndicator(history: StationListPriceHistoryUiModel, modifie
     Text(
         text = label,
         modifier = modifier,
-        style = typography.body,
+        style = typography.meta.copy(fontWeight = FontWeight.Bold),
         color = color,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
     )
 }
 
 @Composable
-private fun FuelChip(text: String, modifier: Modifier = Modifier) {
-    val spacing = GasStationTheme.spacing
-    val corner = GasStationTheme.corner
-    val stroke = GasStationTheme.stroke
-    val typography = GasStationTheme.typography
-
-    Surface(
-        modifier = modifier.testTag(STATION_LIST_FUEL_CHIP_TAG),
-        color = ColorGray4,
-        shape = RoundedCornerShape(corner.small),
-    ) {
-        Text(
-            text = text,
-            modifier = Modifier
-                .border(
-                    width = stroke.default,
-                    color = ColorBlack,
-                    shape = RoundedCornerShape(corner.small),
-                )
-                .padding(
-                    horizontal = spacing.space8,
-                    vertical = spacing.space4,
-                ),
-            style = typography.chip,
-            color = ColorBlack,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-    }
-}
-
-@Composable
-private fun WatchToggleButton(watched: Boolean, onClick: () -> Unit) {
-    val iconTint = animateColorAsState(
-        targetValue = if (watched) ColorYellow else MaterialTheme.colorScheme.onSurfaceVariant,
-        label = "watch-toggle-icon",
-    )
+private fun WatchToggleButton(name: String, watched: Boolean, onClick: () -> Unit) {
     val watchSavedLabel = stringResource(R.string.station_list_watch_saved)
     val watchNotSavedLabel = stringResource(R.string.station_list_watch_not_saved)
-    val watchActionLabel = stringResource(R.string.station_list_watch_action)
+    val watchActionLabel = stringResource(if (watched) R.string.station_list_unsave else R.string.station_list_watch_action, name)
 
     IconButton(
         modifier = Modifier
@@ -239,12 +211,7 @@ private fun WatchToggleButton(watched: Boolean, onClick: () -> Unit) {
             },
         onClick = onClick,
     ) {
-        Icon(
-            imageVector = if (watched) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder,
-            contentDescription = null,
-            modifier = Modifier.size(26.dp),
-            tint = iconTint.value,
-        )
+        DriveBookmark(watched)
     }
 }
 
