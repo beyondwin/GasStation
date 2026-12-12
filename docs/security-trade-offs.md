@@ -1,43 +1,38 @@
 # 보안
 
-각 항목은 지금 선택, 한계, 언제 바꿀지다.
+`prod`의 기본 설정은 오피넷(Opinet)에 직접 연결하는 `direct`다. 직접 연결과 프록시 연결은 API 키를 보관하는 곳과 검색 좌표를 보내는 곳이 다르다.
 
 ## API 키
 
-**지금:** direct `prod` Opinet 키는 Gradle property `opinet.apikey`로 들어가 `BuildConfig.OPINET_API_KEY`가 된다.
+| 연결 방식 | 앱에서 보내는 정보 | 키 관리 |
+| --- | --- | --- |
+| `direct` | 오피넷에 API 키, 변환한 좌표, 반경, 유종, 정렬 조건을 보낸다. | 앱을 시작할 때 `ProdSecretsStartupHook`이 키를 확인한다. |
+| `proxy` | 프록시 서버에 위도·경도, 반경, 유종을 보낸다. | 서버가 오피넷 키를 관리한다. 앱은 키 없이 실행할 수 있다. |
 
-**한계:** APK를 열면 키를 꺼낼 수 있다. 서버 비밀이 아니다.
+**프록시용 APK를 빌드할 때도 `opinet.apikey`를 빌드 환경에서 빼야 한다.** [앱 빌드 설정](../app/build.gradle.kts)은 연결 방식과 관계없이 `prod`에 전달된 키를 `BuildConfig.OPINET_API_KEY`에 넣는다. APK에 포함된 키는 다른 사람이 추출해 API 호출 한도를 소진할 수 있다. `demo`는 이 필드에 빈 문자열을 쓴다.
 
-**왜 이렇게:** Open API는 공개 가격 데이터다. 유출 피해는 quota 소진 정도다.
+프록시를 사용하려면 서버를 별도로 준비하고 `gasstation.stationEndpointMode=proxy`와 `gasstation.proxyBaseUrl`을 함께 지정한다. [NetworkModule](../core/network/src/main/kotlin/com/gasstation/core/network/di/NetworkModule.kt)은 HTTP 또는 HTTPS 절대 URL을 받는다. 호스트만 입력하면 경로를 `/`로 채운다. 경로를 직접 입력할 때는 끝에 `/`를 붙인다. 배포용 서버에는 HTTPS를 사용한다.
 
-**바꿀 때:** 공개 배포, quota 비용, 민감 데이터가 생기면 backend proxy + key restriction + quota monitoring으로 간다.
-
-Android는 `gasstation.stationEndpointMode=proxy`와 `gasstation.proxyBaseUrl`로 proxy를 고를 수 있다. 기본은 direct다. proxy 모드는 Opinet 키 없이 시작하며 서버가 upstream 인증을 맡는다. proxy 서버는 아직 기본 배포되지 않는다. URL은 절대 http(s)여야 한다. host만 있는 URL은 `/`로 정규화되며, 경로가 있으면 `/`로 끝나야 한다. 자세한 조건은 [ADR](adr/2026-05-18-backend-proxy-escalation.md)이다.
+배포 대상을 넓히거나 앱 업데이트 없이 키를 교체해야 할 때, 호출량 제한과 모니터링이 필요할 때는 [프록시 전환 기준](adr/2026-05-18-backend-proxy-escalation.md)을 따른다.
 
 ## Cleartext HTTP
 
-**지금:** `www.opinet.co.kr`에만 HTTP를 연다.
+[네트워크 보안 설정](../app/src/main/res/xml/network_security_config.xml)에서 평문 HTTP를 명시적으로 허용한 호스트는 `www.opinet.co.kr`뿐이다. 하위 도메인은 제외한다.
 
-**한계:** 그 도메인은 중간자 공격에 노출될 수 있다.
-
-**왜 이렇게:** Opinet Open API가 HTTPS를 안 준다. 응답은 공개 가격이고 인증 토큰이 없다.
-
-**바꿀 때:** Opinet이 HTTPS를 주면 예외를 바로 뺀다.
+`direct`에서는 [오피넷 요청](../core/network/src/main/kotlin/com/gasstation/core/network/service/OpinetService.kt)의 URL에 키와 검색 좌표가 들어간다. HTTP로 전송할 때 이 값이 노출되거나 응답이 변조될 수 있다. 직접 연결 주소를 HTTPS로 바꿀 때는 이 예외도 삭제한다.
 
 ## Android Backup
 
-**지금:** `android:allowBackup="false"`.
-
-로컬 캐시, 관심, 설정이 cloud backup으로 나가지 않는다. 복원된 stale 캐시보다 다시 받아오는 편이 낫다.
+[앱 매니페스트](../app/src/main/AndroidManifest.xml)에 `android:allowBackup="false"`를 지정했다. 검색 캐시, 관심 주유소, 사용자 설정은 Android 클라우드 백업에서 제외한다.
 
 ## Certificate pinning
 
-**지금:** 쓰지 않는다. 유지 비용이 현재 위험보다 크다. 민감 데이터가 생기면 검토한다.
+현재는 인증서 고정을 사용하지 않는다. 전송하는 정보가 더 민감해지면 인증서 교체와 앱 업데이트에 드는 비용을 함께 검토한다.
 
 ## CrashReporter
 
-계약은 `core:observability`에 두고, 구현은 `app`이 flavor별로 붙인다. 지금 prod는 Logcat이다. 원격 리포터를 넣으면 수집 항목을 이 문서와 개인정보 처리방침에 적는다.
+`core:observability`가 오류 보고 인터페이스를 정의하고 `app`이 빌드별 구현을 연결한다. `prod`의 `LogcatCrashReporter`는 Timber로 예외와 부가 정보를 기록한다. `App.onCreate()`는 디버그 빌드에서만 `DebugTree`를 등록한다. 원격 오류 수집을 도입할 때는 수집 항목을 이 문서와 개인정보 처리방침에 명시한다.
 
 ## 빌드 입력
 
-빌드 입력 검증은 검토한 action SHA, wrapper checksum, Temurin archive, SDK identity를 확인한다. Maven dependency는 고정 버전과 repository를 검사하지만 artifact별 SHA 목록은 운영하지 않는다. 이 검증은 publisher 서명이나 취약점 스캔을 대신하지 않는다. 절차는 [Build Input Provenance](runbooks/build-input-provenance.md)다.
+CI에서는 GitHub Actions의 커밋 SHA, Gradle Wrapper 체크섬, Temurin 압축 파일과 Android SDK 버전을 확인한다. Maven 의존성은 버전과 저장소를 검사한다. 개별 파일의 SHA 대조, 배포자 서명 검증, 취약점 검사는 이 절차에 포함되지 않는다. 자세한 검사 항목과 갱신 방법은 [빌드 입력 검증 절차](runbooks/build-input-provenance.md)에 있다.

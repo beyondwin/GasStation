@@ -1,70 +1,67 @@
 # 오프라인 전략
 
-마지막 성공 스냅샷을 버리지 않는다. 실패와 빈 결과를 구분한 채 계속 보여준다. 구현은 `DefaultStationRepository`와 `core:database`다. 스냅샷·오래됨은 [아키텍처 쉬운 말](architecture.md#쉬운-말)을 본다.
+주변 검색이 실패해도 같은 조건으로 마지막에 받아 둔 결과는 그대로 보여준다. 검색에 성공했지만 주유소가 한 곳도 없었다면 그 사실도 저장한다. `StationSearchResult.hasCachedSnapshot`으로 이전에 검색에 성공한 적이 있는지 확인한다.
 
-## 답
+## 새로고침이 실패하면
 
-| 질문 | 답 |
+| 마지막 검색 결과 | 새로고침 실패 시 화면 |
 | --- | --- |
-| 네트워크가 실패하면 목록을 비우나 | 아니요. 기존 스냅샷을 유지한다 |
-| 0건이면 실패인가 | 아니요. 성공한 빈 결과도 마커로 남긴다 |
-| stale 기준은 | 아래 계약의 `freshness` |
-| 오래된 캐시는 언제 지우나 | refresh 성공 후 7일보다 오래된 행과 마커 |
-| 가격 변화는 | `station_price_history` 최신 이력 |
-| 관심은 현재 목록에 없으면 사라지나 | 아니요. 저장 identity를 유지하고 가격 없음을 보여준다 |
+| 아직 성공한 적이 없거나 캐시가 만료되어 삭제됨 | 오류 화면에서 다시 시도할 수 있다. |
+| 검색에 성공했지만 결과가 0건 | 빈 목록을 유지하고 갱신 실패를 알린다. |
+| 주유소를 한 곳 이상 찾음 | 이전 목록에 현재 브랜드 필터와 정렬을 적용하고 갱신 실패를 알린다. |
+
+위치 권한이 없거나 기기 위치가 꺼져 있으면 먼저 [위치 안내](state-model.md#목록-런타임)를 표시한다.
 
 ## 저장
 
-| 테이블 | 역할 |
+| Room 테이블 | 저장하는 내용 |
 | --- | --- |
-| `station_cache` | 버킷의 최신 주유소 행 |
-| `station_cache_snapshot` | 그 버킷의 마지막 성공 시각 마커 |
-| `station_price_history` | 주유소/유종별 최근 가격 |
-| `watched_station` | 저장한 관심 항목 |
-
-마커가 없으면 성공한 0건과 캐시 없음을 구분하기 어렵다.
+| `station_cache` | 검색 조건별로 마지막에 받은 주유소 목록 |
+| `station_cache_snapshot` | 검색에 성공한 시각. 결과가 0건이어도 이 기록을 남긴다. |
+| `station_price_history` | 주유소와 유종별로 최근에 확인한 가격 10건 |
+| `watched_station` | 관심 주유소의 ID, 이름, 브랜드, 좌표, 저장 시각 |
 
 ## 캐시 키
 
-`StationQueryCacheKey`는 위치 버킷, 반경, 유종만 넣는다. 버킷은 250m다. 브랜드, 정렬, 지도 앱은 키에 없다. 읽기 모델에서 적용한다.
+`StationQueryCacheKey`는 위치를 250m 단위로 나눈 구역(버킷), 검색 반경, 유종으로 구성한다. 예를 들어 같은 위치에서 휘발유를 검색할 때 거리순을 가격순으로 바꾸더라도 같은 캐시를 쓴다.
 
-목록의 active query에는 브랜드와 정렬도 들어간다. 좌표가 있는 상태에서 조건이 바뀌면 refresh를 다시 요청한다. 기존 스냅샷은 바로 다시 쓸 수 있고, 원격 성공 시 같은 버킷이 최신으로 바뀐다.
+브랜드나 정렬을 바꾸면 `StationQuery`가 달라져 다시 조회한다. 응답을 기다리는 동안 `StationSearchResultAssembler`가 기존 목록에 새 조건을 적용한다. 거리는 현재 좌표에서 다시 계산한다. 길찾기 앱 선택은 검색에 영향을 주지 않는다.
 
 ## 관찰
 
-invalidation마다 마커와 `stationId ASC`로 정렬한 행을 **하나의 Room transaction** 안에서 읽어 `StationBucketSnapshot` 하나만 내보낸다. 두 DAO Flow를 `combine`하지 않는다.
+캐시가 바뀔 때마다 `RoomStationBucketSnapshotObserver`는 성공 시각을 담은 마커와 주유소 행을 하나의 Room transaction 안에서 읽는다. 두 시점의 데이터가 섞이지 않도록 `StationBucketSnapshot` 하나로 전달한다.
 
-마커 없음: `stations` 빈 목록, `hasCachedSnapshot = false`. 보여줄 캐시가 없다. 마커가 없으면 관찰자는 행을 빈 목록으로 정규화한다.
+- 마커가 없으면 관찰자는 행을 빈 목록으로 정규화한다. 남아 있는 행은 화면에 표시하지 않는다. 이때 `hasCachedSnapshot`은 `false`다.
+- 마커만 있으면 `hasCachedSnapshot`이 `true`인 빈 목록을 반환한다.
+- 마커와 행이 모두 있으면 주유소 ID 오름차순(`stationId ASC`)으로 읽고 관심 여부와 가격 변동을 덧붙인다. 좌표나 가격이 유효하지 않은 행은 제외한다.
 
-마커만 있고 행 0건: `hasCachedSnapshot = true`. 성공한 빈 결과다. 전면 오류가 아니다.
+## 가격을 마지막으로 확인한 시각
 
-행이 있으면 watch와 가격 히스토리를 붙인다. 브랜드·정렬은 클라이언트에서 적용한다. 좌표나 가격이 잘못된 행은 목록에서 빠진다.
+`StationCachePolicy`는 마지막 갱신 후 5분까지는 `Fresh`로, 5분이 넘으면 `Stale`로 분류한다. 오래된 결과도 화면에 남기고 마지막 갱신 시각을 함께 표시한다.
 
-## stale
-
-`StationCachePolicy`가 아래 계약의 `freshness`로 `Fresh`/`Stale`을 나눈다. stale이라고 결과를 버리지 않는다. UI는 배너와 마지막 갱신 시각을 보여준다.
+`StationFreshnessTicker`가 스냅샷마다 경과 시간을 확인하므로 데이터베이스에 변화가 없어도 표시가 바뀐다. 결과가 0건이어도 마찬가지다. 이때 관심 목록이나 가격 이력을 다시 구독할 필요는 없다.
 
 ## 성공한 새로고침
 
-같은 키에서는 가장 나중에 시작한 generation만 저장에 들어간다. 승인된 generation에서만 `fetchedAt`은 guarded write 안에서, entity 생성과 transaction 직전에 잡는다.
+같은 캐시 키로 요청이 겹치면 `LatestRefreshGate`가 가장 최근 요청에만 저장을 허용한다. `fetchedAt`은 guarded write 안에서, 즉 저장이 허용된 뒤 데이터베이스에 쓸 행을 만들기 직전에 기록한다. 서로 다른 키의 요청은 독립적으로 처리한다.
 
-1. 기존 `station_cache` 행 삭제
-2. 새 스냅샷 행 저장
-3. 마커 갱신
-4. 가격 히스토리 추가
-5. 주유소/유종별 최신 10건으로 자르기
-6. 7일보다 오래된 행·마커 정리
-7. `StationEvent.SearchRefreshed`
+`DefaultStationRepository`는 다음 작업을 한 트랜잭션으로 처리한다.
 
-실패한 refresh는 기존 캐시를 지우지 않는다. participant tombstone은 모든 generation이 끝날 때까지 남고, opaque entry identity가 replacement entry에 대한 stale ticket의 ABA 재사용을 막는다.
+1. 해당 키의 기존 주유소 행을 새 결과로 교체하고 성공 시각을 갱신한다.
+2. 가격 이력을 추가하고 주유소·유종별로 최근 10건만 남긴다.
+3. 7일보다 오래된 캐시 행과 마커를 삭제한다.
+
+저장이 끝나면 `StationEvent.SearchRefreshed`를 기록한다. 같은 키의 요청이 모두 끝날 때까지는 종료 표시(tombstone)를 남겨 둔다. 나중에 같은 번호를 다시 발급했을 때 이전 요청과 새 요청을 혼동하는 문제(ABA)를 막기 위해 번호를 발급한 객체까지 대조한다.
 
 ## 실패한 새로고침
 
-실패 종류는 `InvalidPayload`, `Timeout`, `Network`, `Http(statusCode)`, `Unknown`이다. 명시적인 빈 배열은 성공이다. proxy 응답에 `stations`가 없거나 `null`이면 `InvalidPayload`로 처리해 기존 캐시를 유지한다. 요청 유종과 같지 않은 proxy 행은 거부한다. 재시도 횟수와 HTTP 범위는 아래 계약의 `retry`다. 늦은 generation은 조용히 끝난다. 기존 스냅샷은 남는다.
+`StationRetryPolicy`는 시간 초과(`Timeout`), 통신 오류(`Network`), HTTP 408·429·500~599 응답에 한해 500ms 뒤 한 번 더 요청한다. 잘못된 응답(`InvalidPayload`)이나 알 수 없는 오류(`Unknown`)에는 자동으로 재시도하지 않는다. 같은 캐시 키로 새 요청이 시작되면 이전 요청은 재시도나 오류 보고 없이 종료한다.
+
+프록시가 `stations: []`를 반환하면 검색에 성공한 것으로 보고 이전 목록을 비운다. 반대로 `stations`가 없거나 `null`이면 이전 목록을 유지한다. 요청 유종과 같지 않은 proxy 행은 거부한다. 유종이 다르거나 필수 값이 잘못된 항목을 제외한 뒤 한 건도 남지 않으면 `InvalidPayload`로 처리한다.
 
 ## 기계 판독 정책 계약
 
-[`station-data-policy.json`](station-data-policy.json)과 이 block은 같은 값이어야 한다.
+아래 JSON은 [station-data-policy.json](station-data-policy.json)과 같은 값으로 유지한다.
 
 <!-- station-data-policy:start -->
 ```json
@@ -129,33 +126,28 @@ invalidation마다 마커와 `stationId ASC`로 정렬한 행을 **하나의 Roo
 
 ## 마이그레이션 검증 기록
 
-실행 여부는 정책 상수가 아니다. 위 구조화 계약은 이 절을 검증 기록의 단일 소유자로 가리키며, 기기 연결 여부를 고정 boolean으로 저장하지 않는다.
+2026-10-28에 API 37 / arm64-v8a 에뮬레이터에서 [로컬 기기 모드](verification-matrix.md#기기-기반-ui-확인)로 `:core:database:connectedDebugAndroidTest`를 실행했다. `GasStationDatabaseMigrationInstrumentedTest` 7개가 모두 통과했다. 결과 경로는 `core/database/build/outputs/androidTest-results/connected/debug/`다.
 
-2026-10-28에 API 37 / arm64-v8a 에뮬레이터에서 `GasStationDatabaseMigrationInstrumentedTest` 7개가 실패·skip 없이 통과했다. 실행은 [검증 매트릭스의 로컬 기기 모드](verification-matrix.md#기기-기반-ui-확인)와 `:core:database:connectedDebugAndroidTest`를 사용했다. 결과는 `core/database/build/outputs/androidTest-results/connected/debug/`에 남는다. host Robolectric migration 6개, instrumented 컴파일, schema 1–5 packaged asset 대조도 통과했다. 이 기록은 해당 로컬 실행이며 canonical API 24/28/36 lane 또는 물리 기기 증거가 아니다.
+Robolectric 마이그레이션 테스트 6개와 기기 테스트 코드 컴파일도 통과했고, 패키지에 포함된 스키마 1~5를 원본과 대조했다. 정규 API 24·28·36 환경과 실기기는 이 기록의 범위에서 제외한다.
 
- 마이그레이션 3→4는 같은 버킷 안의 갱신 시각이 일치하는 캐시만 마커로 복원한다. 시각이 섞인 버킷은 캐시만 비우고 관심 항목·가격 이력은 보존한다. schema 버전과 내보낸 1–5 JSON은 바뀌지 않는다.
+3→4 마이그레이션은 같은 버킷의 갱신 시각이 모두 일치할 때만 마커를 복원한다. 시각이 섞여 있으면 해당 버킷의 캐시만 비우고 관심 주유소와 가격 이력은 보존한다.
 
 ## 관심 fallback
 
-1. `watched_station`을 저장 시각 순으로 읽는다.
-2. 선택 유종의 최신 캐시가 있으면 그 가격을 쓴다.
-3. 없으면 같은 유종 히스토리와 저장 좌표/브랜드/이름을 쓴다.
-4. 둘 다 없어도 행을 남기고 `선택 유종 가격 없음`을 보여준다.
+관심 목록은 `watched_station`에서 시작한다. 저장 시각이 최근인 순서로 읽고, 같은 시각에 저장한 곳은 주유소 ID 오름차순(`stationId ASC`)으로 표시한다. 주변 검색의 반경·브랜드·정렬은 적용하지 않는다.
 
-반경, 브랜드, Nearby 정렬은 관심 query에 없다.
+1. 선택한 유종의 최신 캐시에 유효한 가격이 있으면 그 값을 쓴다.
+2. 캐시에서 가격을 찾지 못하면 같은 유종의 최근 가격 이력을 확인한다.
+3. 둘 다 없으면 가격 자리에는 **가격 정보 없음**, 확인 시각 자리에는 **선택한 유종의 기록이 없어요**를 표시한다. 이 주유소는 평균 계산에서 제외한다.
+
+거리 계산에는 유효한 캐시 좌표를 우선 사용하고, 없으면 관심 목록에 저장한 좌표를 쓴다. 저장한 좌표 자체가 잘못된 행은 제외한다.
 
 ## demo / prod
 
-| 경로 | 하는 일 |
-| --- | --- |
-| `demo` | 시작 때 seed JSON을 DB에 다시 넣는다 |
-| `prod` | 실제 위치와 Opinet 결과를 같은 규칙으로 저장한다 |
-
-`demo`는 가짜 화면이 아니다. 같은 캐시 규칙을 고정 데이터로 보여준다.
+두 빌드 모두 같은 캐시와 가격 비교 규칙을 쓴다. `demo`는 앱 프로세스를 시작할 때마다 캐시와 가격 이력을 시드 파일로 다시 채우고 관심 목록과 설정을 초기화한다. `prod`는 이전에 저장한 데이터를 유지하고 오피넷이나 프록시 서버에서 새 가격을 가져온다.
 
 ## 운영
 
-- direct `prod` 검색과 demo seed 생성은 `opinet.apikey`를 쓴다. proxy 모드는 앱에 Opinet 키 없이 서버에 조회한다.
-- `CrashReporter.recordNonFatalSafely`는 원래 오류를 바꾸지 않는다. cancellation과 fatal Error는 삼키지 않는다.
-- Room schema는 `exportSchema = true`다. 현재 버전은 계약의 `schema`가 맞는다. connected device가 없으면 실행했다고 쓰지 않는다.
-- "캐시 있음"은 `fetchedAt != null`이 아니라 `hasCachedSnapshot`이다.
+- 오피넷 직접 연결과 데모 시드 생성에는 `opinet.apikey`가 필요하다. 프록시를 쓸 때는 [API 키 관리 방법](security-trade-offs.md#api-키)을 따른다.
+- `CrashReporter.recordNonFatalSafely`는 보고 중에 예외가 나도 원래 오류를 유지한다. 코루틴 취소와 치명적인 `Error`는 호출자에게 전달한다.
+- Room은 `exportSchema = true`로 스키마를 내보낸다. 버전별 정보는 위 JSON의 `schema` 항목에 있다.

@@ -1,11 +1,10 @@
-# Compose metrics 이력
+# Compose 컴파일러 보고서
 
-특정 시점의 compiler stability 요약이다. 파일 이름이 지금 성능 완료를 뜻하지 않는다.
+2026년 5월 11일에 Compose 컴파일러가 클래스와 함수의 안정성을 어떻게 판단했는지 모듈별로 기록했다. 실제 기기에서 측정한 시작 시간과 스크롤 성능은 [성능 문서](../performance.md)에서 확인할 수 있다.
 
-지금 UI는 코드와 [아키텍처](../architecture.md)다. 사용자 성능 숫자는 [성능](../performance.md)의 물리 기기 결과다.
+- [공통 디자인 시스템](core-designsystem.md)
+- [주변](feature-station-list.md)
+- [관심](feature-watchlist.md)
+- [설정](feature-settings.md)
 
-- [design system](core-designsystem.md)
-- [station-list](feature-station-list.md)
-- [settings](feature-settings.md)
-- [watchlist](feature-watchlist.md)
-- [문서 허브](../README.md)
+[개발 문서로 돌아가기](../README.md)
