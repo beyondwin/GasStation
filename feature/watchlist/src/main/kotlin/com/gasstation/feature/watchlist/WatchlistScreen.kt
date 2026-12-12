@@ -1,5 +1,6 @@
 package com.gasstation.feature.watchlist
 
+import android.content.res.Resources
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -31,7 +32,10 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.luminance
@@ -54,6 +58,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import com.gasstation.core.designsystem.ColorSupportInfo
 import com.gasstation.core.designsystem.ColorSupportInfoOnDark
 import com.gasstation.core.designsystem.ColorYellow
@@ -68,6 +75,13 @@ import com.gasstation.core.designsystem.component.driveEdge
 import com.gasstation.core.designsystem.gasStationFuelTypeLabel
 import com.gasstation.core.designsystem.gasStationPriceDigits
 import com.gasstation.core.model.MoneyWon
+import kotlinx.coroutines.delay
+import java.time.Clock
+import java.time.Duration
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.time.temporal.ChronoUnit
 import com.gasstation.core.designsystem.R as DesignR
 
 @Composable
@@ -411,4 +425,46 @@ private fun PriceDelta(station: WatchlistItemUiModel, modifier: Modifier = Modif
         },
         style = GasStationTheme.typography.chip.copy(fontSize = 13.sp, lineHeight = 18.sp),
     )
+}
+
+internal val LocalWatchlistClock = staticCompositionLocalOf { Clock.systemDefaultZone() }
+
+// One foreground timer for the list. Reading the clock never requests new prices.
+@Composable
+private fun watchlistNow(latest: Instant): Instant {
+    val clock = LocalWatchlistClock.current
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val now by produceState(clock.instant(), lifecycle, clock, latest) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while (true) {
+                value = clock.instant()
+                val elapsed = Duration.between(latest, value).toMillis().coerceAtLeast(0)
+                delay(60_000L - elapsed % 60_000L)
+            }
+        }
+    }
+    return now
+}
+
+internal fun Resources.checkAge(seen: Instant, now: Instant, zone: ZoneId = ZoneId.systemDefault()): String {
+    val minutes = Duration.between(seen, now).toMinutes()
+    val date = seen.atZone(zone).toLocalDate()
+    val today = now.atZone(zone).toLocalDate()
+    val days = ChronoUnit.DAYS.between(date, today)
+    return when {
+        minutes < 1 -> getString(R.string.watchlist_just_now)
+
+        minutes < 60 -> getQuantityString(R.plurals.watchlist_minutes_ago, minutes.toInt(), minutes.toInt())
+
+        minutes < 1440 -> {
+            val hours = (minutes / 60).toInt()
+            getQuantityString(R.plurals.watchlist_hours_ago, hours, hours)
+        }
+
+        days == 1L -> getString(R.string.watchlist_yesterday)
+
+        days < 7 -> getQuantityString(R.plurals.watchlist_days_ago, days.toInt(), days.toInt())
+
+        else -> date.format(DateTimeFormatter.ofPattern(if (date.year == today.year) "M/d" else "yyyy/M/d"))
+    }
 }
