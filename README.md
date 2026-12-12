@@ -7,7 +7,7 @@
 
 가까운 주유소의 **리터당 가격과 거리**를 나란히 비교하는 Android 앱이다. 자주 가는 곳은 북마크로 저장하고, 주변 목록에서 주유소를 누르면 티맵·카카오맵·네이버지도 중 선택한 앱으로 목적지를 보낸다.
 
-[APK 받기](https://github.com/beyondwin/GasStation/releases) · [실행](#실행) · [디자인 PDF](docs/design-assets/drive/GasStation-Design.pdf) · [구현과 검증](docs/design-assets/drive/PROGRESS.md)
+[APK 받기](https://github.com/beyondwin/GasStation/releases) · [실행](#실행) · [디자인 시안 보기](https://gasstation-demo.vercel.app/) · [디자인 PDF](docs/design-assets/drive/GasStation-Design.pdf) · [구현과 검증](docs/design-assets/drive/PROGRESS.md)
 
 ## 미리보기
 
@@ -28,7 +28,7 @@
 <details>
 <summary>시안과 Android 데모에서 같은 흐름 확인하기</summary>
 
-1. 저장소를 내려받아 [index.html](docs/design-assets/drive/index.html)을 브라우저로 연다. ‘직접 써보기’는 가격순과 관심 5곳으로 시작한다. 권한과 지도 실행은 화면에서만 재현한다.
+1. [디자인 시안](https://gasstation-demo.vercel.app/)에서 ‘직접 써보기’를 누르면 가격순과 관심 5곳으로 시작한다. 오프라인에서는 저장소의 [index.html](docs/design-assets/drive/index.html)을 브라우저로 연다. 권한과 지도 실행은 화면에서만 재현한다.
 2. 새로 설치한 `demo`에서 위치 권한을 허용하면 강남역 주변 목록이 나온다. 데모 화면에는 정규화한 주소인 ‘서울특별시 역삼동’이 표시된다. 처음에는 휘발유·3km·전체 브랜드·거리순이며 관심 목록은 비어 있다.
 3. 가격순으로 바꾸면 첫 가격이 1,987원에서 1,968원으로 바뀐다. 상위 3곳을 저장하고 경유로 바꾸면 관심 목록에 3곳이 남고, 경유 기록이 없는 한 곳은 평균에서 빠진다.
 4. 주변에서 LPG와 GS칼텍스를 선택한 뒤 ‘조건 초기화’를 누르면 36곳이 돌아온다. 정렬과 저장 목록은 그대로다. `demo` 프로세스를 완전히 종료하고 다시 시작하면 기본 설정과 빈 관심 목록으로 돌아간다.
