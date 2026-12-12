@@ -4,7 +4,7 @@
 
 ## 2026년 12월 13일 · Android 17
 
-360×800dp에서 [거리순 요약](evidence/current/near.webp), [가격순 관심 다섯 곳](evidence/current/sorted.webp), [야간](evidence/current/night.webp)을 촬영했다. [글자 200%](evidence/current/large.webp)에서는 주유소 그림을 숨기고 최저가 행 이동과 주유량을 표시하며 브랜드를 다음 줄에 둔다.
+360×800dp에서 [거리순 요약](evidence/current/near.webp), [가격순 관심 다섯 곳](evidence/current/sorted.webp), [야간](evidence/current/night.webp)을 촬영했다. [글자 200%](evidence/current/large.webp)에서는 주유소 그림을 숨기고 최저가 행 이동과 주유량을 표시하며 브랜드를 다음 줄에 둔다. 관심 요약은 작은 화면에서도 위아래 8dp를 비운다. [기본 실행 취소](../../../feature/watchlist/src/test/snapshots/watchlist-undo.png)와 [야간 200%](../../../feature/watchlist/src/test/snapshots/watchlist-undo-large-dark.png)에서 안내와 버튼 배치를 비교할 수 있다.
 
 ## 12월 12일 개편 당시 자료
 

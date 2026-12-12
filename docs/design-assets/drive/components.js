@@ -30,11 +30,11 @@ const mark = `<svg class="mark" viewBox="18 13 72 84" fill="currentColor" fill-r
 const wordmark = `<span class="wordmark">${mark}<b>주유주유소</b></span>`
 const statusBar = `<div class="status" aria-hidden="true"><b>17:45</b><i></i><svg width="54" height="16" viewBox="0 0 54 16" fill="currentColor"><path d="M1 5Q9-1 17 5L9 15ZM20 14 32 2v12ZM40 3h3V1h5v2h3v12H40Z"/></svg></div>`
 const catalog = {
-  radius:['검색 반경','현재 위치에서 몇 km까지 찾을까요?',['3km','4km','5km']],
-  fuel:['유종','주변과 관심 주유소에서 같은 유종의 가격을 비교해요.',['휘발유','경유','고급휘발유','등유','LPG']],
-  brand:['주유소 브랜드','주변에서 보고 싶은 브랜드를 하나 고르세요.',['전체','SK에너지','GS칼텍스','현대오일뱅크','S-OIL','알뜰','E1','SK가스','자가상표']],
-  sort:['정렬 기준','주변 주유소를 어떤 순서로 보여드릴까요?',['거리순','가격순']],
-  map:['길찾기 앱','주변이나 관심 목록에서 주유소를 누르면 이 앱으로 길을 안내해요.',['티맵','카카오맵','네이버지도']]
+  radius:['검색 반경','몇 km까지 찾을까요?',['3km','4km','5km']],
+  fuel:['유종','주변과 관심에 함께 적용돼요.',['휘발유','경유','고급휘발유','등유','LPG']],
+  brand:['주유소 브랜드','주변에 표시할 브랜드를 고르세요.',['전체','SK에너지','GS칼텍스','현대오일뱅크','S-OIL','알뜰','E1','SK가스','자가상표']],
+  sort:['정렬 기준','주변 목록의 순서를 정하세요.',['거리순','가격순']],
+  map:['길찾기 앱','주유소를 누르면 이 앱이 열려요.',['티맵','카카오맵','네이버지도']]
 }
 const brands = ['ALL','SKE','GSC','HDO','SOL','RTX','E1G','SKG','ETC']
 const fuels = ['GASOLINE','DIESEL','PREMIUM_GASOLINE','KEROSENE','LPG']
@@ -73,7 +73,7 @@ function stationRow(i,s,watch=false) {
       <span class="metrics">
         <span class="priced">${i.value?price(i.value)+delta(i.change):'<strong>가격 정보 없음</strong>'}</span>
         <span class="stationName">${i.name}</span>
-        ${watch?`<span class="seen">${i.value?'4월 18일 17:45 확인':'선택한 유종의 기록이 없어요'}</span>`:''}
+        ${watch&&i.value?'<span class="seen">4월 18일 17:45 불러옴</span>':''}
       </span>
       ${s.located?`<span class="distance">${watch?'':icon('route',14,true)}${(i.meters/1000).toFixed(1)}km</span>`:''}
     </button>

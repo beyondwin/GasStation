@@ -7,7 +7,7 @@
 
 가까운 주유소의 리터당 가격과 거리를 비교하고, 자주 가는 곳은 관심 목록에 저장하세요. 주변이나 관심에서 주유소를 누르면 미리 선택한 티맵, 카카오맵 또는 네이버지도로 목적지를 보냅니다.
 
-[APK 받기](https://github.com/beyondwin/GasStation/releases) · [웹에서 체험하기](https://gasstation-demo.vercel.app/) · [화면 안내서 PDF](docs/design-assets/drive/GasStation-Guide.pdf) · [개발 문서](docs/README.md)
+[공개된 APK 받기](https://github.com/beyondwin/GasStation/releases) · [웹에서 체험하기](https://gasstation-demo.vercel.app/) · [화면 안내서 PDF](docs/design-assets/drive/GasStation-Guide.pdf) · [개발 문서](docs/README.md)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.4.10-7F52FF.svg?logo=kotlin)](https://kotlinlang.org)
@@ -16,7 +16,7 @@
 
 최저가 요약을 누르면 정렬을 유지한 채 해당 주유소로 이동합니다. 주유량을 눌러 20·40·60L를 바꾸면 목록 평균과의 차액을 볼 수 있습니다. 이동 비용은 제외합니다.
 
-위치 권한 없이도 관심 탭에서 저장한 곳과 가격을 볼 수 있습니다. 저장순과 가격순을 전환하고, 잘못 해제했다면 **실행 취소**를 누르세요. 선택한 유종의 가격이 없는 곳은 평균에서만 빠집니다.
+위치 권한 없이도 관심 탭에서 저장한 곳과 가격을 볼 수 있습니다. 저장순과 가격순을 전환하고, 잘못 해제했다면 **실행 취소**를 누르세요. [경유 가격이 5곳 중 4곳에만 있으면](docs/design-assets/drive/evidence/current/diesel.webp) 네 곳의 평균을 보여 주고 다섯 곳 모두 목록에 남깁니다.
 
 ## 미리보기
 
@@ -79,4 +79,4 @@ Kotlin과 Jetpack Compose로 만든 앱입니다. [18개 모듈][18-module] 중 
 
 ## 버전
 
-[앱 빌드 설정](app/build.gradle.kts)의 버전은 `1.6.0` (`versionCode` 12)입니다. [이번 버전의 변경 사항](docs/release-notes/2026-12-13-v1.6.0.md)에서 가격 비교와 관심 목록 사용법을 확인하세요. 버전별 변경 내역은 [릴리스 노트](docs/release-notes/README.md)에서 확인하세요.
+[앱 빌드 설정](app/build.gradle.kts)의 버전은 `1.6.0` (`versionCode` 12)입니다. 현재 개발 중인 버전으로, 공개 APK는 [v1.5.0](https://github.com/beyondwin/GasStation/releases/tag/v1.5.0)입니다. [변경 사항](docs/release-notes/2026-12-13-v1.6.0.md)에서 가격 비교와 관심 목록 사용법을 확인하세요. 버전별 변경 내역은 [릴리스 노트](docs/release-notes/README.md)에서 확인하세요.
