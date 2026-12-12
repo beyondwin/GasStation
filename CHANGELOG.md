@@ -25,7 +25,7 @@
 ### 문서
 
 - [개발 문서](docs/README.md)에서 앱 실행 방법, 기능별 코드 위치, 검증 명령을 찾을 수 있습니다.
-- [시안과 앱 화면 비교](docs/design-assets/drive/EVIDENCE.md)와 [에뮬레이터 조작 기록](docs/design-assets/drive/WALKTHROUGH.md)을 추가했습니다.
+- [시안과 앱 화면 비교](https://gasstation-demo.vercel.app/reports/compare.html)와 [에뮬레이터 조작 기록](https://gasstation-demo.vercel.app/reports)을 추가했습니다.
 
 ## 1.5.0 - 2026-08-29
 

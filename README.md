@@ -16,6 +16,8 @@
 
 ## 미리보기
 
+[Android 데모 영상 39초](https://gasstation-demo.vercel.app/reports/walkthrough.mp4) · [에뮬레이터 조작 기록 96장](https://gasstation-demo.vercel.app/reports)
+
 <picture>
   <source media="(max-width: 600px)" srcset="docs/readme-assets/drive-preview-mobile.png">
   <img width="100%" src="docs/readme-assets/drive-preview.png" alt="주변 주유소의 최저가와 거리 비교, 원하는 브랜드 선택, 관심 주유소 다섯 곳의 가격과 확인 시각">

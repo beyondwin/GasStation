@@ -1,6 +1,6 @@
 # 화면 폭과 글자 크기별 대조
 
-[44개 상태 비교](EVIDENCE.md) · [검증 일지](PROGRESS.md) · [디자인 기준](DESIGN.md)
+[44개 상태 비교](https://gasstation-demo.vercel.app/reports/compare.html) · [검증 일지](PROGRESS.md) · [디자인 기준](DESIGN.md)
 
 Android API 37 에뮬레이터에서 demo 앱을 실행해 캡처한 43개 화면을 모았다. 한국어 화면은 왼쪽부터 **주간 100%, 야간 100%, 주간 200%, 야간 200%** 순서다. 각 이미지를 열어 같은 행을 가로로 비교할 수 있다.
 
@@ -13,7 +13,7 @@ Android API 37 에뮬레이터에서 demo 앱을 실행해 캡처한 43개 화�
 
 ## 작은 화면에서 조작하기
 
-위 43장과 별도로 [조작 기록](WALKTHROUGH.md)의 53–62번은 한국어 320dp·글자 200%에서 촬영했다. [주변](evidence/walkthrough/57.webp)에서 브랜드가 둘째 줄로 이동하고 [스크롤한 목록](evidence/walkthrough/62.webp)에서는 이름 아래에 거리가 보인다. [브랜드 선택 창](evidence/walkthrough/59.webp)은 자가상표까지 표시된다. 94–96번은 영어 430dp에서 주변·관심·설정을 차례로 연 장면이다.
+위 43장과 별도로 [조작 기록](https://gasstation-demo.vercel.app/reports#s5)의 53–62번은 한국어 320dp·글자 200%에서 촬영했다. [주변](evidence/walkthrough/57.webp)에서 브랜드가 둘째 줄로 이동하고 [스크롤한 목록](evidence/walkthrough/62.webp)에서는 이름 아래에 거리가 보인다. [브랜드 선택 창](evidence/walkthrough/59.webp)은 자가상표까지 표시된다. [94–96번](https://gasstation-demo.vercel.app/reports#s9)은 영어 430dp에서 주변·관심·설정을 차례로 연 장면이다.
 
 ## 한국어 화면
 

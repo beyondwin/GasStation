@@ -2,10 +2,10 @@
 
 **한눈에 가격, 한 번에 길찾기.** 첫 화면에서 운전자가 가장 싼 곳과 가장 가까운 곳을 비교하고, 원하는 주유소를 한 번 눌러 지도로 보낼 수 있게 한다.
 
-[디자인 기준](DESIGN.md) · [19쪽 시안](GasStation-Design.pdf) · [체험 원본](index.html) · [README](../../../README.md) · [검증 매트릭스](../../verification-matrix.md)
+[디자인 기준](DESIGN.md) · [19쪽 시안](GasStation-Design.pdf) · [시안 체험](https://gasstation-demo.vercel.app/) · [README](../../../README.md) · [검증 매트릭스](../../verification-matrix.md)
 
 - **결정됨** · 2026-12-12 승인한 디자인을 `demo`와 `prod`의 공통 Compose 화면에 적용한다. 이름은 주유주유소로 유지한다.
-- **구현 기록** · 기준 코드는 `5c37a85`다. [8단계 작업 일지](PROGRESS.md), [시안과 구현 44쌍](EVIDENCE.md), [화면 크기와 접근성](LAYOUT.md)에서 결과와 검증 범위를 확인한다.
+- **구현 기록** · 기준 코드는 `5c37a85`다. [8단계 작업 일지](PROGRESS.md), [시안과 구현 44쌍](https://gasstation-demo.vercel.app/reports/compare.html), [화면 크기와 접근성](LAYOUT.md)에서 결과와 검증 범위를 확인한다.
 - **체크 표시** · 구현 항목 기준이다. 운영 API 통신과 외부 지도 실행 등 기기에서 확인할 수 없었던 범위는 일지에 따로 기록했다.
 
 [1. 동작과 기본값](#1-현재-화면과-동작을-기록하고-조건-초기화를-준비한다) · [2. 디자인 시스템](#2-공통-디자인과-자산을-만든다) · [3. 시작과 탐색](#3-아이콘부터-첫-화면-탭까지-연결한다) · [4. 주변](#4-주변-화면에서-가격-비교부터-지도-실행까지-완성한다) · [5. 실패 복구](#5-위치조회저장-실패에서-다음-행동을-보장한다) · [6. 관심](#6-관심-탭에서-기록이-불완전한-주유소도-비교한다) · [7. 설정](#7-설정-요약과-상세-다섯-곳의-선택을-연결한다) · [8. 최종 검수](#8-전체-앱을-검수하고-readme를-실제-화면으로-교체한다)
@@ -28,7 +28,7 @@
 ### 1. 현재 화면과 동작을 기록하고 조건 초기화를 준비한다
 
 - [x] `git status --short`, `git worktree list`, `scripts/agent/preflight.sh`로 시작한다. [모듈 계약](../../module-contracts.md)과 [상태 모델](../../state-model.md)을 확인한다. 기존 테스트와 골든 이미지를 먼저 읽고 변경 전 주변·관심·설정, 권한 안내, 시작 화면을 같은 기기 조건으로 남긴다.
-- [x] 첫 골든 갱신 전에 [주변](../../../feature/station-list/src/test/snapshots/populated.png)·[관심](../../../feature/watchlist/src/test/snapshots/watchlist-five-rows.png)·[설정](../../../feature/settings/src/test/snapshots/settings-overview.png) 원본을 시안 폴더에 보존한다. [비교 화면](studio.js)의 `originals`가 이 사본을 가리키게 바꾼 뒤 세 화면의 좌우를 확인한다. 같은 빌드 조건으로 APK 크기와 성능 비교의 기준도 확보한다.
+- [x] 첫 골든 갱신 전에 [주변](originals/populated.png)·[관심](originals/watchlist-five-rows.png)·[설정](originals/settings-overview.png) 원본을 시안 폴더에 보존한다. [비교 화면](studio.js)의 `originals`가 이 사본을 가리키게 바꾼 뒤 세 화면의 좌우를 확인한다. 같은 빌드 조건으로 APK 크기와 성능 비교의 기준도 확보한다.
 - [x] [기본값](../../../domain/settings/src/main/kotlin/com/gasstation/domain/settings/model/UserPreferences.kt)과 [설정 계약](../../../domain/settings/src/main/kotlin/com/gasstation/domain/settings/SettingsRepository.kt)을 기준으로 `domain:settings`에 `ResetSearchFiltersUseCase`를 추가한다. 기존 `updateUserPreferences` 한 번으로 세 필드만 교체한다. 쓰기 3회로 중간 검색 조건이 노출되는 일을 막는다.
 - [x] `StationListAction`과 기존 설정 쓰기 경로를 연결한다. 중복 입력, 실패 시 기존 선택 유지, 지도·정렬 보존, 같은 조건에서 불필요한 재조회가 없는지 테스트한다. 이미 기본값인데 결과가 비었으면 ‘다시 시도’를 제공한다.
 - [x] 공개 use case 추가에 따른 `domain/settings/api/settings.api` 변경만 검토한다. [ABI 변경 절차](../../verification-matrix.md#abi-baseline-운영자-갱신-검증-명령-아님)를 따르고 검증과 기준 갱신을 분리한다.
@@ -93,7 +93,7 @@
 
 ## 화면 44종 대조표
 
-[화면 모음](screens.js)의 키로 찾는다. 브라우저에서 [index.html](index.html)을 열고 주소 끝에 `#try/near`처럼 붙이면 해당 예시로 바로 간다. 야간은 `#try/watch/night`로 연다.
+[화면 모음](screens.js)의 키로 [주변](https://gasstation-demo.vercel.app/#try/near)이나 [야간 관심](https://gasstation-demo.vercel.app/#try/watch/night) 같은 시안을 바로 열 수 있다. 각 상태의 기기 조작 순서와 테스트 함수는 [재현 기록](EVIDENCE.md)에 있다.
 
 | 단계 | 사용자에게 보이는 상황 | 시안 키 | 수 |
 | --- | --- | --- | ---: |

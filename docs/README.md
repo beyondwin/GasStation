@@ -5,8 +5,8 @@
 ## 화면과 디자인
 
 - [브라우저에서 시안 열기](https://gasstation-demo.vercel.app/) · [디자인 기준](design-assets/drive/DESIGN.md) · [화면 작업 지침](../.impeccable.md)
-- [Android 데모 영상](design-assets/drive/evidence/walkthrough/demo.mp4) · [에뮬레이터에서 직접 조작한 화면 96장](design-assets/drive/WALKTHROUGH.md)
-- [시안과 앱 화면 44종 비교](design-assets/drive/EVIDENCE.md) · [화면 폭과 글자 크기별 비교](design-assets/drive/LAYOUT.md)
+- [Android 데모 영상](https://gasstation-demo.vercel.app/reports/walkthrough.mp4) · [에뮬레이터에서 직접 조작한 화면 96장](https://gasstation-demo.vercel.app/reports)
+- [시안과 앱 화면 44종 비교](https://gasstation-demo.vercel.app/reports/compare.html) · [상태별 재현 방법과 테스트](design-assets/drive/EVIDENCE.md) · [화면 폭과 글자 크기별 비교](design-assets/drive/LAYOUT.md)
 - [구현 계획](design-assets/drive/PLAN.md) · [단계별 변경 사항과 검증 결과](design-assets/drive/PROGRESS.md)
 
 ## 코드와 동작
