@@ -1,0 +1,15 @@
+Drive Sans (400, 700) and Drive Numeric (700, 800)
+Static TrueType builds for Android 7.0 and later, distributed under SIL OFL 1.1.
+The original copyright notices and licenses are included in this directory.
+
+Drive Sans is derived from Pretendard 1.309 by Kil Hyung-jin.
+It includes the 2,350 KS X 1001 Hangul syllables, plus characters below
+U+3400 and from U+FF00 in the original face. Other glyphs use OS fallback.
+https://github.com/orioncactus/pretendard
+
+Drive Numeric is derived from Manrope 4.505 by The Manrope Project Authors.
+It includes the Latin characters of the approved prototype.
+https://github.com/googlefonts/manrope
+
+Both families were instantiated from the variable fonts in the Drive design
+assets with fontTools 4.69.1 and renamed for this distribution.

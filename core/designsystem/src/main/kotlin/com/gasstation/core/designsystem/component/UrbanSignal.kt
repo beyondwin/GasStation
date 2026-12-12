@@ -35,14 +35,14 @@ import com.gasstation.core.designsystem.GasStationTheme
 import com.gasstation.core.model.Brand
 
 object UrbanSignalTokens {
-    val mainLogoTileSize = 50.dp
+    val mainLogoTileSize = 46.dp
     val mainLogoSize = 38.dp
-    val mainRowMinHeight = 120.dp
-    val compactLogoTileSize = 44.dp
-    val compactLogoSize = 34.dp
+    val mainRowMinHeight = 98.dp
+    val compactLogoTileSize = 40.dp
+    val compactLogoSize = 32.dp
     val compactRowMinHeight = 108.dp
-    val filterMenuLogoTileSize = 32.dp
-    val filterMenuLogoSize = 24.dp
+    val filterMenuLogoTileSize = 40.dp
+    val filterMenuLogoSize = 32.dp
     val minimumTouchTarget = 48.dp
 }
 

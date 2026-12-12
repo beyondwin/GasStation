@@ -3,6 +3,7 @@ package com.gasstation.core.designsystem
 import androidx.compose.material3.Typography
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
@@ -36,51 +37,60 @@ data class GasStationStroke(val default: Dp, val emphasis: Dp)
 @Immutable
 data class GasStationIconSize(val topBarAction: Dp, val trailingAction: Dp, val status: Dp)
 
-private val DefaultFontFamily = FontFamily.Default
+internal val DefaultFontFamily = FontFamily(
+    Font(R.font.pretendard_regular),
+    Font(R.font.pretendard_bold, FontWeight.Bold),
+)
+
+internal val NumberFontFamily = FontFamily(
+    Font(R.font.manrope_bold, FontWeight.Bold),
+    Font(R.font.manrope_extrabold, FontWeight.ExtraBold),
+)
 
 internal val DefaultGasStationTypography = GasStationTypography(
     topBarTitle = TextStyle(
         fontFamily = DefaultFontFamily,
         fontWeight = FontWeight.ExtraBold,
-        fontSize = 22.sp,
-        lineHeight = 28.sp,
-        letterSpacing = 0.sp,
+        fontSize = 25.sp,
+        lineHeight = 31.sp,
+        letterSpacing = (-0.35).sp,
     ),
     sectionTitle = TextStyle(
         fontFamily = DefaultFontFamily,
         fontWeight = FontWeight.Bold,
         fontSize = 18.sp,
         lineHeight = 24.sp,
-        letterSpacing = 0.sp,
+        letterSpacing = (-0.35).sp,
     ),
     cardTitle = TextStyle(
         fontFamily = DefaultFontFamily,
         fontWeight = FontWeight.Bold,
         fontSize = 17.sp,
         lineHeight = 22.sp,
-        letterSpacing = 0.sp,
+        letterSpacing = (-0.35).sp,
     ),
     priceHero = TextStyle(
-        fontFamily = DefaultFontFamily,
-        fontWeight = FontWeight.Black,
-        fontSize = 32.sp,
-        lineHeight = 34.sp,
-        letterSpacing = 0.sp,
+        fontFamily = NumberFontFamily,
+        fontWeight = FontWeight.ExtraBold,
+        fontSize = 29.sp,
+        lineHeight = 36.sp,
+        letterSpacing = (-0.9).sp,
         fontFeatureSettings = "tnum",
     ),
     compactPriceHero = TextStyle(
-        fontFamily = DefaultFontFamily,
-        fontWeight = FontWeight.Black,
+        fontFamily = NumberFontFamily,
+        fontWeight = FontWeight.ExtraBold,
         fontSize = 28.sp,
-        lineHeight = 30.sp,
+        lineHeight = 35.sp,
+        letterSpacing = (-0.9).sp,
         fontFeatureSettings = "tnum",
     ),
     metricValue = TextStyle(
-        fontFamily = DefaultFontFamily,
+        fontFamily = NumberFontFamily,
         fontWeight = FontWeight.ExtraBold,
-        fontSize = 24.sp,
-        lineHeight = 28.sp,
-        letterSpacing = 0.sp,
+        fontSize = 26.sp,
+        lineHeight = 31.sp,
+        letterSpacing = (-0.9).sp,
         fontFeatureSettings = "tnum",
     ),
     body = TextStyle(
@@ -88,35 +98,35 @@ internal val DefaultGasStationTypography = GasStationTypography(
         fontWeight = FontWeight.Normal,
         fontSize = 16.sp,
         lineHeight = 22.sp,
-        letterSpacing = 0.sp,
+        letterSpacing = (-0.35).sp,
     ),
     meta = TextStyle(
         fontFamily = DefaultFontFamily,
         fontWeight = FontWeight.Medium,
         fontSize = 13.sp,
         lineHeight = 18.sp,
-        letterSpacing = 0.sp,
+        letterSpacing = (-0.35).sp,
     ),
     chip = TextStyle(
         fontFamily = DefaultFontFamily,
         fontWeight = FontWeight.SemiBold,
-        fontSize = 12.sp,
-        lineHeight = 16.sp,
-        letterSpacing = 0.sp,
+        fontSize = 15.sp,
+        lineHeight = 20.sp,
+        letterSpacing = (-0.35).sp,
     ),
     bannerTitle = TextStyle(
         fontFamily = DefaultFontFamily,
         fontWeight = FontWeight.Bold,
         fontSize = 16.sp,
         lineHeight = 22.sp,
-        letterSpacing = 0.sp,
+        letterSpacing = (-0.35).sp,
     ),
     bannerBody = TextStyle(
         fontFamily = DefaultFontFamily,
         fontWeight = FontWeight.Normal,
         fontSize = 14.sp,
         lineHeight = 20.sp,
-        letterSpacing = 0.sp,
+        letterSpacing = (-0.35).sp,
     ),
 )
 

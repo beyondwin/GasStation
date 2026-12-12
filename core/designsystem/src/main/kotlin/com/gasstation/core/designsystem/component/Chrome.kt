@@ -2,7 +2,6 @@ package com.gasstation.core.designsystem.component
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -143,13 +142,7 @@ fun GasStationTopBar(
 ) {
     TopAppBar(
         modifier = modifier,
-        colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = ColorBlack,
-            scrolledContainerColor = ColorBlack,
-            navigationIconContentColor = ColorYellow,
-            titleContentColor = ColorYellow,
-            actionIconContentColor = ColorYellow,
-        ),
+        colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface),
         title = {
             ProvideTextStyle(ChromeTextRole.TopBarTitle.style()) {
                 title()
@@ -219,10 +212,13 @@ fun GasStationStatusBanner(
         title = text,
         body = detail?.takeIf(String::isNotBlank),
     )
-    val visual = tone.visual()
+    val colors = MaterialTheme.colorScheme
+    val visual = tone.visual().copy(
+        surfaceColor = if (tone == GasStationStatusTone.Warning) colors.secondaryContainer else colors.surfaceVariant,
+        contentColor = colors.onSurface,
+    )
     val corner = GasStationTheme.corner
     val spacing = GasStationTheme.spacing
-    val stroke = GasStationTheme.stroke
 
     Surface(
         modifier = modifier,
@@ -233,11 +229,6 @@ fun GasStationStatusBanner(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .border(
-                    width = stroke.default,
-                    color = visual.borderColor,
-                    shape = RoundedCornerShape(corner.medium),
-                )
                 .padding(
                     horizontal = spacing.space12,
                     vertical = spacing.space12,
