@@ -79,4 +79,4 @@ Kotlin과 Jetpack Compose로 만든 앱입니다. [18개 모듈][18-module] 중 
 
 ## 버전
 
-[앱 빌드 설정](app/build.gradle.kts)의 버전은 `1.5.0` (`versionCode` 11)입니다. 새 디자인은 [다음 버전의 변경 사항](CHANGELOG.md#unreleased)에 포함돼 있습니다. 버전별 변경 내역은 [릴리스 노트](docs/release-notes/README.md)에서 확인하세요.
+[앱 빌드 설정](app/build.gradle.kts)의 버전은 `1.6.0` (`versionCode` 12)입니다. [이번 버전의 변경 사항](docs/release-notes/2026-12-13-v1.6.0.md)에서 가격 비교와 관심 목록 사용법을 확인하세요. 버전별 변경 내역은 [릴리스 노트](docs/release-notes/README.md)에서 확인하세요.
