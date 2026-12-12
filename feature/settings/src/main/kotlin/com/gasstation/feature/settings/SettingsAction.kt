@@ -8,9 +8,10 @@ import com.gasstation.core.model.SortOrder
 
 sealed interface SettingsAction {
     data object RetryLoad : SettingsAction
-    data class SortOrderSelected(val sortOrder: SortOrder) : SettingsAction
-    data class FuelTypeSelected(val fuelType: FuelType) : SettingsAction
-    data class SearchRadiusSelected(val radius: SearchRadius) : SettingsAction
-    data class BrandFilterSelected(val brandFilter: BrandFilter) : SettingsAction
-    data class MapProviderSelected(val mapProvider: MapProvider) : SettingsAction
+    sealed class Selection(val section: SettingsSection) : SettingsAction
+    data class SortOrderSelected(val sortOrder: SortOrder) : Selection(SettingsSection.SortOrder)
+    data class FuelTypeSelected(val fuelType: FuelType) : Selection(SettingsSection.FuelType)
+    data class SearchRadiusSelected(val radius: SearchRadius) : Selection(SettingsSection.SearchRadius)
+    data class BrandFilterSelected(val brandFilter: BrandFilter) : Selection(SettingsSection.BrandFilter)
+    data class MapProviderSelected(val mapProvider: MapProvider) : Selection(SettingsSection.MapProvider)
 }

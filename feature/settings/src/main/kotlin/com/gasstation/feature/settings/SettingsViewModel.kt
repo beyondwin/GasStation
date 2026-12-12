@@ -12,15 +12,12 @@ import com.gasstation.domain.settings.usecase.UpdateSearchRadiusUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -36,10 +33,14 @@ class SettingsViewModel @Inject constructor(
     private val mutableUiState = MutableStateFlow<SettingsUiState>(SettingsUiState.Loading)
     val uiState: StateFlow<SettingsUiState> = mutableUiState.asStateFlow()
 
-    private val effectChannel = Channel<SettingsEffect>(capacity = Channel.BUFFERED)
-    val effects: Flow<SettingsEffect> = effectChannel.receiveAsFlow()
+    private val mutablePendingEffect = MutableStateFlow<SettingsEffect?>(null)
+    internal val pendingEffect = mutablePendingEffect.asStateFlow()
+    private var nextEffectId = 0L
 
-    private var lastPersistedPreferences: UserPreferences? = null
+    internal fun effectHandled(effect: SettingsEffect) {
+        mutablePendingEffect.compareAndSet(effect, null)
+    }
+
     private var observationJob: Job? = null
 
     init {
@@ -48,18 +49,19 @@ class SettingsViewModel @Inject constructor(
 
     private fun observePreferences() {
         observationJob?.cancel()
-        mutableUiState.value = SettingsUiState.Loading
+        if (mutableUiState.value is SettingsUiState.LoadFailed) mutableUiState.value = SettingsUiState.Loading
         observationJob = observeUserPreferences()
             .catch { error ->
                 if (error is CancellationException) throw error
-                mutableUiState.value = SettingsUiState.LoadFailed
+                if ((mutableUiState.value as? SettingsUiState.Ready)?.pendingSelection == null) {
+                    mutableUiState.value = SettingsUiState.LoadFailed
+                }
             }
             .onEach { preferences ->
-                lastPersistedPreferences = preferences
-                val savingSection = (mutableUiState.value as? SettingsUiState.Ready)?.savingSection
+                val pending = (mutableUiState.value as? SettingsUiState.Ready)?.pendingSelection
                 mutableUiState.value = SettingsUiState.Ready(
                     preferences = preferences,
-                    savingSection = savingSection,
+                    pendingSelection = pending,
                 )
             }
             .launchIn(viewModelScope)
@@ -67,48 +69,37 @@ class SettingsViewModel @Inject constructor(
 
     fun onAction(action: SettingsAction) {
         when (action) {
-            SettingsAction.RetryLoad -> observePreferences()
-
-            is SettingsAction.SortOrderSelected -> saveSelection(SettingsSection.SortOrder) {
-                updatePreferredSortOrder(action.sortOrder)
-            }
-
-            is SettingsAction.FuelTypeSelected -> saveSelection(SettingsSection.FuelType) {
-                updateFuelType(action.fuelType)
-            }
-
-            is SettingsAction.SearchRadiusSelected -> saveSelection(SettingsSection.SearchRadius) {
-                updateSearchRadius(action.radius)
-            }
-
-            is SettingsAction.BrandFilterSelected -> saveSelection(SettingsSection.BrandFilter) {
-                updateBrandFilter(action.brandFilter)
-            }
-
-            is SettingsAction.MapProviderSelected -> saveSelection(SettingsSection.MapProvider) {
-                updateMapProvider(action.mapProvider)
-            }
+            SettingsAction.RetryLoad -> if (mutableUiState.value is SettingsUiState.LoadFailed) observePreferences()
+            is SettingsAction.Selection -> saveSelection(action)
         }
     }
 
-    private fun saveSelection(section: SettingsSection, update: suspend () -> UserPreferences) {
+    private fun saveSelection(action: SettingsAction.Selection) {
         val ready = mutableUiState.value as? SettingsUiState.Ready ?: return
-        if (ready.savingSection != null) return
-        if (!mutableUiState.compareAndSet(ready, ready.copy(savingSection = section))) return
+        if (ready.pendingSelection != null) return
+        if (!mutableUiState.compareAndSet(ready, ready.copy(pendingSelection = action))) return
+        mutablePendingEffect.value = null
 
         viewModelScope.launch {
             try {
-                val committed = update()
-                lastPersistedPreferences = committed
+                val committed = when (action) {
+                    is SettingsAction.SortOrderSelected -> updatePreferredSortOrder(action.sortOrder)
+                    is SettingsAction.FuelTypeSelected -> updateFuelType(action.fuelType)
+                    is SettingsAction.SearchRadiusSelected -> updateSearchRadius(action.radius)
+                    is SettingsAction.BrandFilterSelected -> updateBrandFilter(action.brandFilter)
+                    is SettingsAction.MapProviderSelected -> updateMapProvider(action.mapProvider)
+                }
                 mutableUiState.value = SettingsUiState.Ready(committed)
-                effectChannel.send(SettingsEffect.SelectionSaved(section))
+                mutablePendingEffect.value = SettingsEffect.SelectionSaved(action.section, ++nextEffectId)
             } catch (cancel: CancellationException) {
                 throw cancel
             } catch (_: Exception) {
-                mutableUiState.value = SettingsUiState.Ready(
-                    lastPersistedPreferences ?: ready.preferences,
-                )
-                effectChannel.send(SettingsEffect.SaveFailed)
+                val latest = mutableUiState.value as? SettingsUiState.Ready ?: ready
+                mutableUiState.value = latest.copy(pendingSelection = null)
+                mutablePendingEffect.value = SettingsEffect.SaveFailed(action.section, ++nextEffectId)
+            } finally {
+                // A failed observer must not unlock the detail screen during an outstanding write.
+                if (observationJob?.isCompleted == true) observePreferences()
             }
         }
     }

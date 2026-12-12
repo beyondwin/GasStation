@@ -19,7 +19,8 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -52,6 +53,82 @@ class SettingsViewModelTest {
     }
 
     @Test
+    fun `read failure restores persisted selections only when retry succeeds`() = runTest(dispatcher) {
+        Dispatchers.setMain(dispatcher)
+        try {
+            val expected = UserPreferences.default().copy(fuelType = FuelType.DIESEL)
+            val repository = ControllableSettingsRepository(initial = expected, failFirstRead = true)
+            val viewModel = settingsViewModel(repository)
+            advanceUntilIdle()
+            assertEquals(SettingsUiState.LoadFailed, viewModel.uiState.value)
+
+            viewModel.onAction(SettingsAction.FuelTypeSelected(FuelType.GASOLINE))
+            viewModel.onAction(SettingsAction.RetryLoad)
+            assertEquals(SettingsUiState.Loading, viewModel.uiState.value)
+            advanceUntilIdle()
+
+            assertEquals(SettingsUiState.Ready(expected), viewModel.uiState.value)
+            assertEquals(0, repository.updateCallCount)
+        } finally {
+            Dispatchers.resetMain()
+        }
+    }
+
+    @Test
+    fun `read failure during save keeps choices locked and resumes observation after commit`() = runTest(dispatcher) {
+        Dispatchers.setMain(dispatcher)
+        try {
+            val initial = UserPreferences.default()
+            val repository = ControllableSettingsRepository(initial)
+            val write = repository.suspendWrites()
+            val viewModel = settingsViewModel(repository)
+            advanceUntilIdle()
+            val choice = SettingsAction.FuelTypeSelected(FuelType.DIESEL)
+            viewModel.onAction(choice)
+            runCurrent()
+            repository.interruptRead()
+            runCurrent()
+            assertEquals(SettingsUiState.Ready(initial, choice), viewModel.uiState.value)
+            viewModel.onAction(SettingsAction.MapProviderSelected(MapProvider.NAVER_MAP))
+            write.release.complete(Unit)
+            advanceUntilIdle()
+
+            assertEquals(1, repository.updateCallCount)
+            assertEquals(SettingsUiState.Ready(initial.copy(fuelType = FuelType.DIESEL)), viewModel.uiState.value)
+            assertEquals(2, repository.subscriptions)
+        } finally {
+            Dispatchers.resetMain()
+        }
+    }
+
+    @Test
+    fun `failed pending choice returns to committed value and admits retry`() = runTest(dispatcher) {
+        Dispatchers.setMain(dispatcher)
+        try {
+            val repository = ControllableSettingsRepository(UserPreferences.default())
+            val write = repository.suspendWrites()
+            val viewModel = settingsViewModel(repository)
+            advanceUntilIdle()
+            viewModel.onAction(SettingsAction.FuelTypeSelected(FuelType.DIESEL))
+            runCurrent()
+            val pending = viewModel.uiState.value as SettingsUiState.Ready
+            assertEquals(FuelType.GASOLINE, pending.preferences.fuelType)
+            assertEquals("DIESEL", pending.optionsFor(SettingsSection.FuelType).single { it.isSelected }.key)
+            write.release.completeExceptionally(IllegalStateException("store unavailable"))
+            advanceUntilIdle()
+            assertEquals(SettingsUiState.Ready(UserPreferences.default()), viewModel.uiState.value)
+
+            repository.suspendWrites().release.complete(Unit)
+            viewModel.onAction(SettingsAction.FuelTypeSelected(FuelType.DIESEL))
+            advanceUntilIdle()
+            assertEquals(2, repository.updateCallCount)
+            assertEquals(SettingsUiState.Ready(UserPreferences.default().copy(fuelType = FuelType.DIESEL)), viewModel.uiState.value)
+        } finally {
+            Dispatchers.resetMain()
+        }
+    }
+
+    @Test
     fun `successful selection emits completion after committed state is ready`() = runTest(dispatcher) {
         Dispatchers.setMain(dispatcher)
         try {
@@ -61,7 +138,7 @@ class SettingsViewModelTest {
 
             val effects = mutableListOf<SettingsEffect>()
             backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
-                viewModel.effects.collect(effects::add)
+                viewModel.pendingEffect.filterNotNull().collect(effects::add)
             }
             viewModel.onAction(SettingsAction.SortOrderSelected(SortOrder.PRICE))
             advanceUntilIdle()
@@ -69,7 +146,7 @@ class SettingsViewModelTest {
             val ready = viewModel.uiState.value as SettingsUiState.Ready
             assertEquals(SortOrder.PRICE, ready.preferences.sortOrder)
             assertEquals(null, ready.savingSection)
-            assertEquals(listOf(SettingsEffect.SelectionSaved(SettingsSection.SortOrder)), effects)
+            assertEquals(listOf(SettingsEffect.SelectionSaved(SettingsSection.SortOrder, 1)), effects)
         } finally {
             Dispatchers.resetMain()
         }
@@ -88,14 +165,14 @@ class SettingsViewModelTest {
 
             val effects = mutableListOf<SettingsEffect>()
             backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
-                viewModel.effects.collect(effects::add)
+                viewModel.pendingEffect.filterNotNull().collect(effects::add)
             }
             viewModel.onAction(SettingsAction.FuelTypeSelected(FuelType.DIESEL))
             advanceUntilIdle()
 
             val ready = viewModel.uiState.value as SettingsUiState.Ready
             assertEquals(FuelType.GASOLINE, ready.preferences.fuelType)
-            assertEquals(listOf(SettingsEffect.SaveFailed), effects)
+            assertEquals(listOf(SettingsEffect.SaveFailed(SettingsSection.FuelType, 1)), effects)
         } finally {
             Dispatchers.resetMain()
         }
@@ -114,19 +191,20 @@ class SettingsViewModelTest {
 
             val firstAttachment = mutableListOf<SettingsEffect>()
             val firstCollector = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
-                viewModel.effects.collect(firstAttachment::add)
+                viewModel.pendingEffect.filterNotNull().collect(firstAttachment::add)
             }
             runCurrent()
 
             assertEquals(
-                listOf(SettingsEffect.SelectionSaved(SettingsSection.SortOrder)),
+                listOf(SettingsEffect.SelectionSaved(SettingsSection.SortOrder, 1)),
                 firstAttachment,
             )
 
+            viewModel.effectHandled(firstAttachment.single())
             firstCollector.cancel()
             val secondAttachment = mutableListOf<SettingsEffect>()
             backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
-                viewModel.effects.collect(secondAttachment::add)
+                viewModel.pendingEffect.filterNotNull().collect(secondAttachment::add)
             }
             runCurrent()
 
@@ -152,20 +230,41 @@ class SettingsViewModelTest {
 
             val firstAttachment = mutableListOf<SettingsEffect>()
             val firstCollector = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
-                viewModel.effects.collect(firstAttachment::add)
+                viewModel.pendingEffect.filterNotNull().collect(firstAttachment::add)
             }
             runCurrent()
 
-            assertEquals(listOf(SettingsEffect.SaveFailed), firstAttachment)
+            assertEquals(listOf(SettingsEffect.SaveFailed(SettingsSection.FuelType, 1)), firstAttachment)
 
+            viewModel.effectHandled(firstAttachment.single())
             firstCollector.cancel()
             val secondAttachment = mutableListOf<SettingsEffect>()
             backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
-                viewModel.effects.collect(secondAttachment::add)
+                viewModel.pendingEffect.filterNotNull().collect(secondAttachment::add)
             }
             runCurrent()
 
             assertEquals(emptyList<SettingsEffect>(), secondAttachment)
+        } finally {
+            Dispatchers.resetMain()
+        }
+    }
+
+    @Test
+    fun `late acknowledgement cannot clear a second failure for the same option`() = runTest(dispatcher) {
+        Dispatchers.setMain(dispatcher)
+        try {
+            val repository = ControllableSettingsRepository(UserPreferences.default(), updateFailure = IllegalStateException())
+            val viewModel = settingsViewModel(repository)
+            advanceUntilIdle()
+            val choice = SettingsAction.FuelTypeSelected(FuelType.DIESEL)
+            viewModel.onAction(choice)
+            advanceUntilIdle()
+            val first = checkNotNull(viewModel.pendingEffect.value)
+            viewModel.onAction(choice)
+            advanceUntilIdle()
+            viewModel.effectHandled(first)
+            assertEquals(SettingsEffect.SaveFailed(SettingsSection.FuelType, 2), viewModel.pendingEffect.value)
         } finally {
             Dispatchers.resetMain()
         }
@@ -185,6 +284,10 @@ class SettingsViewModelTest {
                 SettingsSection.SortOrder,
                 (viewModel.uiState.value as SettingsUiState.Ready).savingSection,
             )
+            val pending = viewModel.uiState.value as SettingsUiState.Ready
+            assertEquals(SortOrder.DISTANCE, pending.preferences.sortOrder)
+            assertEquals(SettingsAction.SortOrderSelected(SortOrder.PRICE), pending.pendingSelection)
+            viewModel.onAction(SettingsAction.RetryLoad)
             viewModel.onAction(SettingsAction.FuelTypeSelected(FuelType.DIESEL))
             runCurrent()
 
@@ -317,7 +420,7 @@ class SettingsViewModelTest {
     }
 }
 
-private fun settingsViewModel(repository: SettingsRepository) = SettingsViewModel(
+internal fun settingsViewModel(repository: SettingsRepository) = SettingsViewModel(
     observeUserPreferences = ObserveUserPreferencesUseCase(repository),
     updatePreferredSortOrder = UpdatePreferredSortOrderUseCase(repository),
     updateFuelType = UpdateFuelTypeUseCase(repository),
@@ -326,8 +429,11 @@ private fun settingsViewModel(repository: SettingsRepository) = SettingsViewMode
     updateMapProvider = UpdateMapProviderUseCase(repository),
 )
 
-private class ControllableSettingsRepository(initial: UserPreferences? = null, private val updateFailure: Exception? = null) :
-    SettingsRepository {
+internal class ControllableSettingsRepository(
+    initial: UserPreferences? = null,
+    private val updateFailure: Exception? = null,
+    private var failFirstRead: Boolean = false,
+) : SettingsRepository {
     private val state = MutableSharedFlow<UserPreferences>(replay = 1).apply {
         initial?.let(::tryEmit)
     }
@@ -338,7 +444,30 @@ private class ControllableSettingsRepository(initial: UserPreferences? = null, p
     var updateCallCount: Int = 0
         private set
 
-    override fun observeUserPreferences(): Flow<UserPreferences> = state
+    var subscriptions: Int = 0
+        private set
+
+    private var interruptNextEmission = false
+
+    fun interruptRead() {
+        interruptNextEmission = true
+        state.tryEmit(requireNotNull(current))
+    }
+
+    override fun observeUserPreferences(): Flow<UserPreferences> = flow {
+        subscriptions += 1
+        if (failFirstRead) {
+            failFirstRead = false
+            error("Read failure")
+        }
+        state.collect {
+            if (interruptNextEmission) {
+                interruptNextEmission = false
+                error("Read interrupted")
+            }
+            emit(it)
+        }
+    }
 
     override suspend fun updateUserPreferences(transform: (UserPreferences) -> UserPreferences): UserPreferences {
         updateCallCount += 1
@@ -359,7 +488,7 @@ private class ControllableSettingsRepository(initial: UserPreferences? = null, p
     ).also { suspendedWrite = it }
 }
 
-private data class SuspendedSettingsWrite(val started: CompletableDeferred<Unit>, val release: CompletableDeferred<Unit>)
+internal data class SuspendedSettingsWrite(val started: CompletableDeferred<Unit>, val release: CompletableDeferred<Unit>)
 
 private class FakeSettingsRepository(initial: UserPreferences) : SettingsRepository {
     private val state = MutableStateFlow(initial)

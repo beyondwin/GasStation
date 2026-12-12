@@ -18,6 +18,7 @@ class SettingsDetailRouteTest {
         val effects = MutableSharedFlow<SettingsEffect>(extraBufferCapacity = 1)
         val snackbarHostState = SnackbarHostState()
         var navigationCount = 0
+        val handled = mutableListOf<SettingsEffect>()
         val collectionJob = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
             collectSettingsDetailEffects(
                 effects = effects,
@@ -25,18 +26,26 @@ class SettingsDetailRouteTest {
                 snackbarHostState = snackbarHostState,
                 saveFailedMessage = "저장 실패",
                 onBackClick = { navigationCount += 1 },
+                onHandled = handled::add,
             )
         }
 
-        effects.emit(SettingsEffect.SaveFailed)
+        effects.emit(SettingsEffect.SaveFailed(SettingsSection.MapProvider, 1))
+        effects.emit(SettingsEffect.SelectionSaved(SettingsSection.MapProvider, 1))
+        runCurrent()
+        assertNull(snackbarHostState.currentSnackbarData)
+        assertEquals(0, navigationCount)
+
+        effects.emit(SettingsEffect.SaveFailed(SettingsSection.FuelType, 2))
         runCurrent()
         assertEquals("저장 실패", snackbarHostState.currentSnackbarData?.visuals?.message)
 
-        effects.emit(SettingsEffect.SelectionSaved(SettingsSection.FuelType))
+        effects.emit(SettingsEffect.SelectionSaved(SettingsSection.FuelType, 3))
         runCurrent()
 
         assertEquals(1, navigationCount)
         assertNull(snackbarHostState.currentSnackbarData)
+        assertEquals(listOf(SettingsEffect.SelectionSaved(SettingsSection.FuelType, 3)), handled)
         collectionJob.cancel()
     }
 }
