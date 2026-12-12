@@ -125,6 +125,8 @@
     <string name="station_list_jump">Jump to lowest price</string>
     <string name="station_list_cheapest">%1$s · %2$s  ↓</string>
     <string name="station_list_volume">%1$d L  ·  Save %2$s won vs average</string>
+    <string name="station_list_cheapest_large">%1$s\n%2$s ↓</string>
+    <string name="station_list_volume_large">%1$d L\nSave %2$s won vs average</string>
     <string name="station_list_change_volume">Change volume</string>
     <string name="station_list_excludes_trip">Excludes travel costs</string>
 </resources>
