@@ -11,6 +11,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHeightIsAtLeast
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
@@ -63,7 +64,7 @@ class SettingsScreenTest {
     }
 
     @Test
-    fun `settings overview has title no close and separate title value body`() {
+    fun `settings overview shows titles and values and reserves hints for details`() {
         val uiState = SettingsUiState.Ready(UserPreferences.default())
         val radiusLabel = uiState.selectedLabelFor(SettingsSection.SearchRadius).resolve()
 
@@ -77,10 +78,10 @@ class SettingsScreenTest {
         composeRule.onNodeWithText("설정").assertExists()
         composeRule.onNodeWithContentDescription("닫기").assertDoesNotExist()
         composeRule.onNodeWithTag("settings-group-Explore").assertExists()
-        composeRule.onNodeWithText("찾기 범위").assertExists()
+        composeRule.onNodeWithText("검색 반경").assertExists()
         composeRule.onNodeWithText(radiusLabel).assertExists()
-        composeRule.onNodeWithText("주변 목록 검색에 사용할 반경을 정합니다.").assertExists()
-        composeRule.onAllNodesWithText("찾기 범위 : $radiusLabel").assertCountEquals(0)
+        composeRule.onNodeWithText("현재 위치에서 몇 km까지 찾을까요?").assertDoesNotExist()
+        composeRule.onAllNodesWithText("검색 반경 : $radiusLabel").assertCountEquals(0)
     }
 
     @Test
@@ -109,7 +110,7 @@ class SettingsScreenTest {
     }
 
     @Test
-    fun `settings overview names each preference consumer scope and KakaoMap`() {
+    fun `settings overview shows three groups and the active map`() {
         val uiState = SettingsUiState.Ready(
             UserPreferences.default().copy(mapProvider = MapProvider.KAKAO_MAP),
         )
@@ -122,10 +123,10 @@ class SettingsScreenTest {
         }
 
         listOf(
-            "주변 목록 검색에 사용할 반경을 정합니다.",
-            "주변 목록과 관심 주유소 비교에 사용할 유종을 고릅니다.",
-            "주변 목록에서 비교할 브랜드 범위를 정합니다.",
-            "주변 목록의 가격·거리 정렬 기준을 정합니다.",
+            "주변 검색",
+            "목록 표시",
+            "외부 지도",
+            "길찾기 앱",
             "카카오맵",
         ).forEach { expected ->
             composeRule
@@ -136,7 +137,7 @@ class SettingsScreenTest {
     }
 
     @Test
-    fun `settings current value and description stay inside row at 200 percent font scale`() {
+    fun `settings current value and title stay inside row at 200 percent font scale`() {
         val uiState = SettingsUiState.Ready(
             preferences = UserPreferences(
                 searchRadius = SearchRadius.KM_5,
@@ -174,16 +175,10 @@ class SettingsScreenTest {
             .onNodeWithText(brandLabel, useUnmergedTree = true)
             .fetchSemanticsNode()
             .boundsInRoot
-        val bodyBounds = composeRule
-            .onNodeWithText("주변 목록에서 비교할 브랜드 범위를 정합니다.", useUnmergedTree = true)
-            .fetchSemanticsNode()
-            .boundsInRoot
-
-        listOf(titleBounds, valueBounds, bodyBounds).forEach { bounds ->
+        listOf(titleBounds, valueBounds).forEach { bounds ->
             assertTrue("Expected expanded text to stay inside its row: $bounds vs $rowBounds", bounds in rowBounds)
         }
         assertTrue("Expected value to stack below the title at large font scale.", valueBounds.top >= titleBounds.bottom)
-        assertTrue("Expected body to stack below the current value at large font scale.", bodyBounds.top >= valueBounds.bottom)
     }
 
     @Test
@@ -201,8 +196,8 @@ class SettingsScreenTest {
         }
 
         composeRule.onNodeWithContentDescription("뒤로가기").assertExists()
-        composeRule.onAllNodesWithText("주변 목록 검색에 사용할 반경을 정합니다.").assertCountEquals(1)
-        composeRule.onNodeWithText("탐색 설정").assertDoesNotExist()
+        composeRule.onAllNodesWithText("현재 위치에서 몇 km까지 찾을까요?").assertCountEquals(1)
+        composeRule.onNodeWithText("주변 검색").assertDoesNotExist()
         composeRule.onNodeWithTag(SETTINGS_OPTIONS_GROUP_TAG).assertExists()
         options.forEach { option ->
             val actualRole = composeRule
@@ -247,7 +242,7 @@ class SettingsScreenTest {
                 selectedAction,
             )
         }
-        composeRule.onNodeWithText("알뜰주유소 전체를 표시합니다.").assertExists()
+        composeRule.onNodeWithText("알뜰").assertIsNotSelected().assertHeightIsAtLeast(48.dp)
         composeRule.onNodeWithTag("settings-brand-logo-ALTEUL", useUnmergedTree = true).assertExists()
         composeRule.onNodeWithTag("settings-brand-logo-RTO").assertDoesNotExist()
         composeRule.onNodeWithTag("settings-brand-logo-RTX").assertDoesNotExist()
@@ -302,12 +297,12 @@ class SettingsScreenTest {
                 SettingsLoadingScreen()
             }
         }
-        composeRule.onNodeWithText("설정을 불러오는 중입니다.").assertExists()
+        composeRule.onNodeWithText("설정을 불러오고 있어요").assertExists()
         composeRule.onNodeWithText("다시 시도").assertDoesNotExist()
 
         composeRule.runOnIdle { showFailure.value = true }
-        composeRule.onNodeWithText("설정을 불러오지 못했습니다.").assertExists()
-        composeRule.onNodeWithText("저장된 설정을 다시 확인해 주세요.").assertExists()
+        composeRule.onNodeWithText("설정을 불러오지 못했어요").assertExists()
+        composeRule.onNodeWithText("저장한 설정을 다시 불러와 주세요.").assertExists()
         composeRule.onNodeWithText("다시 시도").performClick()
 
         assertEquals(1, retryCount)
@@ -315,7 +310,10 @@ class SettingsScreenTest {
 
     @Test
     fun `settings detail uses enum option tags and disables navigation while saving`() {
-        val options = SettingsUiState.Ready(UserPreferences.default()).optionsFor(SettingsSection.FuelType)
+        val options = SettingsUiState.Ready(
+            preferences = UserPreferences.default(),
+            pendingSelection = SettingsAction.FuelTypeSelected(FuelType.DIESEL),
+        ).optionsFor(SettingsSection.FuelType)
 
         composeRule.setContent {
             SettingsDetailScreen(
@@ -334,7 +332,42 @@ class SettingsScreenTest {
                 .assertIsNotEnabled()
         }
         composeRule.onNodeWithContentDescription("뒤로가기").assertIsNotEnabled()
-        composeRule.onNodeWithText("저장 중").assertExists()
+        composeRule.onNodeWithText("저장 중").assertIsSelected()
+        composeRule.onNodeWithText("경유").assertIsSelected()
+        composeRule.onNodeWithText("휘발유").assertIsNotSelected()
+    }
+
+    @Test
+    @Config(qualifiers = "en-rUS-w320dp-h640dp-xhdpi")
+    fun `all detail sections expose the last option on a narrow screen at double font scale`() {
+        val state = SettingsUiState.Ready(UserPreferences.default())
+        val current = mutableStateOf(SettingsSection.SearchRadius)
+        val actions = mutableListOf<SettingsAction>()
+        composeRule.setContent {
+            CompositionLocalProvider(LocalDensity provides Density(density = 2f, fontScale = 2f)) {
+                SettingsDetailScreen(
+                    section = current.value,
+                    options = state.optionsFor(current.value),
+                    isSaving = false,
+                    onBackClick = {},
+                    onOptionClick = { actions += it.action },
+                )
+            }
+        }
+        SettingsSection.entries.forEach { section ->
+            composeRule.runOnIdle { current.value = section }
+            val options = state.optionsFor(section)
+            if (section == SettingsSection.BrandFilter) {
+                val allTag = settingsOptionTestTag(BrandFilter.ALL.name)
+                composeRule.onNodeWithTag(SETTINGS_OPTIONS_GROUP_TAG).performScrollToNode(hasTestTag(allTag))
+                composeRule.onNodeWithText("All brands").assertIsDisplayed().assertIsSelected()
+                assertEquals("All brands", state.selectedLabelFor(section).resolve(ApplicationProvider.getApplicationContext()))
+            }
+            val tag = settingsOptionTestTag(options.last().key)
+            composeRule.onNodeWithTag(SETTINGS_OPTIONS_GROUP_TAG).performScrollToNode(hasTestTag(tag))
+            composeRule.onNodeWithTag(tag).assertIsDisplayed().assertHeightIsAtLeast(48.dp).performClick()
+            assertEquals(options.last().action, actions.last())
+        }
     }
 
     private operator fun androidx.compose.ui.geometry.Rect.contains(other: androidx.compose.ui.geometry.Rect): Boolean =

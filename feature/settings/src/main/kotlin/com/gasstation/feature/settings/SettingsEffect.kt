@@ -1,7 +1,10 @@
 package com.gasstation.feature.settings
 
 sealed interface SettingsEffect {
-    data class SelectionSaved(val section: SettingsSection) : SettingsEffect
+    val section: SettingsSection
+    val id: Long
 
-    data object SaveFailed : SettingsEffect
+    data class SelectionSaved(override val section: SettingsSection, override val id: Long) : SettingsEffect
+
+    data class SaveFailed(override val section: SettingsSection, override val id: Long) : SettingsEffect
 }

@@ -17,7 +17,9 @@ sealed interface SettingsUiState {
 
     data object LoadFailed : SettingsUiState
 
-    data class Ready(val preferences: UserPreferences, val savingSection: SettingsSection? = null) : SettingsUiState
+    data class Ready(val preferences: UserPreferences, val pendingSelection: SettingsAction.Selection? = null) : SettingsUiState {
+        val savingSection: SettingsSection? get() = pendingSelection?.section
+    }
 }
 
 fun SettingsUiState.Ready.selectedLabelFor(section: SettingsSection): StringResource = when (section) {
@@ -28,15 +30,19 @@ fun SettingsUiState.Ready.selectedLabelFor(section: SettingsSection): StringReso
     SettingsSection.MapProvider -> preferences.mapProvider.toLabel()
 }
 
-fun SettingsUiState.Ready.optionsFor(section: SettingsSection): List<SettingOptionUiModel> = when (section) {
+fun SettingsUiState.Ready.optionsFor(section: SettingsSection): List<SettingOptionUiModel> {
+    val options = preferences.optionsFor(section)
+    val pending = pendingSelection?.takeIf { it.section == section } ?: return options
+    return options.map { it.copy(isSelected = it.action == pending) }
+}
+
+private fun UserPreferences.optionsFor(section: SettingsSection): List<SettingOptionUiModel> = when (section) {
     SettingsSection.SearchRadius -> SearchRadius.entries.map { option ->
         SettingOptionUiModel(
             key = option.name,
             label = option.gasStationSearchRadiusLabel(),
-            subtitle = option.toDescription(),
-            meta = option.selectedMeta(preferences.searchRadius == option),
             action = SettingsAction.SearchRadiusSelected(option),
-            isSelected = preferences.searchRadius == option,
+            isSelected = searchRadius == option,
         )
     }
 
@@ -44,10 +50,8 @@ fun SettingsUiState.Ready.optionsFor(section: SettingsSection): List<SettingOpti
         SettingOptionUiModel(
             key = option.name,
             label = option.gasStationFuelTypeLabel(),
-            subtitle = option.toDescription(),
-            meta = option.selectedMeta(preferences.fuelType == option),
             action = SettingsAction.FuelTypeSelected(option),
-            isSelected = preferences.fuelType == option,
+            isSelected = fuelType == option,
         )
     }
 
@@ -55,12 +59,9 @@ fun SettingsUiState.Ready.optionsFor(section: SettingsSection): List<SettingOpti
         SettingOptionUiModel(
             key = option.name,
             label = option.toLabel(),
-            subtitle = option.toDescription(),
-            meta = option.selectedMeta(preferences.brandFilter == option),
             action = SettingsAction.BrandFilterSelected(option),
-            isSelected = preferences.brandFilter == option,
+            isSelected = brandFilter == option,
             brandIconBrand = option.gasStationBrandFilterIconBrand(),
-            brandIconTag = option.takeUnless { it == BrandFilter.ALL }?.name,
         )
     }
 
@@ -68,10 +69,8 @@ fun SettingsUiState.Ready.optionsFor(section: SettingsSection): List<SettingOpti
         SettingOptionUiModel(
             key = option.name,
             label = option.toLabel(),
-            subtitle = option.toDescription(),
-            meta = option.selectedMeta(preferences.sortOrder == option),
             action = SettingsAction.SortOrderSelected(option),
-            isSelected = preferences.sortOrder == option,
+            isSelected = sortOrder == option,
         )
     }
 
@@ -79,45 +78,15 @@ fun SettingsUiState.Ready.optionsFor(section: SettingsSection): List<SettingOpti
         SettingOptionUiModel(
             key = option.name,
             label = option.toLabel(),
-            subtitle = option.toDescription(),
-            meta = option.selectedMeta(preferences.mapProvider == option),
             action = SettingsAction.MapProviderSelected(option),
-            isSelected = preferences.mapProvider == option,
+            isSelected = mapProvider == option,
         )
     }
 }
 
-private fun SearchRadius.toDescription(): StringResource = when (this) {
-    SearchRadius.KM_3 -> StringResource.fromId(R.string.settings_radius_km3_desc)
-    SearchRadius.KM_4 -> StringResource.fromId(R.string.settings_radius_km4_desc)
-    SearchRadius.KM_5 -> StringResource.fromId(R.string.settings_radius_km5_desc)
-}
-
-private fun FuelType.toDescription(): StringResource = when (this) {
-    FuelType.GASOLINE -> StringResource.fromId(R.string.settings_fuel_type_gasoline_desc)
-    FuelType.DIESEL -> StringResource.fromId(R.string.settings_fuel_type_diesel_desc)
-    FuelType.PREMIUM_GASOLINE -> StringResource.fromId(R.string.settings_fuel_type_premium_gasoline_desc)
-    FuelType.KEROSENE -> StringResource.fromId(R.string.settings_fuel_type_kerosene_desc)
-    FuelType.LPG -> StringResource.fromId(R.string.settings_fuel_type_lpg_desc)
-}
-
-internal fun BrandFilter.toLabel(): StringResource = StringResource.raw(gasStationBrandFilterLabel())
-
-private fun BrandFilter.toDescription(): StringResource = when (this) {
-    BrandFilter.ALL -> StringResource.fromId(R.string.settings_brand_all_desc)
-
-    BrandFilter.SKE,
-    BrandFilter.GSC,
-    BrandFilter.HDO,
-    BrandFilter.SOL,
-    BrandFilter.ETC,
-    -> StringResource.fromId(R.string.settings_brand_station_filter_desc, listOf(gasStationBrandFilterLabel()))
-
-    BrandFilter.ALTEUL -> StringResource.fromId(R.string.settings_brand_alteul_desc)
-
-    BrandFilter.E1G,
-    BrandFilter.SKG,
-    -> StringResource.fromId(R.string.settings_brand_charger_filter_desc, listOf(gasStationBrandFilterLabel()))
+internal fun BrandFilter.toLabel(): StringResource = when (this) {
+    BrandFilter.ALL -> StringResource.fromId(R.string.settings_all_brands)
+    else -> StringResource.raw(gasStationBrandFilterLabel())
 }
 
 internal fun SortOrder.toLabel(): StringResource = when (this) {
@@ -125,22 +94,8 @@ internal fun SortOrder.toLabel(): StringResource = when (this) {
     SortOrder.PRICE -> StringResource.fromId(R.string.settings_sort_price_label)
 }
 
-private fun SortOrder.toDescription(): StringResource = when (this) {
-    SortOrder.DISTANCE -> StringResource.fromId(R.string.settings_sort_distance_desc)
-    SortOrder.PRICE -> StringResource.fromId(R.string.settings_sort_price_desc)
-}
-
 internal fun MapProvider.toLabel(): StringResource = when (this) {
     MapProvider.TMAP -> StringResource.fromId(R.string.settings_map_tmap)
     MapProvider.KAKAO_MAP -> StringResource.fromId(R.string.settings_map_kakao)
     MapProvider.NAVER_MAP -> StringResource.fromId(R.string.settings_map_naver)
 }
-
-private fun MapProvider.toDescription(): StringResource = when (this) {
-    MapProvider.TMAP -> StringResource.fromId(R.string.settings_map_tmap_desc)
-    MapProvider.KAKAO_MAP -> StringResource.fromId(R.string.settings_map_kakao_desc)
-    MapProvider.NAVER_MAP -> StringResource.fromId(R.string.settings_map_naver_desc)
-}
-
-private fun Any.selectedMeta(isSelected: Boolean): StringResource? =
-    if (isSelected) StringResource.fromId(R.string.settings_selected_meta) else null

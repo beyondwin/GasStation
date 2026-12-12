@@ -1,70 +1,34 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Top bar -->
     <string name="settings_title">설정</string>
+    <string name="settings_wordmark" translatable="false">주유주유소</string>
     <string name="settings_back">뒤로가기</string>
-    <string name="settings_loading">설정을 불러오는 중입니다.</string>
-    <string name="settings_load_failed_title">설정을 불러오지 못했습니다.</string>
-    <string name="settings_load_failed_body">저장된 설정을 다시 확인해 주세요.</string>
+    <string name="settings_loading">설정을 불러오고 있어요</string>
+    <string name="settings_load_failed_title">설정을 불러오지 못했어요</string>
+    <string name="settings_load_failed_body">저장한 설정을 다시 불러와 주세요.</string>
     <string name="settings_retry">다시 시도</string>
     <string name="settings_saving">저장 중</string>
-    <string name="settings_save_failed">설정을 저장하지 못했습니다. 다시 시도해 주세요.</string>
+    <string name="settings_save_failed">설정을 저장하지 못했어요. 다시 선택해 주세요.</string>
 
-    <!-- Section group titles and subtitles -->
-    <string name="settings_group_explore_title">탐색 설정</string>
-    <string name="settings_group_explore_subtitle">주변 주유소를 어떤 기준으로 좁혀볼지 정합니다.</string>
-    <string name="settings_group_display_title">표시 설정</string>
-    <string name="settings_group_display_subtitle">목록에서 먼저 읽을 우선순위를 고릅니다.</string>
-    <string name="settings_group_connection_title">연결 설정</string>
-    <string name="settings_group_connection_subtitle">길찾기에서 열 지도 서비스를 맞춥니다.</string>
+    <string name="settings_group_explore_title">주변 검색</string>
+    <string name="settings_group_display_title">목록 표시</string>
+    <string name="settings_group_connection_title">외부 지도</string>
 
-    <!-- Section titles and subtitles -->
-    <string name="settings_radius_title">찾기 범위</string>
-    <string name="settings_radius_subtitle">주변 목록 검색에 사용할 반경을 정합니다.</string>
-    <string name="settings_fuel_type_title">오일 타입</string>
-    <string name="settings_fuel_type_subtitle">주변 목록과 관심 주유소 비교에 사용할 유종을 고릅니다.</string>
+    <string name="settings_radius_title">검색 반경</string>
+    <string name="settings_radius_subtitle">현재 위치에서 몇 km까지 찾을까요?</string>
+    <string name="settings_fuel_type_title">유종</string>
+    <string name="settings_fuel_type_subtitle">주변과 관심 주유소에서 같은 유종의 가격을 비교해요.</string>
+    <string name="settings_all_brands">전체</string>
     <string name="settings_brand_filter_title">주유소 브랜드</string>
-    <string name="settings_brand_filter_subtitle">주변 목록에서 비교할 브랜드 범위를 정합니다.</string>
-    <string name="settings_sort_order_title">정렬기준</string>
-    <string name="settings_sort_order_subtitle">주변 목록의 가격·거리 정렬 기준을 정합니다.</string>
-    <string name="settings_map_provider_title">연동지도 서비스</string>
-    <string name="settings_map_provider_subtitle">길찾기 버튼에서 열 지도를 정합니다.</string>
+    <string name="settings_brand_filter_subtitle">주변에서 보고 싶은 브랜드를 하나 고르세요.</string>
+    <string name="settings_sort_order_title">정렬 기준</string>
+    <string name="settings_sort_order_subtitle">주변 주유소를 어떤 순서로 보여드릴까요?</string>
+    <string name="settings_map_provider_title">길찾기 앱</string>
+    <string name="settings_map_provider_subtitle">주변 목록에서 주유소를 누르면 이 앱으로 길을 안내해요.</string>
 
-    <!-- Search radius option descriptions -->
-    <string name="settings_radius_km3_desc">가장 촘촘하게 주변 가격을 비교합니다.</string>
-    <string name="settings_radius_km4_desc">도심과 외곽 사이의 균형을 맞춥니다.</string>
-    <string name="settings_radius_km5_desc">더 넓은 범위에서 최저가를 찾습니다.</string>
-
-    <!-- Fuel type option descriptions -->
-    <string name="settings_fuel_type_gasoline_desc">일반 승용차 기준으로 가장 넓게 비교합니다.</string>
-    <string name="settings_fuel_type_diesel_desc">디젤 차량 기준 가격만 빠르게 추립니다.</string>
-    <string name="settings_fuel_type_premium_gasoline_desc">고급휘발유 취급 주유소만 우선 보여줍니다.</string>
-    <string name="settings_fuel_type_kerosene_desc">등유 가격 비교가 필요한 주유소를 찾습니다.</string>
-    <string name="settings_fuel_type_lpg_desc">LPG 충전 가격을 중심으로 목록을 맞춥니다.</string>
-
-    <!-- Brand filter descriptions -->
-    <string name="settings_brand_all_desc">브랜드 제한 없이 가까운 가격을 한 번에 확인합니다.</string>
-    <string name="settings_brand_alteul_desc">알뜰주유소 전체를 표시합니다.</string>
-    <!-- "%1$s 주유소만 골라 비교합니다." -->
-    <string name="settings_brand_station_filter_desc">%1$s 주유소만 골라 비교합니다.</string>
-    <!-- "%1$s 충전소만 골라 비교합니다." -->
-    <string name="settings_brand_charger_filter_desc">%1$s 충전소만 골라 비교합니다.</string>
-
-    <!-- Sort order option labels and descriptions -->
-    <string name="settings_sort_distance_label">거리순 보기</string>
-    <string name="settings_sort_price_label">가격순 보기</string>
-    <string name="settings_sort_distance_desc">가장 가까운 주유소부터 차례대로 읽습니다.</string>
-    <string name="settings_sort_price_desc">가장 저렴한 가격부터 빠르게 스캔합니다.</string>
-
-    <!-- Map provider option labels and descriptions -->
+    <string name="settings_sort_distance_label">거리순</string>
+    <string name="settings_sort_price_label">가격순</string>
     <string name="settings_map_tmap">티맵</string>
     <string name="settings_map_kakao">카카오맵</string>
     <string name="settings_map_naver">네이버지도</string>
-    <string name="settings_map_tmap_desc">티맵으로 바로 길찾기를 시작합니다.</string>
-    <string name="settings_map_kakao_desc">카카오맵으로 자동차 길찾기를 엽니다.</string>
-    <string name="settings_map_naver_desc">네이버지도로 바로 길찾기를 시작합니다.</string>
-
-    <!-- Selected meta label -->
-    <string name="settings_selected_meta">현재 선택</string>
-
 </resources>

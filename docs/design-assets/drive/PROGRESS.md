@@ -36,3 +36,8 @@
 
 - 저장 순서, 가격이 있는 항목의 평균과 확인 시각, 선택 유종의 가격이 빠진 항목을 함께 표시한다. 조회·해제 실패와 빈 화면까지 7종을 확인했다.
 - `./gradlew :feature:watchlist:recordRoborazziDebug` 59개 통과(골든 15개). API 30 3버튼 환경에서 마지막 행 여백이 3dp 잘려 작은 제목 높이를 48dp로 줄이고 360×800 xxhdpi 회귀 검사를 추가했다. 200% 마지막 해제 동작도 확인했다.
+
+## 7. 설정
+
+- 요약과 상세 다섯 화면, 로딩·읽기 실패·저장 중·저장 실패를 구현했다. 선택을 저장하는 동안 중복 동작을 막고, 중지된 화면이 복귀할 때 같은 요청의 결과만 한 번 처리한다.
+- `./gradlew :feature:settings:testDebugUnitTest :feature:settings:verifyRoborazziDebug :feature:settings:spotlessCheck` 통과. 테스트 33개, 그중 골든 13개는 `feature/settings/src/test/snapshots/`에서 확인할 수 있다.

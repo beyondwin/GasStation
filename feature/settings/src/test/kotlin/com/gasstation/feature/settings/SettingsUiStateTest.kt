@@ -25,15 +25,31 @@ class SettingsUiStateTest {
         )
         val options = uiState.optionsFor(SettingsSection.BrandFilter)
 
+        assertEquals(StringResource.fromId(R.string.settings_all_brands), options.first().label)
         assertEquals(
-            listOf("전체", "SK에너지", "GS칼텍스", "현대오일뱅크", "S-OIL", "알뜰", "E1", "SK가스", "자가상표"),
-            options.map { (it.label as StringResource.Raw).value },
+            listOf("SK에너지", "GS칼텍스", "현대오일뱅크", "S-OIL", "알뜰", "E1", "SK가스", "자가상표"),
+            options.drop(1).map { (it.label as StringResource.Raw).value },
         )
         val alteulOption = options.single { it.action == SettingsAction.BrandFilterSelected(BrandFilter.ALTEUL) }
         assertEquals(StringResource.raw("알뜰"), uiState.selectedLabelFor(SettingsSection.BrandFilter))
-        assertEquals(StringResource.fromId(R.string.settings_brand_alteul_desc), alteulOption.subtitle)
+        assertEquals(true, alteulOption.isSelected)
         assertEquals(Brand.RTO, alteulOption.brandIconBrand)
-        assertEquals("ALTEUL", alteulOption.brandIconTag)
+        assertEquals("ALTEUL", alteulOption.key)
+    }
+
+    @Test
+    fun `pending selection changes only the active detail and leaves overview values committed`() {
+        val original = SettingsUiState.Ready(UserPreferences.default())
+        val pending = original.copy(pendingSelection = SettingsAction.FuelTypeSelected(FuelType.DIESEL))
+        for (section in SettingsSection.entries) {
+            assertEquals(original.selectedLabelFor(section), pending.selectedLabelFor(section))
+            val options = pending.optionsFor(section)
+            if (section == SettingsSection.FuelType) {
+                assertEquals("DIESEL", options.single { it.isSelected }.key)
+            } else {
+                assertEquals(original.optionsFor(section), options)
+            }
+        }
     }
 
     @Test
