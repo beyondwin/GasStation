@@ -16,14 +16,14 @@
     <string name="settings_radius_title">Search radius</string>
     <string name="settings_radius_subtitle">How far from your location should we search?</string>
     <string name="settings_fuel_type_title">Fuel type</string>
-    <string name="settings_fuel_type_subtitle">Compare prices for the same fuel in Nearby and Saved.</string>
+    <string name="settings_fuel_type_subtitle">Applies to Nearby and Saved.</string>
     <string name="settings_all_brands">All brands</string>
     <string name="settings_brand_filter_title">Station brand</string>
     <string name="settings_brand_filter_subtitle">Choose a brand to show in Nearby.</string>
     <string name="settings_sort_order_title">Sort order</string>
     <string name="settings_sort_order_subtitle">How should nearby stations be sorted?</string>
     <string name="settings_map_provider_title">Map app</string>
-    <string name="settings_map_provider_subtitle">Tap a station in Nearby to get directions in this app.</string>
+    <string name="settings_map_provider_subtitle">Tap a station to open this app.</string>
 
     <string name="settings_sort_distance_label">Nearest first</string>
     <string name="settings_sort_price_label">Cheapest first</string>

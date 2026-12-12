@@ -105,6 +105,12 @@ class RoborazziWatchlistScreenTest {
     fun large_type_error_dark() =
         render("error-large-dark", WatchlistUiState(isLoading = false, loadFailed = true), dark = true, large = true)
 
+    @Test
+    fun undo_removal() = render("undo", fiveRowState().copy(pendingUndoId = 1L))
+
+    @Test
+    fun undo_removal_large_dark() = render("undo-large-dark", fiveRowState().copy(pendingUndoId = 1L), dark = true, large = true)
+
     private fun render(name: String, state: WatchlistUiState = fiveRowState(), dark: Boolean = false, large: Boolean = false) {
         val snackbar = SnackbarHostState()
         val density = Density(composeRule.density.density, fontScale = if (large) 2f else 1f)
@@ -112,6 +118,13 @@ class RoborazziWatchlistScreenTest {
         composeRule.setContent {
             CompositionLocalProvider(LocalDensity provides density) {
                 GasStationTheme(darkTheme = dark) {
+                    if (state.pendingUndoId != null) {
+                        val message = stringResource(R.string.watchlist_removed)
+                        val undo = stringResource(R.string.watchlist_undo)
+                        LaunchedEffect(message) {
+                            snackbar.showSnackbar(message, actionLabel = undo, duration = SnackbarDuration.Indefinite)
+                        }
+                    }
                     if (state.pendingRemovalFailureId != null) {
                         val message = stringResource(R.string.watchlist_remove_failed)
                         LaunchedEffect(message) {
@@ -128,8 +141,12 @@ class RoborazziWatchlistScreenTest {
             }
         }
         composeRule.mainClock.advanceTimeBy(400)
+        if (state.pendingUndoId != null) {
+            composeRule.onNodeWithText("실행 취소").assertIsDisplayed()
+            composeRule.onNodeWithText("관심에서 해제했어요").assertIsDisplayed()
+        }
         if (name.startsWith("five-rows")) {
-            listOf("관심 주유소", "휘발유 평균", "5", "1,988", "원/L", "가장 최근 가격 확인 4월 18일 17:45").forEach { text ->
+            listOf("관심 주유소", "휘발유 평균", "5", "1,988", "원/L", "최근 확인 4월 18일 17:45").forEach { text ->
                 composeRule.onNodeWithText(text, useUnmergedTree = true).assertIsDisplayed()
             }
             composeRule.onAllNodesWithTag(WATCHLIST_ROW_TAG, useUnmergedTree = true).assertCountEquals(5)
@@ -138,7 +155,7 @@ class RoborazziWatchlistScreenTest {
             }
         }
         if (state.pendingRemovalFailureId != null) {
-            composeRule.onNodeWithText("관심 목록에서 지우지 못했어요. 다시 눌러 주세요.").assertIsDisplayed()
+            composeRule.onNodeWithText("관심 해제 실패 · 다시 눌러 주세요.").assertIsDisplayed()
         }
         composeRule.onRoot().captureRoboImage("src/test/snapshots/watchlist-$name.png")
     }

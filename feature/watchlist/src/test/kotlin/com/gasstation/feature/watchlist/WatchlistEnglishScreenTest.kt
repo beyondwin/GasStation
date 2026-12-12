@@ -1,6 +1,8 @@
 package com.gasstation.feature.watchlist
 
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import com.gasstation.core.designsystem.GasStationTheme
@@ -73,7 +75,7 @@ class WatchlistEnglishScreenTest {
     }
 
     @Test
-    fun `English unavailable price uses explicit selected fuel copy`() {
+    fun `English unavailable prices keep the fuel context without a duplicate explanation`() {
         val item = WatchlistItemUiModel(
             id = "station-1",
             name = "Saved Station",
@@ -108,6 +110,8 @@ class WatchlistEnglishScreenTest {
         }
 
         composeRule.onNodeWithText("Diesel average").assertExists()
-        composeRule.onNodeWithText("No record for this fuel").assertExists()
+        composeRule.onAllNodesWithText("Price unavailable").assertCountEquals(2)
+        composeRule.onNodeWithText("Saved Station").assertExists()
+        composeRule.onAllNodesWithText("No record for this fuel").assertCountEquals(0)
     }
 }

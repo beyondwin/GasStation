@@ -54,13 +54,13 @@
 
     <!-- Permission required state -->
     <string name="station_list_permission_required_title">Location permission required.</string>
-    <string name="station_list_permission_required_body">Allow location access to find nearby stations and use distance/price sorting.</string>
+    <string name="station_list_permission_required_body">Find nearby stations and see distances.</string>
     <string name="station_list_permission_action">Request permission</string>
     <string name="station_list_permission_settings_action">Allow in app settings</string>
 
     <!-- GPS required state -->
     <string name="station_list_gps_required_title">Location services must be enabled.</string>
-    <string name="station_list_gps_required_body">Enable GPS or network location to accurately load nearby stations and bookmarks.</string>
+    <string name="station_list_gps_required_body">Turn on location to find nearby stations.</string>
     <string name="station_list_gps_settings_action">Open location settings</string>
 
     <!-- Loading state -->
@@ -69,15 +69,15 @@
     <!-- Failure states -->
     <string name="station_list_retry_action">Try again</string>
     <string name="station_list_preferences_failed_title">Could not load settings.</string>
-    <string name="station_list_preferences_failed_body">Could not load your saved search criteria. Please try again.</string>
+    <string name="station_list_preferences_failed_body">Try again in a moment.</string>
     <string name="station_list_location_timeout_title">Location check is taking a long time.</string>
     <string name="station_list_location_timeout_body">Check your GPS signal and network, then try again.</string>
     <string name="station_list_location_failed_title">Could not determine current location.</string>
     <string name="station_list_location_failed_body">Check location permissions and location services, then try again.</string>
     <string name="station_list_refresh_timeout_title">Could not load nearby stations.</string>
-    <string name="station_list_refresh_timeout_body">Server is slow. Try again shortly with the same criteria.</string>
+    <string name="station_list_refresh_timeout_body">Try again in a moment.</string>
     <string name="station_list_refresh_failed_title">Could not load nearby stations.</string>
-    <string name="station_list_refresh_failed_body">Check your network or server status, then try again.</string>
+    <string name="station_list_refresh_failed_body">Check your internet connection.</string>
 
     <!-- Empty state -->
     <string name="station_list_empty_title">No nearby stations match your criteria.</string>
@@ -91,7 +91,7 @@
 
     <!-- Banner messages -->
     <string name="station_list_banner_approx_location_title">Showing approximate location.</string>
-    <string name="station_list_banner_approx_location_detail">For accurate distance comparison, switch location permission to precise.</string>
+    <string name="station_list_banner_approx_location_detail">Allow precise location for accurate distances.</string>
     <string name="station_list_banner_stale_title">Showing cached results.</string>
     <string name="station_list_banner_stale_detail">Last updated %1$s</string>
     <string name="station_list_watch_save_failed">Could not save your watch selection. Please try again.</string>
@@ -117,10 +117,10 @@
         <item quantity="other">Down %1$d won</item>
     </plurals>
     <string name="station_list_permission_denied_title">Allow location access</string>
-    <string name="station_list_permission_denied_body">Enable location in app settings to compare nearby stations and distances.</string>
+    <string name="station_list_permission_denied_body">Allow location in app settings.</string>
     <string name="station_list_cached_empty">The last search returned no stations.</string>
     <string name="station_list_cached_results">Showing previously loaded prices.</string>
-    <string name="station_list_demo">Fixed sample prices · Times show when the demo loaded</string>
+    <string name="station_list_demo">Demo prices · Times reflect loading</string>
     <string name="station_list_demo_map">Directions are unavailable for sample stations</string>
     <string name="station_list_jump">Jump to lowest price</string>
     <string name="station_list_cheapest">%1$s · %2$s  ↓</string>

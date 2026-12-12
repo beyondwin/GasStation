@@ -80,7 +80,7 @@ class SettingsScreenTest {
         composeRule.onNodeWithTag("settings-group-Explore").assertExists()
         composeRule.onNodeWithText("검색 반경").assertExists()
         composeRule.onNodeWithText(radiusLabel).assertExists()
-        composeRule.onNodeWithText("현재 위치에서 몇 km까지 찾을까요?").assertDoesNotExist()
+        composeRule.onNodeWithText("몇 km까지 찾을까요?").assertDoesNotExist()
         composeRule.onAllNodesWithText("검색 반경 : $radiusLabel").assertCountEquals(0)
     }
 
@@ -196,7 +196,7 @@ class SettingsScreenTest {
         }
 
         composeRule.onNodeWithContentDescription("뒤로가기").assertExists()
-        composeRule.onAllNodesWithText("현재 위치에서 몇 km까지 찾을까요?").assertCountEquals(1)
+        composeRule.onAllNodesWithText("몇 km까지 찾을까요?").assertCountEquals(1)
         composeRule.onNodeWithText("주변 검색").assertDoesNotExist()
         composeRule.onNodeWithTag(SETTINGS_OPTIONS_GROUP_TAG).assertExists()
         options.forEach { option ->
@@ -302,7 +302,7 @@ class SettingsScreenTest {
 
         composeRule.runOnIdle { showFailure.value = true }
         composeRule.onNodeWithText("설정을 불러오지 못했어요").assertExists()
-        composeRule.onNodeWithText("저장한 설정을 다시 불러와 주세요.").assertExists()
+        composeRule.onNodeWithText("잠시 후 다시 시도해 주세요.").assertExists()
         composeRule.onNodeWithText("다시 시도").performClick()
 
         assertEquals(1, retryCount)

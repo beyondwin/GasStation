@@ -137,7 +137,7 @@ class WatchlistScreenTest {
         composeRule.onNodeWithContentDescription("저장한 5곳").assertExists()
         composeRule.onNodeWithText("원/L").assertExists()
         composeRule.onAllNodesWithText("1,700").assertCountEquals(2)
-        composeRule.onNodeWithText("가장 최근 가격 확인 7월 17일 11:00").assertExists()
+        composeRule.onNodeWithText("최근 확인 7월 17일 11:00").assertExists()
     }
 
     @Test
@@ -156,6 +156,40 @@ class WatchlistScreenTest {
         composeRule.onNodeWithContentDescription("하락 27원").assertExists()
         composeRule.onNodeWithText("변동 없음").assertExists()
         composeRule.onNodeWithText("이력 없음").assertExists()
+        composeRule.onAllNodesWithText("7월 17일 11:00 확인").assertCountEquals(4)
+    }
+
+    @Test
+    fun `demo distinguishes sample loads and skips zero stale counts`() {
+        composeRule.setContent {
+            GasStationTheme {
+                WatchlistScreen(fiveRowState().copy(demo = true), onAction = {}, onNavigateNearby = {})
+            }
+        }
+
+        composeRule.onNodeWithText("5곳 기준 · 데모 가격").assertIsDisplayed()
+        composeRule.onAllNodesWithText("오래된 가격", substring = true).assertCountEquals(0)
+        composeRule.onAllNodesWithText("7월 17일 11:00 불러옴").assertCountEquals(5)
+    }
+
+    @Test
+    fun `partial averages keep the denominator and flag stale prices`() {
+        val state = fiveRowState()
+        val items = state.stations.toMutableList()
+        items[0] = items[0].copy(isStale = true)
+        items[1] = items[1].copy(priceWon = null, priceNumberLabel = null, priceLabel = null, priceUnitLabel = null, lastSeenAt = null)
+        composeRule.setContent {
+            GasStationTheme {
+                WatchlistScreen(
+                    state.copy(stations = items, summary = WatchlistSummaryUiModel.from(items)),
+                    onAction = {},
+                    onNavigateNearby = {},
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("5곳 중 4곳 기준 · 오래된 가격 1곳").assertIsDisplayed()
+        composeRule.onNodeWithText("가격 정보 없음").assertIsDisplayed()
         composeRule.onAllNodesWithText("7월 17일 11:00 확인").assertCountEquals(4)
     }
 
@@ -264,7 +298,7 @@ class WatchlistScreenTest {
             }
         }
 
-        composeRule.onNodeWithText("관심 주유소를 모아보세요").assertExists()
+        composeRule.onNodeWithText("저장한 주유소가 없어요").assertExists()
         composeRule.onNodeWithText("주변 주유소 보기").performClick()
         assertEquals(1, nearbyClicks)
     }
@@ -284,7 +318,7 @@ class WatchlistScreenTest {
         }
 
         composeRule.onNodeWithText("관심 주유소를 불러오고 있어요").assertExists()
-        composeRule.onNodeWithText("관심 주유소를 모아보세요").assertDoesNotExist()
+        composeRule.onNodeWithText("저장한 주유소가 없어요").assertDoesNotExist()
 
         composeRule.runOnIdle {
             uiState = WatchlistUiState(isLoading = false, loadFailed = true)
@@ -331,13 +365,12 @@ class WatchlistScreenTest {
         }
 
         composeRule.onNodeWithText("경유 평균").assertExists()
-        composeRule.onNodeWithText("선택한 유종의 기록이 없어요").assertExists()
+        composeRule.onAllNodesWithText("변동 없음").assertCountEquals(0)
         composeRule.onAllNodesWithText("가격 정보 없음").assertCountEquals(2)
         composeRule.onNodeWithText("저장 주유소").assertExists()
         composeRule.onNodeWithText("0.3km").assertExists()
         composeRule.onNodeWithTag(WATCHLIST_REMOVE_TAG_PREFIX + "station-unavailable").assertExists()
         composeRule.onAllNodesWithText("원").assertCountEquals(0)
-        composeRule.onAllNodesWithText("변동 없음").assertCountEquals(0)
     }
 
     @Test

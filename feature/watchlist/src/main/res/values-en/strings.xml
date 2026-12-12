@@ -36,13 +36,12 @@
         <item quantity="other">Down %1$d won</item>
     </plurals>
     <string name="watchlist_price_delta_neutral">No change</string>
-    <string name="watchlist_price_unavailable">No record for this fuel</string>
     <string name="watchlist_remove_description">Remove %1$s from saved stations</string>
     <string name="watchlist_saved_state_description">Saved</string>
 
     <!-- Empty state -->
     <string name="watchlist_empty_title">Save your favorite stations</string>
-    <string name="watchlist_empty_body">Bookmark nearby stations to compare prices at a glance.</string>
+    <string name="watchlist_empty_body">Tap a bookmark in Nearby to save a station.</string>
     <string name="watchlist_empty_action">View nearby stations</string>
 
     <!-- Loading and failure states -->
@@ -51,11 +50,14 @@
     <string name="watchlist_load_failed_body">Check your saved stations and prices again.</string>
     <string name="watchlist_retry">Try again</string>
     <string name="watchlist_remove_failed">Could not remove the saved station. Please try again.</string>
-    <string name="watchlist_coverage">Priced %2$d/%1$d · Stale %3$d</string>
+    <string name="watchlist_coverage">%2$d of %1$d priced</string>
+    <string name="watchlist_all_priced">%1$d priced</string>
+    <string name="watchlist_stale">%1$d stale</string>
+    <string name="watchlist_demo_loaded">Loaded %1$s</string>
     <string name="watchlist_price_order">Price</string>
     <string name="watchlist_saved_order">Saved</string>
     <string name="watchlist_directions">Directions</string>
-    <string name="watchlist_demo">Fixed examples · Demo load times</string>
+    <string name="watchlist_demo">Demo prices</string>
     <string name="watchlist_demo_map">Directions are unavailable for sample stations</string>
     <string name="watchlist_map_failed">Could not open the map app</string>
     <string name="watchlist_removed">Removed from saved stations</string>

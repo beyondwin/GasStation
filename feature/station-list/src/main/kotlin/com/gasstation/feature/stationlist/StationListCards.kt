@@ -82,7 +82,7 @@ internal fun StationCard(
                 DrivePrice(
                     station.priceNumberLabel,
                     unit,
-                    Modifier.testTag(STATION_LIST_METRIC_ROW_TAG).align(Alignment.CenterVertically),
+                    Modifier.testTag(STATION_LIST_METRIC_ROW_TAG).alignByBaseline(),
                     size = when {
                         width <= 340.dp && !large -> 24
                         small || large -> 27
@@ -91,7 +91,7 @@ internal fun StationCard(
                     unitSize = 14,
                     standalone = false,
                 )
-                PriceDeltaIndicator(history, Modifier.align(Alignment.CenterVertically).testTag(STATION_LIST_PRICE_CHANGE_TAG))
+                PriceDeltaIndicator(history, Modifier.alignByBaseline().testTag(STATION_LIST_PRICE_CHANGE_TAG))
             }
             Text(
                 station.name,
@@ -100,9 +100,9 @@ internal fun StationCard(
                     fontSize = 15.sp,
                     lineHeight = 20.sp,
                     lineBreak = androidx.compose.ui.text.style.LineBreak.Heading,
-                    fontWeight = FontWeight.Medium,
+                    fontWeight = FontWeight.SemiBold,
                 ),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = MaterialTheme.colorScheme.onSurface,
             )
         }
     }
