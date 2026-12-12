@@ -9,7 +9,7 @@
 - agent script용 Python 3.9 이상.
 - direct `prod`를 실제로 켤 때만 `opinet.apikey`가 필요하다. direct/proxy 모두 위치·네트워크를 쓴다.
 
-API 키 없이 시작하는 기본은 `demo`다. `demo`는 임시 mock이 아니다. seed DB, 기본 설정, 권한 허용 뒤 고정 좌표로 같은 상태를 반복한다.
+첫 실행은 키나 실서버 없이 같은 조건을 재현할 수 있는 `demo`를 권장한다.
 
 ## checkout
 
@@ -34,11 +34,13 @@ APK는 `app/build/outputs/apk/demo/debug/`에 생긴다. Android Studio에서 `d
 ./gradlew :app:installDemoDebug
 ```
 
-앱의 [위치 안내](../design-assets/drive/evidence/walkthrough/02.webp)에서 ‘위치 권한 요청’을 누르면 [Android 권한 창](../design-assets/drive/evidence/walkthrough/03.webp)이 열린다. 대략적인 위치 또는 정확한 위치를 허용하면 강남역 2번 출구를 기준으로 휘발유 3km 주변 36곳이 거리순으로 보인다. 권한을 거부하면 데모 데이터가 있어도 목록을 표시하지 않는다.
+1. 앱 프로세스가 시작되면 [`DemoSeedStartupHook`](../../app/src/demo/kotlin/com/gasstation/startup/DemoSeedStartupHook.kt)이 캐시와 가격 이력을 시드로 다시 채우고 관심 목록을 비운다. 설정도 휘발유·3km·전체 브랜드·거리순·티맵으로 돌아간다.
+2. 앱의 [위치 안내](../design-assets/drive/evidence/walkthrough/02.webp)에서 ‘위치 권한 요청’을 누르면 [Android 권한 창](../design-assets/drive/evidence/walkthrough/03.webp)이 열린다. 대략적인 위치 또는 정확한 위치를 허용하면 강남역 2번 출구를 기준으로 휘발유 3km 주변 36곳이 거리순으로 보인다. 권한을 거부하면 데모 데이터가 있어도 목록을 표시하지 않는다.
+3. 주유소 행을 누르면 외부 지도 앱으로 목적지를 보낸다. 북마크를 누르면 관심 탭에서 해당 주유소를 비교할 수 있다. 앱 프로세스를 다시 시작하면 저장한 데모 항목도 초기화된다.
 
-[데모 영상](../design-assets/drive/evidence/walkthrough/demo.mp4)처럼 가격순으로 바꾸고 처음 세 곳을 저장해 본다. 경유로 변경한 뒤 관심에서 가격이 없는 곳도 남는지 확인한다. 탭을 옮겨도 설정과 관심 목록은 유지된다. `demo` 프로세스를 완전히 종료한 뒤 다시 실행하면 [데모 시작 코드](../../app/src/demo/kotlin/com/gasstation/startup/DemoSeedStartupHook.kt)가 설정과 관심 목록을 초기화한다.
+[데모 영상](../design-assets/drive/evidence/walkthrough/demo.mp4)처럼 가격순으로 바꾸고 처음 세 곳을 저장해 본다. 경유로 변경한 뒤 관심에서 가격이 없는 곳도 남는지 확인한다. 탭을 옮겨도 설정과 관심 목록은 유지된다.
 
-빠른 unit 확인:
+데모 단위 테스트는 다음 명령으로 실행한다.
 
 ```bash
 ./gradlew :app:testDemoDebugUnitTest
@@ -64,7 +66,7 @@ APK는 `app/build/outputs/apk/demo/debug/`에 생긴다. Android Studio에서 `d
 
 - wrapper가 Java와 SDK를 찾는다.
 - 키 없이 `demoDebug`가 빌드된다.
-- `demo`의 권한 gate와 seed를 설명할 수 있다.
+- `demo`에서 시드 초기화 시점과 위치 권한이 필요한 시점을 구분할 수 있다.
 - `prod` 키를 저장소에 커밋하지 않는다.
 
 다음은 [아키텍처 둘러보기](architecture-tour.md) 또는 [변경 플레이북](change-playbook.md). 전체 지도는 [문서 허브](../README.md)다.
