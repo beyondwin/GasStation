@@ -258,7 +258,11 @@ class StationPortfolioFlowTest {
         rule.onAllNodesWithTag(WATCHLIST_CARD_TEST_TAG, useUnmergedTree = true)
             .assertCountEquals(1)
         rule.onNodeWithText(gasolineOnlyStation.name).assertExists()
-        rule.onNodeWithText(targetString(WatchlistR.string.watchlist_price_unavailable)).assertExists()
+        rule.onNode(
+            matcher = hasText(targetString(WatchlistR.string.watchlist_no_price)) and
+                hasAnyAncestor(hasTestTag(WATCHLIST_CARD_TEST_TAG)),
+            useUnmergedTree = true,
+        ).assertExists()
     }
 
     @Test
