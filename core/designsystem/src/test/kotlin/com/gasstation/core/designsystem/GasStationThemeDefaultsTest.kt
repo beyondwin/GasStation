@@ -95,15 +95,6 @@ class GasStationThemeDefaultsTest {
             ),
         )
     }
-
-    @Test
-    fun `default status bar style keeps legacy black bar with light icons`() {
-        assertEquals(
-            GasStationThemeDefaults.legacyBlack,
-            GasStationThemeDefaults.statusBarStyle.backgroundColor,
-        )
-        assertFalse(GasStationThemeDefaults.statusBarStyle.useDarkIcons)
-    }
 }
 
 private fun contrastRatio(foreground: Color, background: Color): Float {

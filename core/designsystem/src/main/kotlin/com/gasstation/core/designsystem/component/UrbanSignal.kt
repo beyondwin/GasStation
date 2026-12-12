@@ -3,6 +3,7 @@ package com.gasstation.core.designsystem.component
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,19 +12,23 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.gasstation.core.designsystem.ColorBlack
@@ -114,13 +119,14 @@ fun GasStationComparisonRow(
 
 @Composable
 fun GasStationNavigationBar(modifier: Modifier = Modifier, content: @Composable RowScope.() -> Unit) {
-    NavigationBar(
-        modifier = modifier,
-        containerColor = ColorBlack,
-        contentColor = ColorSurface,
-        tonalElevation = 0.dp,
-        content = content,
-    )
+    Column(modifier.background(MaterialTheme.colorScheme.surface).navigationBarsPadding()) {
+        GasStationRowDivider()
+        Row(
+            Modifier.fillMaxWidth().height(63.dp).padding(horizontal = 14.dp).selectableGroup(),
+            verticalAlignment = Alignment.CenterVertically,
+            content = content,
+        )
+    }
 }
 
 @Composable
@@ -130,39 +136,30 @@ fun RowScope.GasStationNavigationBarItem(
     icon: @Composable () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    label: (@Composable () -> Unit)? = null,
 ) {
     val selectionScale by animateFloatAsState(
         targetValue = if (selected) 1.06f else 1f,
         animationSpec = tween(durationMillis = 140),
         label = "urban-signal-navigation-selection",
     )
-    NavigationBarItem(
-        selected = selected,
-        onClick = onClick,
-        icon = {
-            Box(
-                modifier = Modifier.graphicsLayer {
-                    scaleX = selectionScale
-                    scaleY = selectionScale
-                },
-                contentAlignment = Alignment.Center,
-            ) {
-                icon()
-            }
-        },
-        label = label,
-        modifier = modifier,
-        enabled = enabled,
-        alwaysShowLabel = label != null,
-        colors = NavigationBarItemDefaults.colors(
-            selectedIconColor = ColorYellow,
-            selectedTextColor = ColorYellow,
-            unselectedIconColor = ColorSurface.copy(alpha = 0.72f),
-            unselectedTextColor = ColorSurface.copy(alpha = 0.72f),
-            disabledIconColor = ColorSurface.copy(alpha = 0.36f),
-            disabledTextColor = ColorSurface.copy(alpha = 0.36f),
-            indicatorColor = Color.Transparent,
-        ),
-    )
+    val color = when {
+        !enabled -> MaterialTheme.colorScheme.outline.copy(alpha = 0.4f)
+        selected -> ColorBlack
+        else -> MaterialTheme.colorScheme.outline
+    }
+    Box(
+        modifier.weight(1f).height(60.dp).selectable(selected = selected, enabled = enabled, role = Role.Tab, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        val indicator = if (selected) Modifier.background(ColorYellow, RoundedCornerShape(32.dp)) else Modifier
+        Box(
+            Modifier.size(61.dp, 40.dp).then(indicator).graphicsLayer {
+                scaleX = selectionScale
+                scaleY = selectionScale
+            },
+            contentAlignment = Alignment.Center,
+        ) {
+            CompositionLocalProvider(LocalContentColor provides color, content = icon)
+        }
+    }
 }

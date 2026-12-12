@@ -62,6 +62,9 @@ class StationListBenchmark {
         iterations = 5,
         startupMode = null,
         setupBlock = {
+            // Returning from Home restores the previous watchlist tab. Start each sample
+            // with an empty demo watchlist before frame timing begins.
+            killProcess()
             launchStationList()
         },
     ) {

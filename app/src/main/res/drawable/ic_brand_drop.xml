@@ -1,16 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="100dp"
-    android:height="100dp"
-    android:viewportWidth="100"
-    android:viewportHeight="100">
-    <group
-        android:name="drop_group"
-        android:pivotX="50"
-        android:pivotY="50">
-        <path
-            android:name="drop_path"
-            android:fillColor="@color/ic_launcher_foreground_fill"
-            android:pathData="M50 14C50.8 14 51.4 14.5 51.8 15.3C54.3 20.3 58.6 29 63.4 36.1C69.2 44.8 72 53.1 72 62C72 75.3 62.2 86 50 86C37.8 86 28 75.3 28 62C28 53.1 30.8 44.8 36.6 36.1C41.4 29 45.7 20.3 48.2 15.3C48.6 14.5 49.2 14 50 14Z" />
-    </group>
+    android:width="116dp"
+    android:height="116dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:name="drop_path"
+        android:fillColor="@color/ic_launcher_foreground_fill"
+        android:fillType="evenOdd"
+        android:pathData="M50.2 17.4Q54 12 57.8 17.4C70 33 86 47 86 63A32 32 0 1 1 22 63C22 47 38 33 50.2 17.4ZM38 72Q36 76 41 74L54 68L67 74Q72 76 70 72L56 42Q54 38 52 42Z" />
 </vector>
