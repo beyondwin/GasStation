@@ -386,6 +386,11 @@ paths = [
     "docs/release-notes/README.md",
     "docs/adr/2026-05-18-backend-proxy-escalation.md",
 ]
+for name in ("PRODUCT", "DESIGN", "PLAN", "PROGRESS", "EVIDENCE", "LAYOUT"):
+    path = f"docs/design-assets/drive/{name}.md"
+    (root / path).parent.mkdir(parents=True, exist_ok=True)
+    (root / path).write_text(f"# {name}\n")
+    paths.append(path)
 entries = [{
     "path": path,
     "kind": "contract",
