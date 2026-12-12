@@ -1,42 +1,48 @@
 # 배포
 
-새 버전을 발행할 때 본다. 명령은 `docs/verification-matrix.md`, 버전 설명은 `CHANGELOG.md`와 `docs/release-notes/`다.
+GitHub Release에는 설치 가능한 데모 APK와 서명 전 운영 APK를 올린다. Play Store 등록과 운영 앱 서명은 배포자가 별도로 진행한다.
 
 ## CI 운영 상태
 
-2026-10-28 원격 조회에서 `Android CI`, `Android Device Evidence`, `Scheduled mutation verification`은 모두 `disabled_manually`, `Dependabot Updates`는 `active`였다. 앞의 세 workflow는 사용자 요청으로 중지한 상태이며, 저장소의 workflow 정의와 로컬 검증 명령은 유지한다. Dependabot 업데이트 workflow의 활성 상태는 Android CI 실행 상태와 별개다.
+2026년 12월 12일 GitHub에서 확인한 상태다.
 
-원격 설정은 소스와 별도로 바뀔 수 있으므로 릴리스 전에 다시 확인한다.
+| 워크플로 | 상태 |
+| --- | --- |
+| Android CI | 수동 중지 (`disabled_manually`) |
+| Android Device Evidence | 수동 중지 (`disabled_manually`) |
+| Scheduled mutation verification | 수동 중지 (`disabled_manually`) |
+| Dependabot Updates | 활성 (`active`) |
+
+**Android CI가 중지된 동안에는 PR을 열거나 `main`과 태그를 푸시해도 검증과 릴리스 발행이 시작되지 않는다.** 원격 설정은 바뀔 수 있으니 배포 전에 아래 명령으로 확인한다. 워크플로는 별도 요청이 있을 때만 다시 켠다.
 
 ```bash
 gh workflow list --all --json name,path,state
 ```
 
-비활성 상태에서는 PR·main·태그 push로 아래 자동 검증과 릴리스 발행이 시작되지 않는다. 재활성화는 별도 요청이 있을 때만 수행한다. 아래 절차는 workflow가 활성화된 경우의 실행 계약이며, 기존 성공 run이나 로컬 검증으로 새 SHA의 원격 성공을 대신하지 않는다.
-
 ## 경계
 
-- 공식 실행 경로는 `demo`와 `prod`입니다. 둘 다 release 전에 빌드 가능해야 합니다.
-- GitHub Actions 정의는 PR, `main`, `v*` tag에서 agent contract, build-input 검증과 unsigned prod release 재현, static analysis, test-source lint, unit, screenshot, debug/benchmark assemble, coverage, mutation을 실행하고, `main`/`v*` tag push에서는 `release-assemble`도 추가 실행합니다. Coverage report와 ratchet은 모두 차단형이며, 판정 evidence도 artifact로 남깁니다.
-- `v*` tag에서는 위 job이 모두 성공한 뒤에만 `release-publish`가 GitHub Release를 만들거나 갱신하고 demo debug APK, unsigned prod release APK, `SHA256SUMS.txt`를 게시합니다.
-- 저장소의 기본 workflow token 권한은 read-only입니다. GitHub Release에 필요한 `contents: write`는 tag-only `release-publish` job에만 부여합니다.
-- 저장소에는 Play Store 자동 배포, signing keystore, 배포 credential을 두지 않습니다.
-- `prodRelease` APK/AAB signing은 저장소 밖의 keystore와 배포자 계정에서 처리합니다.
-- direct `prod` 런타임에는 사용자 로컬 `opinet.apikey`가 필요합니다. 키는 `~/.gradle/gradle.properties` 또는 `-Popinet.apikey=<issued-key>`로 전달하고 저장소에 커밋하지 않습니다.
-- 원격 조회 endpoint는 기본값이 `gasstation.stationEndpointMode=direct`(direct Opinet)입니다. proxy 빌드는 `-Pgasstation.stationEndpointMode=proxy -Pgasstation.proxyBaseUrl=<https-url>`로 전환하며(`STATION_ENDPOINT_MODE`/`PROXY_BASE_URL` BuildConfig로 주입), proxy 서버 배포는 [`docs/adr/2026-05-18-backend-proxy-escalation.md`](adr/2026-05-18-backend-proxy-escalation.md) 조건을 따릅니다.
+[Android CI](../.github/workflows/android.yml)가 활성화돼 있을 때 적용되는 절차다.
+
+| 실행 시점 | 작업 |
+| --- | --- |
+| PR, `main` 푸시, `v*` 태그 푸시 | 저장소 규칙, 빌드 입력과 APK 재현성, 정적 분석, 테스트 코드 린트, 단위·스크린샷 테스트, 두 디버그 앱과 벤치마크 빌드, 커버리지, 변이 테스트를 확인한다. |
+| `main`과 `v*` 태그 푸시 | `release-assemble`이 검증을 마친 운영 APK를 받아 같은 커밋에서 만든 파일인지 확인한다. |
+| `v*` 태그 푸시 | 모든 필수 작업이 성공하면 `release-publish`가 GitHub Release를 만들거나 갱신한다. |
+
+기본 토큰에는 읽기 권한만 있다. 태그에서 실행하는 `release-publish`만 `contents: write` 권한을 받는다. 서명 키 저장소, 비밀번호, 서비스 계정 JSON은 저장소 밖에서 관리한다.
 
 ## 릴리스 PR 준비
 
-1. `main`에서 새 release branch를 만듭니다.
-2. `app/build.gradle.kts`의 `versionCode`를 1 올리고 `versionName`을 다음 버전으로 갱신합니다.
-3. `CHANGELOG.md`의 `Unreleased` 항목을 새 버전 섹션으로 이동하고, 새 `Unreleased`는 비워 둡니다.
-4. `docs/release-notes/YYYY-MM-DD-vX.Y.Z.md`를 작성합니다.
-5. `README.md`의 현재 앱 버전과 릴리즈 인덱스를 갱신합니다.
-6. 배포/검증 절차가 바뀌면 이 문서와 `docs/verification-matrix.md`를 같은 PR에서 갱신합니다.
+1. `main`에서 릴리스 브랜치를 만든다.
+2. `app/build.gradle.kts`의 `versionCode`를 1 올리고 `versionName`을 새 버전으로 바꾼다.
+3. [변경 이력](../CHANGELOG.md)의 `Unreleased` 내용을 새 버전으로 옮기고 다음 변경을 위한 빈 `Unreleased` 섹션을 남긴다.
+4. `docs/release-notes/YYYY-MM-DD-vX.Y.Z.md`에 릴리스 노트를 작성한다.
+5. [README](../README.md)와 [릴리스 노트 목록](release-notes/README.md)에서 버전과 링크를 확인한다.
+6. 배포나 검사 절차가 달라졌다면 이 문서와 [검증 매트릭스](verification-matrix.md)를 같은 PR에서 고친다.
 
 ## 필수 검증
 
-문서와 버전 메타데이터를 갱신한 릴리스 PR의 최소 확인입니다.
+문서와 버전만 바꾼 릴리스 PR에서는 다음 검사를 실행한다.
 
 ```bash
 git diff --check -- README.md CHANGELOG.md CONTRIBUTING.md app/build.gradle.kts .github/workflows/android.yml docs/deployment.md docs/test-strategy.md docs/verification-matrix.md docs/release-notes/*.md
@@ -45,17 +51,23 @@ scripts/agent/check-contracts.sh
 scripts/agent/verify.sh release
 ```
 
-릴리스 내용이 앱 동작, cache, 위치, watchlist, startup hook, benchmark 기준을 바꾸면 `docs/verification-matrix.md`의 머지 전 권장 회귀 세트까지 확장합니다.
+앱 동작, 캐시, 위치, 관심 목록, 시작 처리나 성능 측정 기준이 바뀌었다면 [검증 매트릭스](verification-matrix.md)에 따라 병합 전 회귀 검사도 실행한다.
 
 ## Merge 후 tag
 
-[CI 운영 상태](#ci-운영-상태)에서 `Android CI`의 활성 상태를 확인한 뒤 진행합니다. PR이 merge되거나 release commit이 `main`에 push된 뒤, 해당 SHA의 GitHub Actions `Android CI`가 성공한 것을 먼저 확인합니다. `main` 검증이 끝난 같은 SHA에만 태그를 만들고 push합니다.
+[CI 운영 상태](#ci-운영-상태)를 확인한 뒤 `main`에 반영한 커밋의 `Android CI`가 끝날 때까지 기다린다. **검증에 성공한 커밋에만 태그를 붙인다.** 아래 명령에서 실행 ID와 버전을 실제 값으로 바꾼다.
 
 ```bash
 git switch main
 git pull --ff-only
-gh run list --workflow android.yml --branch main --limit 5
+git rev-parse HEAD
+gh run list --workflow android.yml --branch main --limit 5 --json databaseId,headSha,status,conclusion
 gh run watch <run-id> --exit-status
+```
+
+로컬 `HEAD`와 성공한 실행의 `headSha`가 같은지 확인한다. `gh`를 사용할 수 없으면 GitHub Actions 웹 화면에서 커밋 SHA와 작업별 결과를 확인한다. 실행이 없거나 진행 중이거나 실패했다면 여기서 멈춘다.
+
+```bash
 git tag vX.Y.Z
 git push origin vX.Y.Z
 gh run list --workflow android.yml --branch vX.Y.Z --limit 1
@@ -63,33 +75,31 @@ gh run watch <tag-run-id> --exit-status
 gh release view vX.Y.Z --json url,assets
 ```
 
-`gh`를 사용할 수 없는 환경에서는 GitHub Actions 웹 화면에서 `main`의 정확한 commit SHA와 모든 job 성공을 확인합니다. 실패하거나 아직 실행 중이면 태그를 만들지 않습니다.
+태그를 푸시하면 해당 커밋으로 검사를 다시 실행한다. 커버리지 보고서를 만들지 못하거나 허용 범위보다 커버리지가 떨어지면 발행을 중단한다. 변이 테스트도 필수다. `station`은 45%, `location`은 75% 이상이어야 한다. `settings`는 점수만 기록하되 보고서 형식, 상태, 소스 일치 여부와 미검증 변이 규칙은 똑같이 검사한다.
 
-`v*` tag push는 GitHub Actions에서 PR 범위 검증에 더해 `:app:assembleProdRelease`를 실행하고, coverage report와 ratchet evidence도 tagged SHA에서 다시 생성합니다. `release-publish`는 모든 선행 blocking job 성공 후 `docs/release-notes/*-vX.Y.Z.md`를 body로 사용해 GitHub Release를 게시합니다. tag와 `versionName`이 다르거나 release note가 정확히 하나가 아니거나 APK가 두 개가 아니면 발행 전에 실패합니다.
+변이 테스트가 시작 전에 멈추면 러너 이미지를 확인한다. `ubuntu-24.04`에서 `ImageOS=ubuntu24`와 기준 `ImageVersion=20260816.277.1`을 확인하며, [허용 목록](../config/quality/linux-runner-image-successors.json)에 있는 `20260823.283.1`과 `20260907.300.1`도 사용할 수 있다. 그 밖의 이미지로 교체되면 새 이미지의 공식 릴리스와 실행 환경을 검토해 기준을 다시 기록한다. 실행 중 확인한 Bash·Python·Git 등의 버전과 해시는 해당 실행에만 해당한다. `internal.ubuntu24.json`만으로 가상 머신 전체나 개별 실행 파일이 변경되지 않았는지 확인할 수 없다.
 
-JVM mutation job은 `release-publish.needs`의 unconditional tag prerequisite입니다. strict verifier와 station 45/location 75 native floor를 함께 적용하고 모든 증거를 업로드합니다. settings는 score floor만 report-only이며 malformed/status/source/no-coverage 위반은 차단합니다.
+발행할 때는 태그가 `v`와 `versionName`을 이은 값과 같아야 한다. `docs/release-notes/*-vX.Y.Z.md`가 정확히 하나 있어야 하며 [두 APK](#android-산출물)가 모두 필요하다. 같은 태그로 다시 실행하면 태그는 그대로 두고 노트를 갱신한 뒤 `--clobber`로 파일을 교체한다.
 
-Mutation job은 exact `ubuntu-24.04`에서 `ImageOS=ubuntu24`, 검토된 pin `ImageVersion=20260816.277.1`과 reviewed runner-images release identity를 먼저 검사합니다. 후속 `20260823.283.1`과 `20260907.300.1`은 recapture 없이 허용합니다. Linux env/Bash/Python/Git의 type, executable mode, content와 version은 그 실행에서 관측될 뿐 고정 executable provenance가 아닙니다. 공식 release의 `internal.ubuntu24.json`은 SBOM이나 immutable VM/binary digest가 아니며, 관측 receipt도 signed attestation이 아닙니다. image rotation은 fail closed 후 reviewed recapture가 필요하고, 최종 binary supply-chain 고정은 [Build Input Provenance](runbooks/build-input-provenance.md) 범위다.
-
-Workflow는 재실행에도 안전합니다. 같은 tag의 Release가 이미 있으면 note를 갱신하고 자산을 `--clobber`로 다시 올리며, tag 자체를 이동하거나 다시 만들지 않습니다. 자동화 도입 전에 만들어진 기존 tag를 보강할 때는 그 tag의 CI 성공과 release note를 확인한 뒤 `gh release create <tag> --verify-tag --notes-file <note>`로 Release record만 추가합니다.
-
-태그 push와 GitHub Release는 Play Store 업로드를 수행하지 않습니다.
+자동화 도입 전 태그에 릴리스 기록만 추가할 때는 해당 태그의 CI 성공과 노트를 확인하고 `gh release create <tag> --verify-tag --notes-file <note>`를 사용한다.
 
 ## Unsigned prod-release build-input prerequisite
 
-`build-inputs` job은 exact source에서 두 clean tree의 unsigned `:app:assembleProdRelease` APK size/SHA-256 equality와 source-bound receipt를 실패 완화 없이 만든다. `release-assemble`은 이 job의 receipt와 검증된 prod APK를 내려받아 upload 전에 다시 바인딩하고, `release-publish`도 receipt와 배포용 APK를 checksum/release mutation 전에 다시 검증한다. Receipt 자체는 release asset이 아니다.
+1. `build-inputs`가 같은 커밋을 서로 다른 두 작업 디렉터리에서 빌드한다. 서명 전 운영 APK의 크기와 SHA-256이 같아야 한다.
+2. `release-assemble`이 해당 커밋의 검증 기록과 APK를 받아 게시할 파일을 대조한다.
+3. `release-publish`가 체크섬을 만들기 전에 한 번 더 확인한다. 검증 기록은 CI에만 보관한다.
 
-이 상태는 unsigned prod-release의 same-host/workspace-independent 재현성만 의미한다. demo-debug는 probe 대상이 아니고 기존 demo asset 이름은 유지한다. signed artifact, cross-OS, hosted image 자체의 immutable identity는 주장하지 않는다. Hosted probe가 아직 실행되지 않은 source는 `HOSTED BUILD-INPUT EVIDENCE: NOT RUN`이며 로컬 결과로 바꾸지 않는다. 자세한 mismatch triage는 [Build Input Provenance](runbooks/build-input-provenance.md)를 따른다.
+이 검사는 같은 호스트에서 만든 서명 전 운영 APK만 다룬다. 데모 디버그 APK, 서명한 APK, 서로 다른 운영체제에서의 재현성은 별도 검증이 필요하다. GitHub에서 해당 커밋을 실행한 기록이 없으면 `HOSTED BUILD-INPUT EVIDENCE: NOT RUN`으로 남긴다. 결과가 다를 때는 [빌드 입력과 재현성](runbooks/build-input-provenance.md)을 참고한다.
 
-빌드 입력 고정 구현 lineage는 `12e619b8...`와 narrow fix `4173dd05...`이며 exact final HEAD의 scoped review는 finding 없는 SPEC PASS / QUALITY PASS다. 이것은 release 또는 배포 증거가 아니다. `4173dd05...`의 governed Linux entry는 attempt allocation 전 infrastructure preflight에서 멈췄으므로 `NOT_MEASURED`이고, 같은 코드 retry는 수행되지 않았으며 승인되지 않았습니다. Hosted build-input, signed/cross-host reproducibility, device/emulator, push, PR, tag, release, publish, deploy와 그 밖의 remote action은 모두 `NOT RUN`입니다.
+초기 구현 `12e619b8`과 후속 수정 `4173dd05`의 검토 결과, Linux 사전 점검에서 중단된 기록은 [빌드 속도](build-velocity.md#convention-quality-gate-timing-snapshot)에 있다.
 
 ## 기기 진단 workflow와 release 경계
 
-`.github/workflows/device-evidence.yml`의 API 28 PR smoke는 초기 report-only이며, API 24/28/36 scheduled/manual job은 실패를 숨기지 않는 진단 경로입니다. 지금 기기 검증 workflow에서는 어느 job도 `release-publish.needs`가 아니고 tag/Release를 차단하거나 발행 근거를 대체하지 않는다. API 28 PR status의 blocking 승격은 [Android 기기 검증 런북](runbooks/device-verification.md)의 반복 hosted evidence와 별도 review 조건을 만족한 후의 독립 변경으로만 수행합니다. hosted run이 없으면 `HOSTED NOT RUN`으로 남기며 release PASS로 해석하지 않습니다.
+[기기 검증 워크플로](../.github/workflows/device-evidence.yml)의 API 28 PR 검사는 결과만 보고한다. API 24·28·36 예약 및 수동 검사는 실패 시 해당 작업을 실패로 표시한다. 이들 작업은 `release-publish`의 선행 조건에 포함되지 않는다. PR 필수 검사로 바꾸려면 [기기 검증 지침](runbooks/device-verification.md#판정-승격-격리)의 반복 실행과 리뷰 조건을 충족해야 한다. GitHub에서 실행하지 않은 검사는 `HOSTED NOT RUN`으로 기록한다.
 
 ## Android 산출물
 
-로컬 release APK 확인:
+로컬에서 운영 APK를 빌드하고 파일을 확인한다.
 
 <!-- command-owner: release.assemble -->
 
@@ -98,26 +108,18 @@ Workflow는 재실행에도 안전합니다. 같은 tag의 Release가 이미 있
 ls -l app/build/outputs/apk/prod/release/
 ```
 
-현재 Gradle 설정은 release build에서 R8 minification을 켭니다. 공개 배포용 signed artifact가 필요하면 저장소 밖 keystore로 Android Studio 또는 별도 release job에서 서명합니다. keystore, store password, key password, service account JSON은 저장소에 두지 않습니다.
-
-GitHub Release 자산 이름은 다음 계약을 따릅니다.
-
-| 자산 | 의미 |
+| GitHub Release 파일 | 용도 |
 | --- | --- |
-| `GasStation-X.Y.Z-demo-debug.apk` | 키 없이 설치 가능한 deterministic demo 검증용 APK |
-| `GasStation-X.Y.Z-prod-release-unsigned.apk` | R8/minify release 결과 확인용 unsigned APK. 설치·스토어 배포 전 외부 signing 필요 |
-| `SHA256SUMS.txt` | 위 두 APK의 SHA-256 checksum |
+| `GasStation-X.Y.Z-demo-debug.apk` | API 키 없이 설치해 고정 데이터로 앱을 확인한다. |
+| `GasStation-X.Y.Z-prod-release-unsigned.apk` | R8로 코드를 축소한 운영 빌드다. 설치·배포하려면 외부 키로 서명해야 한다. |
+| `SHA256SUMS.txt` | 두 APK의 파일명과 SHA-256을 담는다. |
 
-세 자산을 같은 디렉터리에 받은 뒤 `sha256sum -c SHA256SUMS.txt`로 두 APK를 검증할 수 있습니다. checksum manifest에는 다운로드 위치와 무관한 APK 파일명만 기록합니다.
+세 파일을 같은 폴더에 받은 뒤 그 폴더에서 `sha256sum -c SHA256SUMS.txt`를 실행한다. 운영 APK나 AAB는 Android Studio 또는 별도 배포 작업에서 서명한다.
 
 ## 공개 배포 전 보안 gate
 
-현재 기본 direct `prod`는 Opinet API key를 Android 클라이언트 `BuildConfig`로 주입합니다. 이 방식은 reference/portfolio 범위에서는 단순하고 재현 가능하지만, APK에서 키를 완전히 숨기는 secret boundary가 아닙니다.
+기본 모드인 `gasstation.stationEndpointMode=direct`에서는 앱을 시작할 때 Opinet 키가 필요하다. 개발용 키는 `~/.gradle/gradle.properties`의 `opinet.apikey` 또는 `-Popinet.apikey=<issued-key>`로 전달한다. 운영 빌드에 키를 넘기면 `BuildConfig`에 들어가 APK에서 꺼낼 수 있다.
 
-아래 조건 중 하나라도 참이면 release 전에 backend proxy 승격을 먼저 설계합니다.
+프록시를 쓰려면 키를 빌드에 넘기지 않고 `-Pgasstation.stationEndpointMode=proxy -Pgasstation.proxyBaseUrl=<https-url>`을 지정한다. 앱은 `BuildConfig`의 `STATION_ENDPOINT_MODE`와 `PROXY_BASE_URL`을 읽는다.
 
-- 공개 배포로 active install이나 API quota 비용이 의미 있게 커집니다.
-- 키 abuse, quota exhaustion, key rotation 운영 요구가 생깁니다.
-- 민감 데이터 엔드포인트나 사용자 식별 흐름이 추가됩니다.
-
-승격 기준과 Android 영향 범위는 [`docs/security-trade-offs.md`](security-trade-offs.md)와 [`docs/adr/2026-05-18-backend-proxy-escalation.md`](adr/2026-05-18-backend-proxy-escalation.md)를 따릅니다.
+설치 수나 API 사용 비용이 늘거나, 키 오용·할당량 소진·키 교체에 대응해야 하거나, 민감한 데이터나 사용자 식별이 필요해지면 배포 전에 프록시 전환부터 검토한다. 세부 기준은 [보안](security-trade-offs.md)과 [프록시 전환 결정 기록](adr/2026-05-18-backend-proxy-escalation.md)에 있다.
