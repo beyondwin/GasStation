@@ -37,11 +37,11 @@ flowchart LR
 
 `core:location`은 위치 구현이라 `feature`가 직접 부르지 않는다. 위치는 `feature:station-list -> domain:location -> core:location`이다.
 
-사용자 흐름은 `위치 → 주변 비교 → 조건 조정 → 관심 저장 → 관심 비교 → 외부 지도`다.
+사용자는 주변에서 가격과 거리를 비교한 뒤 주유소 행을 눌러 외부 지도로 길찾기를 시작한다. 북마크를 누르면 해당 주유소를 저장하고 관심 탭에서 다시 비교할 수 있다.
 
 ## 데이터가 흐르는 길
 
-주변 목록이 중심이다. 권한·GPS·좌표가 준비된 뒤에만 검색이 시작된다.
+주변 목록이 중심이다. 권한·GPS·좌표와 저장된 설정이 준비된 뒤에만 검색이 시작된다.
 
 ```mermaid
 sequenceDiagram
@@ -52,7 +52,8 @@ sequenceDiagram
     participant Store as 저장소
     User->>List: 앱을 연다
     List->>Location: 권한 · GPS · 좌표
-    Location-->>List: StationQuery
+    Location-->>List: 현재 좌표
+    List->>List: 좌표와 검색 조건으로 StationQuery 생성
     List->>Search: 현재 조건으로 관찰
     Search->>Store: 스냅샷 읽기 / 새로고침
     Store-->>List: 가격 목록
@@ -139,7 +140,7 @@ flowchart LR
 | `data:station` | Room 스냅샷/히스토리/관심과 원격 조회 조합, 재시도, 캐시 정리 |
 | `core:model` | 값 객체와 공유 enum |
 | `core:observability` | SDK에 묶이지 않은 관찰 계약 |
-| `core:designsystem` | Urban Signal 토큰, 공통 뼈대, 브랜드 그림 |
+| `core:designsystem` | 주간·야간 토큰, 가격·선택·상태 컴포넌트, 브랜드 그림 |
 | `core:location` | 위치 provider, 지오코더, demo 고정 좌표 |
 | `core:network` | Opinet/proxy 조회. 모드 선택은 `app` |
 | `core:database` | Room DB, DAO, migration |
@@ -151,16 +152,16 @@ flowchart LR
 
 ## UI
 
-공통 색은 캔버스 `#FFFCF2`, 뼈대 `#222222`, 신호 `#FFDC00`이다. 가격·거리는 metric, Nearby/Watchlist는 테두리 없는 행, Settings는 평평한 행, 권한/GPS/empty/failure는 안내다. 화면별 문구와 분기는 `feature:*`가 맡는다.
+[디자인 기준](design-assets/drive/DESIGN.md)에 맞춰 `core:designsystem`이 노랑 `#FFDC00`, 주간·야간 색, Manrope 숫자와 Pretendard 본문을 제공한다. `DrivePrice`는 금액과 단위를 한 묶음으로 읽히게 하고, `DriveChoice`는 주변 하단 선택 창과 설정 상세가 공유한다. `feature:*`가 각 화면의 상태 분기와 문구를 맡는다.
 
-- Nearby: 32sp 가격이 먼저. 브랜드는 아이콘만.
-- Watchlist: 28sp 가격, 108–116dp 행, 360dp × 800dp에서 5행. 200% 글꼴이면 늘어나고 스크롤된다.
-- Settings: 공유 행. 저장은 `domain:settings` use case.
-- `app`: `주변·관심·설정` 하단 탐색. 설정 상세에서만 숨긴다.
+- 주변은 현재 조건의 최저가를 49sp, 주유소별 가격을 29sp 기준으로 표시한다. 선택한 정렬은 행 순서에만 영향을 준다.
+- 관심은 저장한 주유소의 가격을 28sp 기준으로 표시한다. 좁은 화면과 큰 글자에서는 가격과 단위에 공간을 먼저 내주고 행 높이를 늘린다.
+- 설정은 주변 검색·목록 표시·외부 지도 세 그룹에서 다섯 상세 화면으로 이어진다.
+- `app`은 주변·관심·설정 하단 탐색을 제공하고 설정 상세에서만 숨긴다.
 
-RTO/RTX/NHO는 `ic_rtx`, ETC는 `ic_etc`다. 실제 identity는 세 Brand를 유지하고, 필터만 `알뜰`로 묶는다.
+주유소 행에는 로고만, 브랜드 선택 목록에는 로고와 이름을 함께 표시한다. RTO/RTX/NHO는 `ic_rtx`, ETC는 `ic_etc`를 쓴다. RTO/RTX/NHO의 개별 브랜드 값은 유지하고 필터에서만 `알뜰`로 묶는다.
 
-Launcher, 단색 아이콘, splash는 `ic_brand_drop` 같은 물방울이다. `installSplashScreen()`은 `super.onCreate()` 직전이다. 첫 frame이 준비되면 180ms fade/scale로 빠져나가고, 시스템 애니메이션이 꺼져 있으면 바로 제거한다. splash는 권한·seed·네트워크를 기다리지 않는다.
+런처, 단색 아이콘, 시작 화면은 길찾기 화살표를 품은 물방울을 각각 `ic_brand_drop`, `ic_brand_drop_monochrome`, `ic_splash_foreground`로 그린다. `installSplashScreen()`은 `super.onCreate()` 전에 호출한다. 첫 프레임이 준비되면 180ms 동안 아이콘을 1.06배로 키우며 시작 화면을 투명하게 만든다. 시스템 애니메이션이 꺼져 있으면 바로 제거한다. 시작 화면은 권한·seed·네트워크를 기다리지 않는다.
 
 ## 런타임
 
@@ -183,7 +184,7 @@ Launcher, 단색 아이콘, splash는 `ic_brand_drop` 같은 물방울이다. `i
 
 ### 설정
 
-요약과 상세가 같은 `SettingsViewModel`을 쓴다. 저장 성공 뒤에만 상세에서 돌아간다. Kakao 저장 이름은 `KAKAO_MAP`이다. 옛 `KAKAO_NAVI`는 읽을 때 복원하고 다음 쓰기부터 현재 이름을 쓴다.
+요약과 상세가 같은 `SettingsViewModel`을 쓴다. 저장 요청은 [확정된 설정과 분리](state-model.md#설정)하고 저장 성공 뒤에만 상세에서 돌아간다. 주변의 조건 초기화도 `domain:settings`를 거쳐 반경·유종·브랜드를 한 번에 갱신한다. Kakao 저장 이름은 `KAKAO_MAP`이다. 옛 `KAKAO_NAVI`는 읽을 때 복원하고 다음 쓰기부터 현재 이름을 쓴다.
 
 ### 관심
 

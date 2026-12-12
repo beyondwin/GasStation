@@ -1,21 +1,21 @@
 <picture>
   <source media="(max-width: 600px)" srcset="docs/readme-assets/drive-cover-mobile.png">
-  <img width="100%" src="docs/readme-assets/drive-cover.png" alt="주유주유소 새 디자인 시안. 한눈에 가격, 한 번에 길찾기. 주간 주변 최저가와 야간 관심 목록">
+  <img width="100%" src="docs/readme-assets/drive-cover.png" alt="주유주유소 Android 데모. 한눈에 가격, 한 번에 길찾기. 주간 주변 최저가와 야간 관심 목록">
 </picture>
 
 # 주유주유소 (GasStation)
 
 가까운 주유소의 **리터당 가격과 거리**를 나란히 비교하는 Android 앱이다. 자주 가는 곳은 북마크로 저장하고, 주변 목록에서 주유소를 누르면 티맵·카카오맵·네이버지도 중 선택한 앱으로 목적지를 보낸다.
 
-[APK 받기](https://github.com/beyondwin/GasStation/releases) · [실행](#실행) · [디자인 PDF](docs/design-assets/drive/GasStation-Design.pdf) · [앱 구현 계획](docs/design-assets/drive/PLAN.md)
+[APK 받기](https://github.com/beyondwin/GasStation/releases) · [실행](#실행) · [디자인 PDF](docs/design-assets/drive/GasStation-Design.pdf) · [구현과 검증](docs/design-assets/drive/PROGRESS.md)
 
 ## 미리보기
 
-표지와 아래 화면은 **다음 버전의 디자인 시안**이다. 현재 `1.5.0`과 화면 구성이 다르다. 가격은 2026년 4월 18일 강남역 데모 데이터다.
+표지와 아래 이미지는 이 브랜치의 **Android 데모 앱**을 API 37 에뮬레이터에서 촬영했다. 표지의 왼쪽은 가격순으로 정렬한 주변 목록이고 오른쪽은 다섯 곳을 저장한 야간 관심 목록이다. 가격은 2026년 4월 18일 강남역 데모 데이터이며 확인 시각은 기기 기준이다. 배포된 `1.5.0`에는 이번 변경이 포함되지 않았다.
 
 <p align="center">
   <a href="docs/readme-assets/drive-brand.png"><img width="31%" alt="주변에서 정유사 로고와 이름을 보고 브랜드를 고르는 하단 선택 창" src="docs/readme-assets/drive-brand.png"></a>
-  <a href="docs/readme-assets/drive-missing.png"><img width="31%" alt="야간 관심 목록에서 경유 가격이 없는 주유소도 저장 상태로 유지하는 모습" src="docs/readme-assets/drive-missing.png"></a>
+  <a href="docs/readme-assets/drive-large.png"><img width="31%" alt="시스템 글자 크기 200%에서 가격과 조건, 거리 표시" src="docs/readme-assets/drive-large.png"></a>
   <a href="docs/readme-assets/drive-map.png"><img width="31%" alt="설정에서 티맵, 카카오맵, 네이버지도 중 길찾기 앱 선택" src="docs/readme-assets/drive-map.png"></a>
 </p>
 
@@ -23,13 +23,13 @@
 - **관심**에는 선택한 유종의 가격이 없는 곳도 남는다. 평균은 가격이 확인된 곳만으로 계산한다.
 - **설정**에서 검색 조건과 정렬을 바꾸거나 길찾기에 쓸 지도 앱을 고른다.
 
-[화면과 상태 44종](docs/design-assets/drive/PLAN.md#화면-44종-대조표) · [시안 사용법](docs/design-assets/drive/DESIGN.md) · [브라우저 시안 원본](docs/design-assets/drive/index.html)
+[시안과 구현 44종 비교](docs/design-assets/drive/EVIDENCE.md) · [시안 사용법](docs/design-assets/drive/DESIGN.md) · [브라우저 시안 원본](docs/design-assets/drive/index.html)
 
 <details>
 <summary>시안과 Android 데모에서 같은 흐름 확인하기</summary>
 
 1. 저장소를 내려받아 [index.html](docs/design-assets/drive/index.html)을 브라우저로 연다. ‘직접 써보기’는 가격순과 관심 5곳으로 시작한다. 권한과 지도 실행은 화면에서만 재현한다.
-2. 새로 설치한 `demo`에서 위치 권한을 허용하면 강남역 2번 출구 주변이 나온다. 처음에는 휘발유·3km·전체 브랜드·거리순이며 관심 목록은 비어 있다.
+2. 새로 설치한 `demo`에서 위치 권한을 허용하면 강남역 주변 목록이 나온다. 데모 화면에는 정규화한 주소인 ‘서울특별시 역삼동’이 표시된다. 처음에는 휘발유·3km·전체 브랜드·거리순이며 관심 목록은 비어 있다.
 3. 가격순으로 바꾸고 북마크로 주유소를 저장한다. 관심에서 가격을 확인한 뒤 설정에서 유종을 바꾸면 주변과 관심에 함께 반영된다.
 
 </details>

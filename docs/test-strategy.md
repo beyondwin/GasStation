@@ -26,20 +26,29 @@ Android Lint error/warning은 build를 멈춘다. production `static-analysis`�
 | --- | --- | --- |
 | `core:model` | `ValueObjectInvariantTest`, `BrandFilterTest` | 값 객체, 거리, `ALTEUL` 그룹, ETC-last |
 | `domain:*` | `StationQueryCacheKeyTest`, `AddressLabelNormalizerTest`, `LocationUseCasesTest` | 순수 규칙, 주소 라벨, use case |
+| `domain:settings` | `UpdateSettingsUseCasesTest` | 반경·유종·브랜드 한 번에 초기화, 정렬·지도 선택 유지 |
 | `core:database` | `StationCacheDaoTest`, `GasStationDatabaseMigrationTest` | DAO, 원자 스냅샷, 불일치 legacy 캐시 무효화 후 실제 observer, schema 1–5. device migration은 기기가 있을 때만 주장 |
 | `core:network` | `NetworkStationFetcherTest`, `ProxyStationFetcherTest` | 좌표 변환, direct/proxy 실패 분류, proxy URL, 누락 envelope와 명시적 빈 배열의 구분 |
 | `core:location` | `DefaultLocationRepositoryTest`, `GeocoderAsyncLookupTest` | 위치 조회, 지오코더, demo override |
 | `core:datastore` | `UserPreferencesSerializerTest` | 설정 DTO |
-| `core:designsystem` | token/chrome/BrandIcon, Roborazzi | Urban Signal 토큰, 브랜드 drawable |
+| `core:designsystem` | `GasStationThemeTokensTest`, `ChromeContractsTest`, `BrandIconTest`, Roborazzi | 주간·야간 토큰, 공통 컴포넌트, 브랜드 drawable |
 | `data:settings` | `DefaultSettingsRepositoryTest` | domain 매핑, `KAKAO_NAVI` → `KAKAO_MAP` |
 | `data:station` | `DefaultStationRepositoryTest`, `StationRetryPolicyTest`, `LatestWatchIntentGateTest` | 캐시 조합, 재시도, 최신 watch 의도 |
-| `feature:station-list` | owner tests + integration suite + `StationListObservationRecoveryTest`, Roborazzi | 위치·관찰·새로고침·명령 대기열·화면 조합 |
-| `feature:settings` | `SettingsViewModelTest`, Roborazzi | 설정 상태, commit 뒤 복귀 |
-| `feature:watchlist` | `WatchlistViewModelTest`, `WatchlistRouteFeedbackTest`, Roborazzi | 가격 없음 유지, 제거 실패·재시도, 화면 재진입·STOP/START 동안 안내 유지와 표시 완료 후 확인, 5행, 200% 글꼴 |
+| `feature:station-list` | `StationListDecisionSummaryTest`, `StationListPreferencesTest`, `StationListScreenTest`, `StationListObservationRecoveryTest`, Roborazzi | 최저가·평균·공동 최저, 조건 초기화, 위치·관찰·새로고침·명령 대기열·화면 조합 |
+| `feature:settings` | `SettingsViewModelTest`, `SettingsDetailRouteTest`, `SettingsDetailLifecycleTest`, `SettingsScreenTest`, Roborazzi | 읽기 재시도, 저장 중 중복 조작 차단, 성공 뒤 복귀와 실패 뒤 재선택 |
+| `feature:watchlist` | `WatchlistSummaryUiModelTest`, `WatchlistViewModelTest`, `WatchlistScreenTest`, `WatchlistRouteFeedbackTest`, Roborazzi | 가격 없는 행 유지와 평균 제외, 제거 실패·재시도, 화면 재진입·STOP/START 동안 안내 유지와 표시 완료 후 확인, 5행, 200% 글꼴 |
 | `app` | startup, backup, cleartext, 외부 지도, splash | flavor 조립, 권한, 리소스 |
 | `demo` 경로 | `DemoPermissionFlowTest`, `StationPortfolioFlowTest` | seed, 권한 CTA, 관심 플로우 |
 | `benchmark` | `StationListBenchmark` | startup, scroll, refresh, 관심 진입 |
 | `tools:demo-seed` | `DemoSeedGeneratorTest` | seed 생성기 |
+
+## 화면 비교
+
+[화면 44종 대조표](design-assets/drive/PLAN.md#화면-44종-대조표)의 각 상태에 Compose 테스트 이름 또는 기기 재현 절차를 연결하고 비교 이미지와 결과를 남긴다. Roborazzi는 `core:designsystem`과 세 feature의 Android 화면을 기준으로 기록하고 별도로 검증한다. 시안의 브라우저 이미지는 나란히 비교할 때만 쓴다.
+
+- 360×800dp와 390×844dp에서 주간·야간, 글자 100%·200%를 대조한다. 기본 글자의 360×800dp에서는 관심 다섯 행이 하단 탐색 위에 보여야 한다.
+- 320dp에서는 마지막 선택지까지 이동하고 430dp에서는 긴 주유소 이름과 여백을 확인한다. 한국어·영어의 가격과 단위, 48dp 터치 영역, TalkBack에서 행과 북마크의 독립된 동작 및 선택 창을 닫은 뒤 초점 복귀를 확인한다.
+- 주변은 `station-list-filter-menu`, `station-list-filter-option-<enum>`, `station-list-sort`로 선택과 정렬을 찾는다. 설정은 `settings-row-<routeSegment>`, `settings-option-<enum>`으로 찾고 선택 상태는 semantics로 확인한다.
 
 ## 기기 증거
 
@@ -47,7 +56,9 @@ Android Lint error/warning은 build를 멈춘다. production `static-analysis`�
 
 ### `demo`
 
-가장 넓게 본다. seed 리셋, 권한 허용 뒤 고정 좌표, 목록 → 관심 저장 → `watchlist-card`, 설정 유종이 관심 query에 반영되는지, 지도 provider가 Nearby handoff까지 가는지.
+seed 초기화 직후에는 거리순, 관심 0곳이다. 가격순과 관심 다섯 곳으로 시작하는 시안과 비교할 때는 앱에서 정렬을 바꾸고 같은 주유소를 저장해 조건을 맞춘다.
+
+권한 허용 뒤 고정 좌표에서 `station-list-watch-toggle` → `bottom-nav-watchlist` → `watchlist-card`로 저장 결과를 확인한다. 설정의 유종이 관심 가격에 반영되고 주변 행을 누르면 선택한 지도 앱에 목적지가 전달되는지 본다.
 
 ### `prod`
 

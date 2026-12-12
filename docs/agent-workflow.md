@@ -72,11 +72,13 @@
 7. `testTag`는 ASCII, 스크린 리더 문구는 `contentDescription`
 8. `주변·관심·설정` icon-only nav, SettingsDetail에서만 숨긴다
 
-현재 앱의 색은 `#FFFCF2`, `#222222`, `#FFDC00`이다. 다음 버전은 [디자인 기준](design-assets/drive/DESIGN.md)과 [구현 순서](design-assets/drive/PLAN.md)에 맞춰 공통 토큰부터 전환한다.
+[디자인 기준](design-assets/drive/DESIGN.md)과 [화면 44종 대조표](design-assets/drive/PLAN.md#화면-44종-대조표)에서 바뀌는 상태를 찾는다. 같은 유종·반경·브랜드·정렬을 적용한 시안과 Android 화면을 나란히 본다. 주간과 야간, 320–430dp 폭, 글자 200%에서 가격과 단위, 48dp 이상 터치 영역을 확인한다. 주변 행을 눌렀을 때는 외부 지도가 열리고, 북마크를 눌렀을 때는 관심 상태만 바뀌는지 본다.
 
 ## 설정
 
-`UserPreferences` → update use case → datastore DTO → settings repository → feature. 목록 query에 영향을 주면 station-list도 본다. feature가 `SettingsRepository`를 직접 부르지 않는다.
+설정은 `feature:settings`와 `feature:station-list`에서 `domain:settings`의 use case를 통해 읽고 쓴다. `data:settings`가 `UserPreferences`와 DataStore DTO를 변환한다. feature가 `SettingsRepository`를 직접 부르지 않는다.
+
+조건 초기화는 `ResetSearchFiltersUseCase`로 반경·유종·브랜드만 한 번에 바꾼다. 주변과 설정에 같은 값이 보이고 정렬·길찾기 앱·관심 목록이 유지되는지 본다. 유종이 바뀌면 관심의 가격과 평균도 확인한다.
 
 ## 위치
 
@@ -102,7 +104,7 @@ feature는 Android provider를 모른다. 권한 상태는 route에서 domain �
 
 ## 관심
 
-현재 목록의 복제가 아니다. 기준 좌표는 navigation payload와 `SavedStateHandle`이다. 최신 캐시가 없어도 저장 항목을 유지한다. 기본 row는 108–116dp, 5행이 보이고 200% 글꼴이면 스크롤된다. selector는 `bottom-nav-watchlist`, `station-list-watch-toggle`, `watchlist-card`다.
+관심은 저장한 주유소를 비교한다. 기준 좌표는 navigation payload와 `SavedStateHandle`이다. 선택 유종의 가격이 없는 주유소도 저장 수와 목록에 남기고 평균에서는 뺀다. 360dp × 800dp에서 기본 다섯 행과 200% 글꼴의 스크롤을 확인한다. selector는 `bottom-nav-watchlist`, `station-list-watch-toggle`, `watchlist-card`다.
 
 ## demo / prod
 
