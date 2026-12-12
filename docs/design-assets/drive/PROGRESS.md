@@ -1,10 +1,16 @@
 # Drive 구현 일지
 
+## 2026년 12월 13일 · 화면 갱신
+
+[Android 17 촬영본 20장](reports/index.html)과 [24초 영상](evidence/current/demo.mp4), [화면 안내서](GasStation-Guide.pdf), README의 모바일·데스크톱 미리보기를 갱신했다. [비교 페이지](reports/compare.html#original) 상단에는 변경 전후 여섯 쌍을 실었다. 개편 당시와 달라진 테스트 이미지 여섯 장은 이전 버전을 별도 보존했다. 촬영 조건과 재현 순서는 [재현 기록](EVIDENCE.md)에 있다.
+
+## 2026년 12월 12일 · 승인과 구현
+
 기준은 main 5c37a85, 전용 브랜치는 redesign/drive. 승인 원본은 4716bbd에 보존했다. 각 단계의 구현과 검증 결과는 구분해 기록한다.
 
-[에뮬레이터 조작 기록 96장](https://gasstation-demo.vercel.app/reports) · [시안과 Android 화면 44쌍](https://gasstation-demo.vercel.app/reports/compare.html) · [상태별 재현 방법](EVIDENCE.md)
+[에뮬레이터 조작 기록 96장](https://gasstation-demo.vercel.app/reports#history) · [시안과 Android 화면 44쌍](https://gasstation-demo.vercel.app/reports/compare.html#original) · [상태별 재현 방법](EVIDENCE.md)
 
-오프라인에서는 저장소를 내려받아 [조작 기록](reports/index.html)이나 [비교 화면](reports/compare.html)을 브라우저에서 연다. [39초 데모 영상](evidence/walkthrough/demo.mp4)은 가격순 상위 세 곳을 저장하는 과정을 별도로 녹화했다.
+오프라인에서는 저장소를 내려받아 [조작 기록](reports/index.html)이나 [비교 화면](reports/compare.html#original)을 브라우저에서 연다. [39초 데모 영상](evidence/walkthrough/demo.mp4)은 가격순 상위 세 곳을 저장하는 과정을 별도로 녹화했다.
 
 ## 1. 기준과 조건 초기화
 

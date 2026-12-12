@@ -24,13 +24,14 @@
 
 - 운영 배포 전에 연결 설정을 검사할 수 있습니다. 프록시 빌드는 오피넷 키를 포함하지 않습니다.
 - 길찾기 요청과 실행 결과를 구분하고 새로고침 측정은 다음 성공 번호를 기다립니다.
+- 2026년 12월 12일 Galaxy S20+ 5G(Android 13)에서 `demoBenchmark`로 [시작·스크롤·새로고침·관심 탭 성능](docs/performance.md)을 측정했습니다.
 - 개발 도구, Gradle 공통 설정, 데모 데이터를 변경했을 때 실행하는 검사와 기기 검증 절차를 보완했습니다.
 - Linux 빌드를 재현할 때 `main`이 바뀌어도 기존 기준 커밋과 검사할 커밋을 한 Git 번들로 묶을 수 있습니다. Ubuntu 24.04 러너 이미지 `20260907.300.1`도 기존 기준으로 검증할 수 있습니다.
 
 ### 문서
 
 - [개발 문서](docs/README.md)에서 앱 실행 방법, 기능별 코드 위치, 검증 명령을 찾을 수 있습니다.
-- [시안과 앱 화면 비교](https://gasstation-demo.vercel.app/reports/compare.html)와 [에뮬레이터 조작 기록](https://gasstation-demo.vercel.app/reports)을 추가했습니다.
+- [웹 체험판](https://gasstation-demo.vercel.app/), [화면 비교](https://gasstation-demo.vercel.app/reports/compare.html), [Android 데모 영상과 화면 20장](https://gasstation-demo.vercel.app/reports), [PDF 안내서](docs/design-assets/drive/GasStation-Guide.pdf)를 갱신했습니다.
 
 ## 1.5.0 - 2026-08-29
 

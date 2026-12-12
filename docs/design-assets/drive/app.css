@@ -53,9 +53,8 @@ button:disabled{opacity:.4;cursor:default}
 .sunlit .bar{min-height:54px;padding-top:0}
 .refreshBtn{border-radius:50%}
 .summary{display:flex;align-items:flex-end;position:relative;padding:16px var(--edge) 3px;min-height:143px}
-.summary>div{position:relative;z-index:1}
 .summary .art{position:absolute;right:2%;bottom:10px;width:43%;filter:drop-shadow(0 9px 5px #61360025)}
-.fuelLabel{font-size:.925em;font-weight:690;line-height:1.3}
+.fuelLabel{display:block;font-size:.925em;font-weight:690;line-height:1.3}
 .price{display:inline-flex;align-items:baseline;line-height:1.24;gap:.13em;white-space:nowrap}
 .price b{font-family:var(--num);font-weight:800;letter-spacing:-.04em}
 .price>span{font-size:.51em;letter-spacing:-.03em;font-weight:750}
@@ -210,3 +209,27 @@ button:disabled{opacity:.4;cursor:default}
 @media(max-width:760px){
   .live .status,.live .gesture{display:none}
 }
+
+/* Price comparison and saved station controls */
+.example,.cheapest,.volume{padding-inline:var(--edge);text-align:left}
+.example{font-size:.81em;font-weight:580}
+.lowest,.volume{display:block;width:100%;text-align:left}
+.lowest .summary>span{position:relative;z-index:1}
+.cheapest{display:block;margin-block:4px;font-size:.94em;font-weight:800}
+.volume{min-height:48px;display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 8px;padding-block:10px;font-size:.94em;line-height:1.35}
+.volume span{font-size:.85em;color:inherit}
+.lowest:hover,.volume:hover{background:#7463270d}
+.sunlit:has(.volume){padding-bottom:27px}
+.watch .watchSort{white-space:nowrap;min-height:48px;font-size:.92em;font-weight:760;padding-inline:12px}
+.watch .coverage{font-size:.8em;color:var(--sub);flex-basis:100%;font-weight:540}
+.watch:not(.large) .watchSummary{gap:4px;padding:10px 14px}
+.watch:not(.large) .watchSummary>div{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px}
+.watch:not(.large) .watchSummary .price{font-size:1.6em}
+.watch:not(.large) .watchSummary .art{width:19%}
+.watch:not(.large) .watchSummary div>span:last-child{margin:0;flex-basis:100%}
+.snack .undo{padding-inline:4px;white-space:nowrap;font-weight:760}
+.large .snack{flex-wrap:wrap}
+.large.watch .bar{flex-wrap:wrap}
+.large.watch .bar h2{font-size:1.23em;flex-wrap:wrap}
+.large.watch .bar .watchSort{margin-left:auto}
+@container (max-width:350px){.watch:not(.large) .watchSummary .art{display:none}}

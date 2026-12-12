@@ -7,7 +7,7 @@
 
 가까운 주유소의 리터당 가격과 거리를 비교하고, 자주 가는 곳은 관심 목록에 저장하세요. 주변이나 관심에서 주유소를 누르면 미리 선택한 티맵, 카카오맵 또는 네이버지도로 목적지를 보냅니다.
 
-[APK 받기](https://github.com/beyondwin/GasStation/releases) · [디자인 시안 보기](https://gasstation-demo.vercel.app/) · [디자인 PDF](docs/design-assets/drive/GasStation-Design.pdf) · [개발 문서](docs/README.md)
+[APK 받기](https://github.com/beyondwin/GasStation/releases) · [웹에서 체험하기](https://gasstation-demo.vercel.app/) · [화면 안내서 PDF](docs/design-assets/drive/GasStation-Guide.pdf) · [개발 문서](docs/README.md)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.4.10-7F52FF.svg?logo=kotlin)](https://kotlinlang.org)
@@ -22,13 +22,13 @@
 
 [현재 주변 화면](feature/station-list/src/test/snapshots/populated.png) · [현재 관심 화면](feature/watchlist/src/test/snapshots/watchlist-five-rows.png)
 
-아래 영상과 홍보 이미지는 디자인 개편 당시의 화면입니다.
+Android 17 에뮬레이터에서 촬영했습니다. 영상에서는 주유량을 60L로 바꾸고 최저가 주유소로 이동한 뒤, 관심 목록을 가격순으로 정렬하고 해제한 곳을 복구합니다.
 
-[Android 데모 영상 39초](https://gasstation-demo.vercel.app/reports/walkthrough.mp4) · [에뮬레이터 조작 기록 96장](https://gasstation-demo.vercel.app/reports)
+[Android 데모 영상 24초](https://gasstation-demo.vercel.app/reports/walkthrough.mp4) · [앱 화면 20장](https://gasstation-demo.vercel.app/reports) · [변경 전후 비교](https://gasstation-demo.vercel.app/reports/compare.html)
 
 <picture>
   <source media="(max-width: 600px)" srcset="docs/readme-assets/drive-preview-mobile.png">
-  <img width="100%" src="docs/readme-assets/drive-preview.png" alt="주변 주유소의 최저가와 거리 비교, 원하는 브랜드 선택, 관심 주유소 다섯 곳의 가격과 확인 시각">
+  <img width="100%" src="docs/readme-assets/drive-preview.png" alt="주변 주유소의 최저가와 거리 비교, 주유량별 차액, 관심 주유소 다섯 곳의 가격과 확인 시각">
 </picture>
 
 ## 실행
