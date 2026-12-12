@@ -12,6 +12,21 @@
     <string name="watchlist_summary_latest_seen">최근 확인 %1$s</string>
     <string name="watchlist_summary_no_seen">확인 시각 없음</string>
 
+    <string name="watchlist_just_now">방금 전</string>
+    <string name="watchlist_yesterday">어제</string>
+    <plurals name="watchlist_minutes_ago">
+        <item quantity="one">%1$d분 전</item>
+        <item quantity="other">%1$d분 전</item>
+    </plurals>
+    <plurals name="watchlist_hours_ago">
+        <item quantity="one">%1$d시간 전</item>
+        <item quantity="other">%1$d시간 전</item>
+    </plurals>
+    <plurals name="watchlist_days_ago">
+        <item quantity="one">%1$d일 전</item>
+        <item quantity="other">%1$d일 전</item>
+    </plurals>
+
     <!-- Row semantics and metadata -->
     <string name="watchlist_last_seen">%1$s 확인</string>
     <string name="watchlist_no_price">가격 정보 없음</string>
@@ -53,7 +68,6 @@
     <string name="watchlist_coverage">%1$d곳 중 %2$d곳 기준</string>
     <string name="watchlist_all_priced">%1$d곳 기준</string>
     <string name="watchlist_stale">오래된 가격 %1$d곳</string>
-    <string name="watchlist_demo_loaded">%1$s 불러옴</string>
     <string name="watchlist_price_order">가격순</string>
     <string name="watchlist_saved_order">저장순</string>
     <string name="watchlist_directions">길찾기</string>

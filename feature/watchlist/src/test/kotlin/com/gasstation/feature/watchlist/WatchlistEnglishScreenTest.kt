@@ -1,5 +1,6 @@
 package com.gasstation.feature.watchlist
 
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -13,7 +14,9 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import java.time.Clock
 import java.time.Instant
+import java.time.ZoneId
 import java.util.Locale
 import java.util.TimeZone
 
@@ -24,7 +27,7 @@ class WatchlistEnglishScreenTest {
     val composeRule = createComposeRule()
 
     @Test
-    fun `English summary and rows use English date and directional delta copy`() {
+    fun `English summary uses relative time once and rows keep directional delta copy`() {
         val originalLocale = Locale.getDefault()
         val originalTimeZone = TimeZone.getDefault()
         try {
@@ -49,25 +52,28 @@ class WatchlistEnglishScreenTest {
                 latitude = 37.49,
                 longitude = 127.02,
             )
+            val clock = Clock.fixed(Instant.parse("2026-07-17T03:00:00Z"), ZoneId.of("Asia/Seoul"))
             composeRule.setContent {
-                GasStationTheme {
-                    WatchlistScreen(
-                        uiState = WatchlistUiState(
-                            isLoading = false,
-                            fuelType = FuelType.GASOLINE,
-                            stations = listOf(item),
-                            summary = WatchlistSummaryUiModel.from(listOf(item)),
-                        ),
-                        onAction = {},
-                        onNavigateNearby = {},
-                    )
+                CompositionLocalProvider(LocalWatchlistClock provides clock) {
+                    GasStationTheme {
+                        WatchlistScreen(
+                            uiState = WatchlistUiState(
+                                isLoading = false,
+                                fuelType = FuelType.GASOLINE,
+                                stations = listOf(item),
+                                summary = WatchlistSummaryUiModel.from(listOf(item)),
+                            ),
+                            onAction = {},
+                            onNavigateNearby = {},
+                        )
+                    }
                 }
             }
 
             composeRule.onNodeWithText("Gasoline average").assertExists()
-            composeRule.onNodeWithText("Latest price check Jul 17, 11:00").assertExists()
+            composeRule.onNodeWithText("Last checked · 1 hour ago").assertExists()
             composeRule.onNodeWithContentDescription("Up 14 won").assertExists()
-            composeRule.onNodeWithText("Checked Jul 17, 11:00").assertExists()
+            composeRule.onNodeWithText("1 hour ago").assertDoesNotExist()
         } finally {
             Locale.setDefault(originalLocale)
             TimeZone.setDefault(originalTimeZone)

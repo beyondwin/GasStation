@@ -31,7 +31,9 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import java.time.Clock
 import java.time.Instant
+import java.time.ZoneId
 import java.util.TimeZone
 
 @RunWith(RobolectricTestRunner::class)
@@ -67,6 +69,18 @@ class RoborazziWatchlistScreenTest {
     @Test
     @Config(qualifiers = "ko-rKR-w390dp-h844dp-xhdpi")
     fun full_size_summary_dark() = render("summary-dark", dark = true)
+
+    @Test
+    fun prices_checked_at_different_times() {
+        val state = fiveRowState()
+        val now = Instant.parse("2026-04-18T08:48:00Z")
+        val minutesAgo = listOf(3L, 15L, 120L, 1440L, 4320L)
+        val items = state.stations.zip(minutesAgo) { station, minutes ->
+            val seen = now.minusSeconds(minutes * 60)
+            station.copy(lastSeenAt = seen, lastSeenLabel = seen.toWatchlistLastSeenLabel(), isStale = minutes > 5)
+        }
+        render("check-ages", state.copy(stations = items, summary = WatchlistSummaryUiModel.from(items)))
+    }
 
     @Test
     fun empty_saved_comparison() = render("empty", WatchlistUiState(isLoading = false))
@@ -116,7 +130,8 @@ class RoborazziWatchlistScreenTest {
         val density = Density(composeRule.density.density, fontScale = if (large) 2f else 1f)
         composeRule.mainClock.autoAdvance = false
         composeRule.setContent {
-            CompositionLocalProvider(LocalDensity provides density) {
+            val clock = Clock.fixed(Instant.parse("2026-04-18T08:48:00Z"), ZoneId.of("Asia/Seoul"))
+            CompositionLocalProvider(LocalDensity provides density, LocalWatchlistClock provides clock) {
                 GasStationTheme(darkTheme = dark) {
                     if (state.pendingUndoId != null) {
                         val message = stringResource(R.string.watchlist_removed)
@@ -146,7 +161,7 @@ class RoborazziWatchlistScreenTest {
             composeRule.onNodeWithText("관심에서 해제했어요").assertIsDisplayed()
         }
         if (name.startsWith("five-rows")) {
-            listOf("관심 주유소", "휘발유 평균", "5", "1,988", "원/L", "최근 확인 4월 18일 17:45").forEach { text ->
+            listOf("관심 주유소", "휘발유 평균", "5", "1,988", "원/L", "최근 확인 3분 전").forEach { text ->
                 composeRule.onNodeWithText(text, useUnmergedTree = true).assertIsDisplayed()
             }
             composeRule.onAllNodesWithTag(WATCHLIST_ROW_TAG, useUnmergedTree = true).assertCountEquals(5)
