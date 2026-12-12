@@ -73,7 +73,6 @@ function stationRow(i,s,watch=false) {
       <span class="metrics">
         <span class="priced">${i.value?price(i.value)+delta(i.change):'<strong>가격 정보 없음</strong>'}</span>
         <span class="stationName">${i.name}</span>
-        ${watch&&i.value?'<span class="seen">4월 18일 17:45 불러옴</span>':''}
       </span>
       ${s.located?`<span class="distance">${watch?'':icon('route',14,true)}${(i.meters/1000).toFixed(1)}km</span>`:''}
     </button>

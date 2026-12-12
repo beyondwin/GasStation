@@ -90,7 +90,7 @@ button:disabled{opacity:.4;cursor:default}
 .priced .price{font-size:1.84em}
 .delta{font:760 .82em/1.35 var(--num);gap:1px}
 .up{color:var(--up)}.dn{color:var(--dn)}
-.neutral,.seen{font-weight:500;font-size:.79em;color:var(--sub)}
+.neutral{font-weight:500;font-size:.79em;color:var(--sub)}
 .stationName{font-size:.94em;font-weight:620;color:var(--fg);line-height:1.36;word-break:keep-all;overflow-wrap:anywhere}
 .distance{gap:3px;font:750 .96em var(--num);letter-spacing:-.025em}
 .distance svg{color:var(--quiet)}
@@ -103,7 +103,6 @@ button:disabled{opacity:.4;cursor:default}
 .watched .stationInfo{padding:9px 0}
 .watched .price{font-size:1.75em}
 .watched .stationName{font-size:1em;font-weight:700}
-.watched .seen{font-size:.875em}
 .watched .priced>strong{font-size:.94em;color:var(--sub)}
 .watchSummary{display:flex;align-items:center;justify-content:space-between;margin:6px var(--edge);background:var(--fill);padding:11px 18px;border-radius:19px;gap:6px}
 .watchSummary>div{display:grid;gap:1px}

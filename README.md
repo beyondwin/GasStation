@@ -28,7 +28,7 @@ Android 17 에뮬레이터에서 촬영했습니다. 영상에서는 주유량�
 
 <picture>
   <source media="(max-width: 600px)" srcset="docs/readme-assets/drive-preview-mobile.png">
-  <img width="100%" src="docs/readme-assets/drive-preview.png" alt="주변 주유소의 최저가와 거리 비교, 주유량별 차액, 관심 주유소 다섯 곳의 가격과 확인 시각">
+  <img width="100%" src="docs/readme-assets/drive-preview.png" alt="주변 주유소의 최저가와 거리 비교, 주유량별 차액, 관심 주유소 다섯 곳의 가격과 거리">
 </picture>
 
 ## 실행

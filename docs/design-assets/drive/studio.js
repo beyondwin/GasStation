@@ -92,7 +92,7 @@ function lab(){
 const originals=['populated','watchlist-five-rows','settings-overview']
 const changes=[
   ['가격이 가장 먼저 보이게','위치와 최저가를 모으고 유종은 위에 한 번만 표시합니다.'],
-  ['저장한 곳을 같은 자리에서 비교','가격과 거리를 나란히 두고 이름 아래에 시각을 표시합니다.'],
+  ['저장한 곳을 같은 자리에서 비교','가격과 거리를 나란히 보고 가격순으로 정렬할 수 있어요.'],
   ['설정은 현재 값부터','현재 값은 오른쪽에, 설명은 상세 화면에 표시합니다.']
 ]
 let comparison=0
@@ -113,7 +113,7 @@ function specimens() {
   const s=scene(),rows=query(s),watch=query(s,true)
   return [
     ['주변 주유소','행을 누르면 길찾기, 북마크를 누르면 관심에 저장합니다.',`<div class="sunlit">${bar(`<span class="location">${icon('pin',22,true)}강남역 2번 출구</span>`,icon('refresh',22))}${summary(s,rows)}</div><div class="paper">${filters(s)}<div class="sortbar"><b>주변 36곳</b><button>${icon('sort',16)}가격순</button></div><div class="rows">${rows.slice(0,2).map(i=>stationRow(i,s)).join('')}</div></div>`,'near'],
-    ['관심 주유소','유종이 바뀌어도 저장한 곳과 마지막 확인 시각을 남깁니다.',bar('관심 주유소')+`<div class="rows">${stationRow(watch[1],s,true)}${stationRow({...watch[2],value:null},s,true)}</div>`,'missing'],
+    ['관심 주유소','선택한 유종의 가격이 없어도 저장한 곳은 남아요.',bar('관심 주유소')+`<div class="rows">${stationRow(watch[1],s,true)}${stationRow({...watch[2],value:null},s,true)}</div>`,'missing'],
     ['가격과 변동','리터당 원 단위입니다. 색과 방향을 함께 써서 직전 확인 가격과 비교합니다.',`<div class="examples">${[6,-16,0,null].map(n=>`<div class="priced">${price(1968)+delta(n)}</div>`).join('')}</div>`,'near'],
     ['정유사 로고','원본 비율과 색상을 유지하고 알뜰 3종은 같은 이미지로 표시합니다.',`<div class="marks">${brands.slice(1).map(logo).join('')}</div>`,'brand'],
     ['탐색과 아이콘','주변·관심·설정 순서입니다. 위치 없이도 관심 목록과 가격을 볼 수 있습니다.',`<div class="marks">${['route','save','sort','refresh','radius','fuel','brand','map','search','pin','clock','error'].map(x=>icon(x)).join('')}</div>`+navigation(s)+navigation(scene('watch'))+navigation(scene('readFail')),'permission'],

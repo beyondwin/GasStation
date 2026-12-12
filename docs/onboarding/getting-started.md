@@ -35,7 +35,7 @@ APK는 `app/build/outputs/apk/demo/debug/`에 생성된다. Android Studio에서
 2. **주변** 탭에 반경 3km 안의 휘발유 판매 주유소 36곳이 거리순으로 표시된다. [반경을 4km와 5km로 바꾸면](https://gasstation-demo.vercel.app/reports#step2) 각각 46곳, 59곳이 표시되며 최저가는 1,968원으로 같다. 3km로 돌아온다. 최저가 요약을 누르면 정렬은 그대로 두고 해당 행으로 이동한다. 주유량을 누를 때마다 40 → 60 → 20L로 바뀌며 표시된 평균 대비 차액에 이동 비용은 포함하지 않는다.
    - 행복드림 알뜰주유소와 우리동네 주유소는 가상의 예시다. 주변과 관심에서 눌러도 안내만 표시한다. 데모의 가격은 고정이고 갱신 시각은 앱에서 데이터를 불러온 때다.
    - 에너지플러스허브 삼방주유소 같은 실제 주유소를 누르면 기본 지도 앱인 티맵으로 목적지를 보낸다. 티맵을 실행할 수 없으면 스토어에서 앱을 찾는다. 지도 앱은 **설정**에서 바꿀 수 있다.
-3. [데모 영상](https://gasstation-demo.vercel.app/reports/walkthrough.mp4)처럼 거리순에서 최저가 요약을 누른 뒤 [이동한 행](../design-assets/drive/evidence/current/jump.webp)부터 세 곳의 북마크를 누른다. 경유로 바꾸고 **관심** 탭을 열면 세 곳 모두 남아 있다. ‘가격 정보 없음’으로 표시된 곳은 평균에서 빠진다. 요약에서 평균에 포함된 수를 확인한다. [경유 화면](../design-assets/drive/evidence/current/diesel.webp)처럼 다섯 곳 중 네 곳에 가격이 있으면 **5곳 중 4곳 기준**으로 표시한다. 5분이 지난 가격이 있을 때만 그 수가 나온다.
+3. [데모 영상](https://gasstation-demo.vercel.app/reports/walkthrough.mp4)처럼 거리순에서 최저가 요약을 누른 뒤 [이동한 행](../design-assets/drive/evidence/current/jump.webp)부터 세 곳의 북마크를 누른다. 경유로 바꾸고 **관심** 탭을 열면 세 곳 모두 남아 있다. ‘가격 정보 없음’으로 표시된 곳은 평균에서 빠진다. 요약에서 평균에 포함된 수를 확인한다. [경유 화면](../design-assets/drive/evidence/current/diesel.webp)처럼 다섯 곳 중 네 곳에 가격이 있으면 **5곳 중 4곳 기준**으로 표시한다. 데모의 관심 목록은 **데모 가격**으로 표시한다. [운영 화면 예시](../../feature/watchlist/src/test/snapshots/watchlist-check-ages.png)에서는 최근 확인 후 지난 시간과 5분이 넘은 가격 수를 볼 수 있다.
    - 관심에서 **저장순**을 누르면 가격순으로 바뀐다. 행을 누르면 길찾기, 북마크를 누르면 해제한다. [스낵바의 실행 취소](../design-assets/drive/evidence/current/undo.webp)로 복원할 수 있다. 위치가 없어도 저장 목록은 열리고 거리와 출발지만 생략한다.
 4. **주변**에서 LPG와 GS칼텍스를 함께 고르면 검색 결과가 없다. **조건 초기화**를 누르면 휘발유·3km·전체 브랜드로 돌아간다. 정렬 순서와 지도 앱, 관심 목록은 그대로다.
 

@@ -2,7 +2,7 @@
 
 ## 2026년 12월 13일 · 화면 갱신
 
-[Android 17 촬영본 20장](reports/index.html)과 [24초 영상](evidence/current/demo.mp4), [화면 안내서](GasStation-Guide.pdf), README의 모바일·데스크톱 미리보기를 갱신했다. [비교 페이지](reports/compare.html#original) 상단에는 변경 전후 여섯 쌍을 실었다. 개편 당시와 달라진 테스트 이미지 16장은 이전 버전을 별도 보존했다. 가격 변동과 실행 취소를 정렬하고 관심 요약과 설정·권한·오류 안내를 줄인 화면으로 교체했다. 촬영 조건과 재현 순서는 [재현 기록](EVIDENCE.md)에 있다.
+[Android 17 촬영본 20장](reports/index.html)과 [24초 영상](evidence/current/demo.mp4), [화면 안내서](GasStation-Guide.pdf), README의 모바일·데스크톱 미리보기를 갱신했다. [비교 페이지](reports/compare.html#original) 상단에는 변경 전후 여섯 쌍을 실었다. 개편 당시와 달라진 테스트 이미지 16장은 이전 버전을 별도 보존했다. 가격 변동과 실행 취소를 정렬하고 관심 요약과 설정·권한·오류 안내를 줄인 화면으로 교체했다. 데모의 관심 목록에서 불러온 시각을 뺐다. [운영 화면 테스트](../../../feature/watchlist/src/test/snapshots/watchlist-check-ages.png)에서는 3분 전부터 3일 전까지의 가격을 비교할 수 있다. 촬영 조건과 재현 순서는 [재현 기록](EVIDENCE.md)에 있다.
 
 ## 2026년 12월 12일 · 승인과 구현
 
