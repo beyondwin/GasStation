@@ -125,6 +125,8 @@
     <string name="station_list_jump">최저가 주유소로 이동</string>
     <string name="station_list_cheapest">%1$s · %2$s  ↓</string>
     <string name="station_list_volume">%1$dL 변경  ·  평균 대비 %2$s원 절약</string>
+    <string name="station_list_cheapest_large">%1$s\n%2$s ↓</string>
+    <string name="station_list_volume_large">%1$dL 변경\n평균 대비 %2$s원 절약</string>
     <string name="station_list_change_volume">주유량 변경</string>
     <string name="station_list_excludes_trip">이동 비용 제외</string>
 </resources>

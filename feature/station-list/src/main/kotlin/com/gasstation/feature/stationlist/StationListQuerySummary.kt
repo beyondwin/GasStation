@@ -32,6 +32,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.gasstation.core.designsystem.ColorYellow
@@ -117,9 +118,19 @@ internal fun QueryContextSummary(
             ) {
                 StationListDecisionSummaryStrip(summary, fuel)
                 Text(
-                    stringResource(R.string.station_list_cheapest, target.name, target.distanceLabel),
+                    stringResource(
+                        if (LocalDensity.current.fontScale >
+                            1.15f
+                        ) {
+                            R.string.station_list_cheapest_large
+                        } else {
+                            R.string.station_list_cheapest
+                        },
+                        target.name,
+                        target.distanceLabel,
+                    ),
                     Modifier.padding(horizontal = edge, vertical = 4.dp).testTag("station-list-cheapest"),
-                    style = GasStationTheme.typography.chip,
+                    style = GasStationTheme.typography.chip.copy(lineBreak = LineBreak.Heading),
                     color = ink,
                 )
             }
@@ -132,7 +143,11 @@ internal fun QueryContextSummary(
 private fun VolumeComparison(summary: StationListDecisionSummary, litres: Int, onVolumeChanged: (Int) -> Unit) {
     val choices = listOf(20, 40, 60)
     val difference = summary.estimatedSavings(litres) ?: return
-    val label = stringResource(R.string.station_list_volume, litres, java.text.DecimalFormat("#,###").format(difference))
+    val label = stringResource(
+        if (LocalDensity.current.fontScale > 1.15f) R.string.station_list_volume_large else R.string.station_list_volume,
+        litres,
+        java.text.DecimalFormat("#,###").format(difference),
+    )
     FlowRow(
         Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("station-list-volume")
             .clickable(onClickLabel = stringResource(R.string.station_list_change_volume)) {
@@ -140,7 +155,7 @@ private fun VolumeComparison(summary: StationListDecisionSummary, litres: Int, o
             }.padding(horizontal = driveEdge(), vertical = 6.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Text(label, Modifier.alignByBaseline(), style = GasStationTheme.typography.chip)
+        Text(label, Modifier.alignByBaseline(), style = GasStationTheme.typography.chip.copy(lineBreak = LineBreak.Heading))
         Text(stringResource(R.string.station_list_excludes_trip), Modifier.alignByBaseline(), style = GasStationTheme.typography.meta)
     }
 }
