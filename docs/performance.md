@@ -1,58 +1,55 @@
 # 성능
 
-숫자는 재현 가능한 `demo` 경로의 물리 기기 결과다. `prod`는 실서버·네트워크·위치가 섞여서 커밋 숫자로 쓰지 않는다.
+앱 시작 시간과 스크롤 성능은 같은 데이터를 반복해서 불러올 수 있는 `demoBenchmark`로 측정한다. `prod`에서는 기기 위치와 네트워크, 서버 응답 시간이 매번 달라진다.
+
+아래 실기기 기록은 2026년 5월 18일에 측정했다. 이후 [화면 개편 전후 비교](design-assets/drive/PROGRESS.md)는 API 37 에뮬레이터에서 진행했다. 아직 개편 후 실기기 측정값은 없다.
 
 ## 핵심 흐름
 
-| Journey | What It Measures | Metric |
+[StationListBenchmark](../benchmark/src/main/kotlin/com/gasstation/benchmark/StationListBenchmark.kt)는 앱 시작을 10회, 나머지 동작은 각각 5회 측정한다.
+
+| 동작 | 측정 구간 | 지표 |
 | --- | --- | --- |
-| Startup to first content | Cold app launch until the first usable station-list content is visible and `reportFullyDrawn()` is reached | `StartupTimingMetric` |
-| List scroll | Frame stability while scrolling the price-first station list | `FrameTimingMetric` |
-| Refresh | Frame stability while refreshing seeded nearby station data | `FrameTimingMetric` |
-| Open watchlist | Frame stability while saving a station and opening the watchlist comparison screen | `FrameTimingMetric` |
+| 앱 시작 | 프로세스가 없는 상태에서 앱을 열어 첫 화면과 주변 목록을 표시할 때까지 | `StartupTimingMetric` |
+| 목록 스크롤 | 주변 목록을 위로 쓸어 올리는 동안 | `FrameTimingMetric` |
+| 새로고침 | 새로고침을 누르고 목록을 다시 표시할 때까지 | `FrameTimingMetric` |
+| 관심 탭 열기 | 주유소 한 곳을 저장하고 관심 목록에서 확인할 때까지 | `FrameTimingMetric` |
+
+관심 탭은 측정 전에 매번 앱 프로세스를 종료한다. 홈 화면에서 앱으로 돌아오면 이전 탭이 그대로 열리기 때문이다. 데모 앱을 새로 시작하면 관심 목록이 비어 있어 매번 같은 조건에서 측정할 수 있다.
 
 ## 최근 물리 기기 측정
 
-- **Device:** Samsung Galaxy S20+ 5G (`SM-G986N`)
-- **Android version:** 13 (API 33, build `TP1A.220624.014`)
-- **Hardware:** 8 cores, 2.84 GHz max, 11.1 GB RAM, CPU not locked
-- **Build variant:** `demoBenchmark` (`isDebuggable=false`, `isProfileable=true`, `isMinifyEnabled=true` via R8)
-- **Compilation mode:** `verify` (no baseline profile installed for this run — see Known Limitations)
-- **Measurement date:** 2026-05-18 (KST)
-- **Source data:** `benchmark/build/outputs/connected_android_test_additional_output/benchmark/connected/SM-G986N - 13/com.gasstation.benchmark-benchmarkData.json`
+| 항목 | 측정 조건 |
+| --- | --- |
+| 기기 | Samsung Galaxy S20+ 5G (`SM-G986N`) |
+| 운영체제 | Android 13, API 33, 빌드 `TP1A.220624.014` |
+| 하드웨어 | CPU 8코어, 최대 2.84 GHz, 클록 미고정, RAM 11.1 GB |
+| 빌드 | `demoBenchmark` (`isDebuggable=false`, `isProfileable=true`, R8 `isMinifyEnabled=true`) |
+| 컴파일 모드 | `verify`, 베이스라인 프로필 미설치 |
+| 측정일 | 2026-05-18 (한국 시간) |
 
-Reproduce with:
-
-```bash
-find benchmark/build/outputs/connected_android_test_additional_output -name '*benchmarkData.json' -print
-```
+당시 원본 파일 경로는 `benchmark/build/outputs/connected_android_test_additional_output/benchmark/connected/SM-G986N - 13/com.gasstation.benchmark-benchmarkData.json`이다.
 
 ## 결과
 
-| Hero journey | Primary metric | p50 | p95 | Iterations | Samples |
-| --- | --- | --- | --- | --- | --- |
-| Startup to first content | `timeToInitialDisplayMs` | 347 ms | 393 ms | 10 | 10 |
-| Startup to first content | `timeToFullDisplayMs` | 546 ms | 622 ms | 10 | 10 |
-| List scroll | `frameDurationCpuMs` | 3.84 ms/frame | 6.83 ms/frame | 5 | 225 |
-| List scroll | `frameOverrunMs` | -3.50 ms/frame | -0.48 ms/frame | 5 | 225 |
-| Refresh | `frameDurationCpuMs` | 3.83 ms/frame | 6.05 ms/frame | 5 | 185 |
-| Refresh | `frameOverrunMs` | -3.42 ms/frame | -1.15 ms/frame | 5 | 185 |
-
-Negative `frameOverrunMs` values mean the frame finished its work that far ahead of its display deadline; positive values would indicate jank. p95 ≤ 0 across both scroll and refresh on this device means no dropped frames at the 95th percentile of observed samples.
+| 동작 | 지표 | p50 | p95 | 반복 | 표본 |
+| --- | --- | --- | --- | ---: | ---: |
+| 앱 시작 | `timeToInitialDisplayMs` | 347 ms | 393 ms | 10 | 10 |
+| 앱 시작 | `timeToFullDisplayMs` | 546 ms | 622 ms | 10 | 10 |
+| 목록 스크롤 | `frameDurationCpuMs` | 3.84 ms/frame | 6.83 ms/frame | 5 | 225 |
+| 목록 스크롤 | `frameOverrunMs` | -3.50 ms/frame | -0.48 ms/frame | 5 | 225 |
+| 새로고침 | `frameDurationCpuMs` | 3.83 ms/frame | 6.05 ms/frame | 5 | 185 |
+| 새로고침 | `frameOverrunMs` | -3.42 ms/frame | -1.15 ms/frame | 5 | 185 |
 
 ## Baseline profile 흐름
 
-The baseline profile generator covers:
+`BaselineProfileGenerator.collectHeroJourney`는 앱을 열고 첫 목록이 보이면 새로고침과 스크롤을 한 뒤, 한 곳을 저장해 관심 탭을 연다.
 
-- App startup
-- First station-list content
-- Seeded refresh
-- Station-list scroll
-- Watchlist entry after saving a station
-
-The generator and its companion `openWatchlistFrameTiming` benchmark depend on `station-list-watch-toggle`, the persistent `bottom-nav-watchlist` tab, and `watchlist-card` appearing within the benchmark helper timeout. These ASCII test tags are exposed as resource IDs so benchmark selectors stay separate from Korean accessibility copy. See Known Limitations for the current status of those two scenarios.
+관심 탭 진입에 사용하는 표시는 순서대로 `station-list-watch-toggle`, `bottom-nav-watchlist`, `watchlist-card`다. 이 세 `testTag`는 리소스 ID로 노출된다. [벤치마크 코드](../benchmark/src/main/kotlin/com/gasstation/benchmark/GasStationBenchmarkActions.kt)는 새로고침 버튼을 접근성 설명 ‘새로고침’으로 찾고 ‘가격 갱신 중’ 문구가 사라질 때까지 기다린다. 각 대기 시간은 최대 20초다.
 
 ## 명령
+
+실기기를 연결하고 `<device serial>`을 해당 기기의 일련번호로 바꾼다.
 
 <!-- command-owner: performance.hero -->
 
@@ -61,32 +58,37 @@ The generator and its companion `openWatchlistFrameTiming` benchmark depend on `
 ANDROID_SERIAL=<device serial> ./gradlew :app:installDemoBenchmark :benchmark:connectedBenchmarkAndroidTest
 ```
 
-The `:app` `benchmark` build type forks `release` with `isDebuggable=false`, `isProfileable=true`, and the debug signing config so the same minified APK macrobenchmark expects can be installed and traced without a release keystore. The connected command installs `demoBenchmark` before running the test APK because the benchmark module launches the target activity explicitly as `com.gasstation.demo/com.gasstation.MainActivity`.
+`benchmark`는 릴리스 설정을 기반으로 코드를 축소하고 디버그 키로 서명한다. 테스트가 `com.gasstation.demo/com.gasstation.MainActivity`를 직접 실행하므로 앱을 먼저 설치한다.
+
+측정이 끝나면 새로 생성된 JSON을 찾는다.
+
+```bash
+find benchmark/build/outputs/connected_android_test_additional_output -name '*benchmarkData.json' -print
+```
 
 ## 결과 읽기
 
-- Startup numbers are used to replace the README startup metric table. `timeToInitialDisplayMs` is the moment the first frame after Activity launch lands; `timeToFullDisplayMs` is the moment `reportFullyDrawn()` is called (i.e., the first real station content is laid out).
-- Frame timing numbers (`frameDurationCpuMs`) describe how long the UI thread spent producing each frame during the journey. p95 below the device's frame budget (~16.6 ms at 60 Hz, ~8.3 ms at 120 Hz) means scroll/refresh are not the bottleneck on this device.
-- Perfetto traces are local diagnostic artifacts and are not committed unless a future investigation needs a small excerpt or screenshot.
+- `timeToInitialDisplayMs`는 첫 프레임이 보일 때까지, `timeToFullDisplayMs`는 앱이 `reportFullyDrawn()`으로 첫 콘텐츠 표시를 알릴 때까지 걸린 시간이다.
+- `frameDurationCpuMs`는 한 프레임을 만드는 데 쓴 CPU 시간이다. `frameOverrunMs`가 양수면 표시 기한을 넘겼고 음수면 그만큼 여유가 있었다. 스크롤과 새로고침 모두 p95에서 여유가 있었다.
+- p50은 중앙값이다. p95를 함께 보면 유난히 오래 걸리는 구간을 찾는 데 도움이 된다. 원인은 해당 구간의 Perfetto 트레이스에서 확인한다. 트레이스 원본은 로컬에 보관한다.
 
 ## 한계
 
-- **Engineering-quality gate timing is not app performance evidence.** The 52-suite/90-test convention run and its later narrow marker fix measure build verification, not a hero journey. The governed Linux invocation stopped at infrastructure preflight before attempt allocation, so Linux 90/90, package seal, recovery, cleanup, and default-Colima noninterference remain `NOT_MEASURED`; no new physical-device, emulator, hosted, or reproducible-APK run was performed. Therefore none of that evidence changes the Macrobenchmark table or APK-size snapshot above.
-- **API 24/28/36 에뮬레이터 결과는 성능 측정이 아니다.** 기기 검증 워크플로는 demo UI, Room migration, API 36 Geocoder callback의 정확성을 본다. 에뮬레이터 결과가 나중에 `PASS`여도 물리 기기 Macrobenchmark 표, trace, README 성능 주장을 바꾸지 않는다. 지금 런타임 상태는 `NOT RUN`이다. [기기 검증](runbooks/device-verification.md)을 본다.
-- **Baseline profile not installed.** `BaselineProfileGenerator.collectHeroJourney` did not produce a committed physical-device profile in the latest measured run, so compilation mode stays at `verify`. Startup numbers above are realistic for first-install / post-update users and represent a lower-bound improvement target once a baseline profile is generated.
-- **`openWatchlistFrameTiming`은 아직 물리 기기에서 다시 측정하지 않았다.** 벤치마크 헬퍼는 `com.gasstation.demo/com.gasstation.MainActivity`를 직접 열고 `station-list-watch-toggle`, `bottom-nav-watchlist`, `watchlist-card`를 기다린다. 기기 검증은 같은 selector 흐름을 Pixel 8 API 37 에뮬레이터에서 확인했고, `:benchmark:assemble`은 제품 벤치마크 계약을 컴파일된 채로 유지한다. 다만 새 물리 기기 JSON/trace는 없다. `ANDROID_SERIAL=<physical device> ./gradlew :app:installDemoBenchmark :benchmark:connectedBenchmarkAndroidTest`가 통과하고 `find benchmark/build/outputs/connected_android_test_additional_output -name '*benchmarkData.json' -print`에 새 JSON이 보이기 전에는 README 성능 숫자를 바꾸지 않는다.
-- **Cooling and thermal state not enforced.** macrobenchmark warned about `SUSTAINED_PERFORMANCE_MODE` being unavailable; results above are the median over 10 startup iterations and 5 frame iterations, which mitigates but does not eliminate device-side thermal variance. Re-run on a cooled device before committing future numbers if comparisons span multiple firmware revisions.
+- `openWatchlistFrameTiming`은 새 실기기 JSON과 트레이스가 없어 표에서 제외했다. 결과를 갱신할 때는 실기기에서 전체 측정을 마치고 기기, 빌드, 날짜, 시나리오와 원본 경로를 함께 기록한다.
+- 당시 실기기에는 `BaselineProfileGenerator`로 만든 프로필을 설치하지 않았다. 프로필을 설치한 결과와 비교할 때는 컴파일 모드를 함께 확인한다.
+- 측정 기기에서 `SUSTAINED_PERFORMANCE_MODE`를 사용할 수 없었다. 발열에 따라 속도가 달라질 수 있으므로 재측정 전에는 기기를 충분히 식힌다.
+- [에뮬레이터 기능 검사](runbooks/device-verification.md)와 [빌드 검증 시간](build-velocity.md)은 각각 별도로 기록한다.
 
 ## APK 크기 (`demo`)
 
-R8 minification on the `benchmark` build type produces a usable size baseline for what production-shaped users would download. Measured from the same build that produced the numbers above:
+위 실기기 측정 당시 빌드한 APK 크기다. `demoBenchmark`에는 R8 코드 축소와 리소스 축소를 적용했고 `demoDebug`는 디버깅을 켰다.
 
-| Variant | APK | Size |
+| 빌드 | APK | 크기 |
 | --- | --- | --- |
-| `demoBenchmark` (R8 minify=true, profileable, debug-signed) | `app/build/outputs/apk/demo/benchmark/app-demo-benchmark.apk` | **2.51 MB** |
-| `demoDebug` (minify=false, debuggable) | `app/build/outputs/apk/demo/debug/app-demo-debug.apk` | 22.70 MB |
+| `demoBenchmark` | `app/build/outputs/apk/demo/benchmark/app-demo-benchmark.apk` | **2.51 MB** |
+| `demoDebug` | `app/build/outputs/apk/demo/debug/app-demo-debug.apk` | 22.70 MB |
 
-The roughly 9× difference confirms R8 + resource shrinking is doing the work expected of it for the production-shaped APK; it does not represent a separate optimization opportunity, just the build-type cost on this codebase. Reproduce with:
+현재 코드로 빌드한 APK 크기는 아래 명령으로 확인한다.
 
 ```bash
 ./gradlew :app:assembleDemoBenchmark :app:assembleDemoDebug

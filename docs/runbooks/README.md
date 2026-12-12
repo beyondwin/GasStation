@@ -1,15 +1,14 @@
 # 운영 런북
 
-명령을 여러 문서에 복사하지 말고, 아래 owner의 전제와 실패 조건을 같이 읽는다.
+변경한 코드에 필요한 검사는 [검증 매트릭스](../verification-matrix.md)에서 고른다. 실행 환경을 준비하거나 실패 원인을 찾을 때는 아래 문서를 참고한다.
 
-| 목적 | 문서 | 답하는 질문 |
-| --- | --- | --- |
-| 어떤 검증을 돌릴지 | [검증 매트릭스](../verification-matrix.md) | 이 변경의 최소·집중 범위는? |
-| API 24/28/36 기기 | [기기 검증](device-verification.md) | 어떤 lane/receipt만 PASS인가? |
-| wrapper, JDK, SDK, 재현 | [Build Input Provenance](build-input-provenance.md) | 어떤 입력이 빌드 근거인가? |
-| 릴리스 | [배포](../deployment.md) | 어떤 순서로 APK를 만드는가? |
-| 성능 | [성능](../performance.md) | 어떤 물리 기기 실행만 숫자 근거인가? |
+| 하려는 일 | 문서 |
+| --- | --- |
+| API 24·28·36 에뮬레이터에서 테스트하고 실패 화면 찾기 | [기기 검증](device-verification.md) |
+| Gradle·JDK·SDK 버전을 바꾸거나 두 빌드의 APK가 다른 이유 찾기 | [빌드 입력과 재현성](build-input-provenance.md) |
+| 버전 올리기, 태그 검증, GitHub Release 발행 | [배포](../deployment.md) |
+| 실기기에서 앱 시작 시간과 프레임 성능 측정하기 | [성능](../performance.md) |
+| Gradle 캐시 설정과 CI 소요 시간 확인하기 | [빌드 속도](../build-velocity.md) |
+| 기능별 테스트와 회귀 사례 찾기 | [테스트 전략](../test-strategy.md) |
 
-빌드 속도는 [Build Velocity](../build-velocity.md), 테스트 의미는 [테스트 전략](../test-strategy.md)다. 지도는 [문서 허브](../README.md)다.
-
-이 허브는 실행 결과를 주장하지 않는다. `NOT RUN`은 그대로 둔다.
+[전체 문서로 돌아가기](../README.md)
