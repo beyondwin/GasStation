@@ -56,9 +56,9 @@ class SplashThemeResourceTest {
 
         require(drawable is VectorDrawable)
         val density = context.resources.displayMetrics.density
-        assertEquals(288f, drawable.intrinsicWidth / density, 1f)
-        assertEquals(288f, drawable.intrinsicHeight / density, 1f)
-        for (size in listOf(144, 288)) {
+        assertEquals(192f, drawable.intrinsicWidth / density, 1f)
+        assertEquals(192f, drawable.intrinsicHeight / density, 1f)
+        for (size in listOf(144, 192, 288)) {
             val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
             drawable.setBounds(0, 0, size, size)
             drawable.draw(Canvas(bitmap))

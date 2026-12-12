@@ -88,7 +88,6 @@
     <string name="station_list_refresh_rail_body">Checking latest prices for your current criteria.</string>
 
     <!-- Query context -->
-    <string name="station_list_query_context_condition">%1$s · %2$s</string>
 
     <!-- Banner messages -->
     <string name="station_list_banner_approx_location_title">Showing approximate location.</string>
