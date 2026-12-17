@@ -1,10 +1,10 @@
 # Android 화면 재현 기록
 
-[시안과 Android 화면 나란히 보기](https://github.com/beyondwin/GasStation/blob/drive-design-archive/docs/design-assets/drive/reports/compare.html) · [최신 화면 20장과 이전 기록 96장](https://gasstation-demo.vercel.app/reports) · [화면 폭과 글자 크기](LAYOUT.md) · [검증 일지와 오프라인 자료](PROGRESS.md)
+[시안과 Android 화면 나란히 보기](https://github.com/beyondwin/GasStation/blob/bd9a55d1925ad2a04847dcdd625920f8ba54f068/docs/design-assets/drive/reports/compare.html) · [최신 화면 20장과 이전 기록 96장](https://gasstation-demo.vercel.app/reports) · [화면 폭과 글자 크기](LAYOUT.md) · [검증 일지와 오프라인 자료](PROGRESS.md)
 
 ## 12월 13일 · Android 17 데모
 
-[현재 화면 20장](../../../web/demo/reports/index.html)과 [영상](../../../web/demo/evidence/current/demo.mp4)은 `demoDebug`를 한국어 360×800dp에서 실행해 촬영했다. 기본 화면은 `2ec8949`, 큰 글자의 주변 화면은 `1005102`, 관심 목록과 영상은 `c8c92d3` 기준이다. [변경 전후 6쌍](https://github.com/beyondwin/GasStation/blob/drive-design-archive/docs/design-assets/drive/reports/compare.html)과 [5쪽 안내서](../../../web/demo/GasStation-Guide.pdf)도 같은 촬영본을 사용한다.
+[현재 화면 20장](../../../web/demo/reports/index.html)과 [영상](../../../web/demo/evidence/current/demo.mp4)은 `demoDebug`를 한국어 360×800dp에서 실행해 촬영했다. 기본 화면은 `2ec8949`, 큰 글자의 주변 화면은 `1005102`, 관심 목록과 영상은 `c8c92d3` 기준이다. [변경 전후 6쌍](https://github.com/beyondwin/GasStation/blob/bd9a55d1925ad2a04847dcdd625920f8ba54f068/docs/design-assets/drive/reports/compare.html)과 [5쪽 안내서](../../../web/demo/GasStation-Guide.pdf)도 같은 촬영본을 사용한다.
 
 - 거리순에서 휘발유 3km의 최저가 1,968원을 누르면 행복드림 알뜰주유소로 이동한다. 평균과의 차이는 40L에서 4,080원, 60L에서 6,120원이다. 이동 비용은 제외한다.
 - 영상에서는 이동한 행부터 세 곳을 저장한다. 다섯 곳을 비교한 사진은 가격순 1·2·3·5·6번째를 저장한 별도 기록이다. [경유](../../../web/demo/evidence/current/diesel.webp)로 바꾸면 **5곳 중 4곳 기준**으로 표시하고 LPG에서는 저장한 다섯 곳 모두 가격 없이 남는다.
@@ -28,15 +28,15 @@
 
 ## 첫 검수 자료
 
-첫 검수의 [기기 캡처](https://github.com/beyondwin/GasStation/tree/drive-design-archive/docs/design-assets/drive/evidence/device)와 비교 이미지 8개를 보존했다. 당시에는 기기에서 19개 상태를 촬영하고 Compose 테스트로 25개를 확인했다. 이후 결과 없음·한 곳·공동 최저가·대략적인 위치·갱신 중·관심 가격 일부 누락·전체 누락을 기기에서 추가로 재현해 위 표에 반영했다.
+첫 검수의 [기기 캡처](https://github.com/beyondwin/GasStation/tree/bd9a55d1925ad2a04847dcdd625920f8ba54f068/docs/design-assets/drive/evidence/device)와 비교 이미지 8개를 보존했다. 당시에는 기기에서 19개 상태를 촬영하고 Compose 테스트로 25개를 확인했다. 이후 결과 없음·한 곳·공동 최저가·대략적인 위치·갱신 중·관심 가격 일부 누락·전체 누락을 기기에서 추가로 재현해 위 표에 반영했다.
 
 | 묶음 | 화면 |
 | --- | --- |
-| [01 · 시작과 주변 검색](https://github.com/beyondwin/GasStation/blob/drive-design-archive/docs/design-assets/drive/evidence/pairs/01.webp) | `splash` · `near` · `distance` · `fuelMenu` · `radiusMenu` · `brandMenu` |
-| [02 · 결과 수와 위치 정보](https://github.com/beyondwin/GasStation/blob/drive-design-archive/docs/design-assets/drive/evidence/pairs/02.webp) | `empty` · `single` · `tie` · `approx` · `noAddress` · `refresh` |
-| [03 · 위치와 검색 조건 확인](https://github.com/beyondwin/GasStation/blob/drive-design-archive/docs/design-assets/drive/evidence/pairs/03.webp) | `permission` · `denied` · `gps` · `locWait` · `locFail` · `readFail` |
-| [04 · 가격 조회와 복구](https://github.com/beyondwin/GasStation/blob/drive-design-archive/docs/design-assets/drive/evidence/pairs/04.webp) | `loading` · `stale` · `timeout` · `failure` · `observe` · `cachedEmpty` |
-| [05 · 저장 기록과 연결 오류](https://github.com/beyondwin/GasStation/blob/drive-design-archive/docs/design-assets/drive/evidence/pairs/05.webp) | `lost` · `mapFail` · `toggleFail` · `removeFail` |
-| [06 · 관심 주유소 비교](https://github.com/beyondwin/GasStation/blob/drive-design-archive/docs/design-assets/drive/evidence/pairs/06.webp) | `watch` · `noSaved` · `missing` · `noPrice` · `watchLoad` · `watchFail` |
-| [07 · 설정과 선택 목록](https://github.com/beyondwin/GasStation/blob/drive-design-archive/docs/design-assets/drive/evidence/pairs/07.webp) | `prefs` · `radius` · `fuel` · `brand` · `sort` · `map` |
-| [08 · 설정 읽기와 저장 결과](https://github.com/beyondwin/GasStation/blob/drive-design-archive/docs/design-assets/drive/evidence/pairs/08.webp) | `prefLoad` · `prefFail` · `saving` · `saveFail` |
+| [01 · 시작과 주변 검색](https://github.com/beyondwin/GasStation/blob/bd9a55d1925ad2a04847dcdd625920f8ba54f068/docs/design-assets/drive/evidence/pairs/01.webp) | `splash` · `near` · `distance` · `fuelMenu` · `radiusMenu` · `brandMenu` |
+| [02 · 결과 수와 위치 정보](https://github.com/beyondwin/GasStation/blob/bd9a55d1925ad2a04847dcdd625920f8ba54f068/docs/design-assets/drive/evidence/pairs/02.webp) | `empty` · `single` · `tie` · `approx` · `noAddress` · `refresh` |
+| [03 · 위치와 검색 조건 확인](https://github.com/beyondwin/GasStation/blob/bd9a55d1925ad2a04847dcdd625920f8ba54f068/docs/design-assets/drive/evidence/pairs/03.webp) | `permission` · `denied` · `gps` · `locWait` · `locFail` · `readFail` |
+| [04 · 가격 조회와 복구](https://github.com/beyondwin/GasStation/blob/bd9a55d1925ad2a04847dcdd625920f8ba54f068/docs/design-assets/drive/evidence/pairs/04.webp) | `loading` · `stale` · `timeout` · `failure` · `observe` · `cachedEmpty` |
+| [05 · 저장 기록과 연결 오류](https://github.com/beyondwin/GasStation/blob/bd9a55d1925ad2a04847dcdd625920f8ba54f068/docs/design-assets/drive/evidence/pairs/05.webp) | `lost` · `mapFail` · `toggleFail` · `removeFail` |
+| [06 · 관심 주유소 비교](https://github.com/beyondwin/GasStation/blob/bd9a55d1925ad2a04847dcdd625920f8ba54f068/docs/design-assets/drive/evidence/pairs/06.webp) | `watch` · `noSaved` · `missing` · `noPrice` · `watchLoad` · `watchFail` |
+| [07 · 설정과 선택 목록](https://github.com/beyondwin/GasStation/blob/bd9a55d1925ad2a04847dcdd625920f8ba54f068/docs/design-assets/drive/evidence/pairs/07.webp) | `prefs` · `radius` · `fuel` · `brand` · `sort` · `map` |
+| [08 · 설정 읽기와 저장 결과](https://github.com/beyondwin/GasStation/blob/bd9a55d1925ad2a04847dcdd625920f8ba54f068/docs/design-assets/drive/evidence/pairs/08.webp) | `prefLoad` · `prefFail` · `saving` · `saveFail` |

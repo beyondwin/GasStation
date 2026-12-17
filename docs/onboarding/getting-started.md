@@ -60,4 +60,4 @@ APK는 `app/build/outputs/apk/demo/debug/`에 생성된다. Android Studio에서
 
 키를 저장소에 커밋하지 않는다. 배포 시 주의할 점은 [키 관리](../security-trade-offs.md)와 [프록시 전환 결정](../adr/2026-05-18-backend-proxy-escalation.md)에 정리했다.
 
-[에뮬레이터 조작 기록](https://github.com/beyondwin/GasStation/tree/drive-design-archive/docs/design-assets/drive/evidence/walkthrough)의 73–74번에는 `prod`를 재시작해도 설정이 유지되는 모습이 담겨 있다. 이때는 조회 실패를 재현하기 위해 로컬 프록시 주소를 사용했고, 실시간 가격은 확인하지 않았다.
+[에뮬레이터 조작 기록](https://github.com/beyondwin/GasStation/tree/bd9a55d1925ad2a04847dcdd625920f8ba54f068/docs/design-assets/drive/evidence/walkthrough)의 73–74번에는 `prod`를 재시작해도 설정이 유지되는 모습이 담겨 있다. 이때는 조회 실패를 재현하기 위해 로컬 프록시 주소를 사용했고, 실시간 가격은 확인하지 않았다.

@@ -1,6 +1,6 @@
 # 화면 폭과 글자 크기별 대조
 
-[변경 전후 6쌍과 승인 당시 44종](https://github.com/beyondwin/GasStation/blob/drive-design-archive/docs/design-assets/drive/reports/compare.html) · [검증 일지](PROGRESS.md) · [디자인 기준](../../design/DESIGN.md)
+[변경 전후 6쌍과 승인 당시 44종](https://github.com/beyondwin/GasStation/blob/bd9a55d1925ad2a04847dcdd625920f8ba54f068/docs/design-assets/drive/reports/compare.html) · [검증 일지](PROGRESS.md) · [디자인 기준](../../design/DESIGN.md)
 
 ## 2026년 12월 13일 · Android 17
 
@@ -12,14 +12,14 @@ Android API 37 에뮬레이터에서 demo 앱을 실행해 캡처한 43개 화�
 
 | 비교 이미지 | 조건 | 화면 | 캡처 수 |
 | --- | --- | --- | ---: |
-| [01 · 360×800dp](https://github.com/beyondwin/GasStation/blob/drive-design-archive/docs/design-assets/drive/evidence/layout/demo-360.webp) | demo · 한국어 | 주변, 관심, 설정, 설정 상세 | 16 |
-| [02 · 390×844dp](https://github.com/beyondwin/GasStation/blob/drive-design-archive/docs/design-assets/drive/evidence/layout/demo-390.webp) | demo · 한국어 | 주변, 관심, 설정, 검색 반경 | 16 |
-| [03 · 위치 권한 거부](https://github.com/beyondwin/GasStation/blob/drive-design-archive/docs/design-assets/drive/evidence/layout/demo-permission.webp) | demo · 한국어 | 위쪽 360×800dp, 아래쪽 390×844dp | 8 |
-| [04 · 320dp와 430dp](https://github.com/beyondwin/GasStation/blob/drive-design-archive/docs/design-assets/drive/evidence/layout/demo-en.webp) | demo · 영어 · 주간 | 320dp 주변 200%, 430dp 주변, 설정 100% | 3 |
+| [01 · 360×800dp](https://github.com/beyondwin/GasStation/blob/bd9a55d1925ad2a04847dcdd625920f8ba54f068/docs/design-assets/drive/evidence/layout/demo-360.webp) | demo · 한국어 | 주변, 관심, 설정, 설정 상세 | 16 |
+| [02 · 390×844dp](https://github.com/beyondwin/GasStation/blob/bd9a55d1925ad2a04847dcdd625920f8ba54f068/docs/design-assets/drive/evidence/layout/demo-390.webp) | demo · 한국어 | 주변, 관심, 설정, 검색 반경 | 16 |
+| [03 · 위치 권한 거부](https://github.com/beyondwin/GasStation/blob/bd9a55d1925ad2a04847dcdd625920f8ba54f068/docs/design-assets/drive/evidence/layout/demo-permission.webp) | demo · 한국어 | 위쪽 360×800dp, 아래쪽 390×844dp | 8 |
+| [04 · 320dp와 430dp](https://github.com/beyondwin/GasStation/blob/bd9a55d1925ad2a04847dcdd625920f8ba54f068/docs/design-assets/drive/evidence/layout/demo-en.webp) | demo · 영어 · 주간 | 320dp 주변 200%, 430dp 주변, 설정 100% | 3 |
 
 ## 작은 화면에서 조작하기
 
-위 43장과 별도로 [조작 기록](https://github.com/beyondwin/GasStation/tree/drive-design-archive/docs/design-assets/drive/evidence/walkthrough)의 53–62번은 한국어 320dp·글자 200%에서 촬영했다. [주변](https://github.com/beyondwin/GasStation/blob/drive-design-archive/docs/design-assets/drive/evidence/walkthrough/57.webp)에서 브랜드가 둘째 줄로 이동하고 [스크롤한 목록](https://github.com/beyondwin/GasStation/blob/drive-design-archive/docs/design-assets/drive/evidence/walkthrough/62.webp)에서는 이름 아래에 거리가 보인다. [브랜드 선택 창](https://github.com/beyondwin/GasStation/blob/drive-design-archive/docs/design-assets/drive/evidence/walkthrough/59.webp)은 자가상표까지 표시된다. [94–96번](https://github.com/beyondwin/GasStation/tree/drive-design-archive/docs/design-assets/drive/evidence/walkthrough)은 영어 430dp에서 주변·관심·설정을 차례로 연 장면이다.
+위 43장과 별도로 [조작 기록](https://github.com/beyondwin/GasStation/tree/bd9a55d1925ad2a04847dcdd625920f8ba54f068/docs/design-assets/drive/evidence/walkthrough)의 53–62번은 한국어 320dp·글자 200%에서 촬영했다. [주변](https://github.com/beyondwin/GasStation/blob/bd9a55d1925ad2a04847dcdd625920f8ba54f068/docs/design-assets/drive/evidence/walkthrough/57.webp)에서 브랜드가 둘째 줄로 이동하고 [스크롤한 목록](https://github.com/beyondwin/GasStation/blob/bd9a55d1925ad2a04847dcdd625920f8ba54f068/docs/design-assets/drive/evidence/walkthrough/62.webp)에서는 이름 아래에 거리가 보인다. [브랜드 선택 창](https://github.com/beyondwin/GasStation/blob/bd9a55d1925ad2a04847dcdd625920f8ba54f068/docs/design-assets/drive/evidence/walkthrough/59.webp)은 자가상표까지 표시된다. [94–96번](https://github.com/beyondwin/GasStation/tree/bd9a55d1925ad2a04847dcdd625920f8ba54f068/docs/design-assets/drive/evidence/walkthrough)은 영어 430dp에서 주변·관심·설정을 차례로 연 장면이다.
 
 ## 한국어 화면
 
@@ -27,7 +27,7 @@ Android API 37 에뮬레이터에서 demo 앱을 실행해 캡처한 43개 화�
 - **관심**은 기본 글자에서 두 폭 모두 다섯 번째 주유소와 해제 버튼이 하단 탐색 위에 보인다. 이 캡처는 주변 가격순의 첫 다섯 곳을 저장한 예시로 평균은 1,981원/L이다. [승인 시안과 같은 다섯 곳을 저장한 Compose 화면](../../../feature/watchlist/src/test/snapshots/watchlist-five-rows.png)의 평균은 1,988원/L이다. 200%에서는 요약과 행 높이가 늘어나 나머지 항목은 스크롤해서 본다.
 - **설정**은 200%에서 저장값을 항목 이름 아래에 둔다. 360dp 상세 행은 길찾기 앱 두 장, 검색 반경, 주유소 브랜드 순서다. 390dp에서는 같은 검색 반경 화면을 네 조건으로 비교한다. 선택 항목은 배경색과 체크 표시로 구분한다.
 - **위치 권한 거부**는 앱 설정에서 권한을 다시 허용해야 하는 상태로 재현했다. 두 폭 모두 200%에서 입체 지도 그림과 설명, `앱 설정 열기` 버튼이 한 화면에 보인다.
-- **GPS 꺼짐**은 demo의 고정 위치 경로와 분리해 [prod 프록시 모드](https://github.com/beyondwin/GasStation/blob/drive-design-archive/docs/design-assets/drive/evidence/device/gps.png)와 [Compose](../../../feature/station-list/src/test/snapshots/gps.png)에서 각각 확인했다. 이 조건은 글자 크기별 비교 수에 포함하지 않았다.
+- **GPS 꺼짐**은 demo의 고정 위치 경로와 분리해 [prod 프록시 모드](https://github.com/beyondwin/GasStation/blob/bd9a55d1925ad2a04847dcdd625920f8ba54f068/docs/design-assets/drive/evidence/device/gps.png)와 [Compose](../../../feature/station-list/src/test/snapshots/gps.png)에서 각각 확인했다. 이 조건은 글자 크기별 비교 수에 포함하지 않았다.
 
 ## 영어 화면
 

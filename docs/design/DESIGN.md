@@ -2,9 +2,9 @@
 
 **한눈에 가격, 한 번에 길찾기.** 주유소에 들어가기 전 가장 먼저 확인하는 가격표와 지도 앱에서 보는 길찾기 화살표를 브랜드의 출발점으로 삼았다. 한 방울 안의 빈 공간이 진행 방향을 가리킨다.
 
-[브라우저에서 시안 열기](https://gasstation-demo.vercel.app/) · [시안 원본](../../web/demo/index.html) · [앱 구현 계획](../history/drive/PLAN.md) · [현재 화면 안내서](../../web/demo/GasStation-Guide.pdf) · [승인 당시 19쪽 PDF](https://github.com/beyondwin/GasStation/blob/drive-design-archive/docs/design-assets/drive/GasStation-Design.pdf) · [미리보기](../../web/demo/preview.png) · [앱 아이콘 원본](../../web/demo/assets/mark.svg) · [제품 기준](#제품-기준)
+[브라우저에서 시안 열기](https://gasstation-demo.vercel.app/) · [시안 원본](../../web/demo/index.html) · [앱 구현 계획](../history/drive/PLAN.md) · [현재 화면 안내서](../../web/demo/GasStation-Guide.pdf) · [승인 당시 19쪽 PDF](https://github.com/beyondwin/GasStation/blob/bd9a55d1925ad2a04847dcdd625920f8ba54f068/docs/design-assets/drive/GasStation-Design.pdf) · [미리보기](../../web/demo/preview.png) · [앱 아이콘 원본](../../web/demo/assets/mark.svg) · [제품 기준](#제품-기준)
 
-2026년 12월 12일 승인한 디자인을 Android 앱의 `demo`와 `prod`에 적용했다. 공개 사이트에는 [현재 화면과 조작 영상](https://gasstation-demo.vercel.app/reports)을 제공한다. [승인 시안과의 비교 기록](https://github.com/beyondwin/GasStation/blob/drive-design-archive/docs/design-assets/drive/reports/compare.html)은 `drive-design-archive` 태그에 보관한다.
+2026년 12월 12일 승인한 디자인을 Android 앱의 `demo`와 `prod`에 적용했다. 공개 사이트에는 [현재 화면과 조작 영상](https://gasstation-demo.vercel.app/reports)을 제공한다. [승인 시안과의 비교 기록](https://github.com/beyondwin/GasStation/blob/bd9a55d1925ad2a04847dcdd625920f8ba54f068/docs/design-assets/drive/reports/compare.html)은 지난 커밋에서 볼 수 있다.
 
 ## 검토 순서
 
@@ -37,7 +37,7 @@
 
 - `seed.js`는 저장소의 [강남역 데모 자료](../../app/src/demo/assets/demo-station-seed.json)에서 2026년 4월 18일의 3개 반경과 5개 유종을 추린 값이다. 가격은 당시의 예시다. 거리는 미리 계산했고 가상 주유소 두 곳은 3·4·5km 모두에 포함된다. 웹의 직전 대비 변동은 예시이며 확인 시각은 시드 기준으로 고정된다.
 - 웹 첫 체험과 Android 데모 모두 거리순과 빈 관심 목록으로 시작한다. 화면 모음에서 여는 관심 예시에는 다섯 곳이 저장되어 있다. 운영 앱의 확인 시점 표시를 보여주기 위해 웹에서는 일부 항목에 예시 시각을 붙인다. 위치를 허용하기 전에는 관심 목록에서 거리를 숨긴다.
-- 브라우저에서는 위치 권한, GPS, 캐시, 대기, 지도 연결을 화면으로만 재현한다. 체험 주소에 탭, 조건, 관심 목록과 표시 설정이 담긴다. ‘이 기기에 설정과 관심 목록 기억하기’를 켜면 같은 브라우저에서 다음 체험에도 적용한다. ‘처음부터’는 체험 설정과 저장한 관심 목록을 지운다. Android의 위치 권한 창은 [조작 기록 03번](https://github.com/beyondwin/GasStation/tree/drive-design-archive/docs/design-assets/drive/evidence/walkthrough), 글자 크기별 화면은 [레이아웃 비교](../history/drive/LAYOUT.md), 접근성과 성능 측정 결과는 [검증 일지](../history/drive/PROGRESS.md)에 있다.
+- 브라우저에서는 위치 권한, GPS, 캐시, 대기, 지도 연결을 화면으로만 재현한다. 체험 주소에 탭, 조건, 관심 목록과 표시 설정이 담긴다. ‘이 기기에 설정과 관심 목록 기억하기’를 켜면 같은 브라우저에서 다음 체험에도 적용한다. ‘처음부터’는 체험 설정과 저장한 관심 목록을 지운다. Android의 위치 권한 창은 [조작 기록 03번](https://github.com/beyondwin/GasStation/tree/bd9a55d1925ad2a04847dcdd625920f8ba54f068/docs/design-assets/drive/evidence/walkthrough), 글자 크기별 화면은 [레이아웃 비교](../history/drive/LAYOUT.md), 접근성과 성능 측정 결과는 [검증 일지](../history/drive/PROGRESS.md)에 있다.
 - `app.css`, `components.js`, `screens.js`는 웹에서 구현한 앱 화면이다. `studio.js`와 `experience.js`가 상태와 조작을, `showcase.js`가 소개와 개발 이야기를, `calculator.js`가 웹 전용 계산실을 담당한다. [정적 사이트 조립](../../web/demo/build_site.py)은 저장소의 로고와 테스트 이미지 사본을 포함한다. 조립과 배포 절차는 [웹 데모](../runbooks/web-demo.md)에 있다.
 - 주유 계산실은 5km 이내 후보의 단가에 주유량을 곱한다. 두 곳의 추가 주행거리가 모두 있으면 각각의 이동 연료비를 원 단위로 반올림해 더한다. 직선거리는 우회 비용으로 환산하지 않는다. 경로별 후보와 추가 거리는 예시다. 목표 가격과 주유 내역은 체험 링크에 포함되지 않는다.
 - 입체 그림 세 점은 이번 시안용으로 생성했다. [Pretendard](https://github.com/orioncactus/pretendard)와 [Manrope](https://github.com/googlefonts/manrope)의 라이선스는 [Pretendard 원문](../../web/demo/assets/pretendard-LICENSE.txt), [Manrope 원문](../../web/demo/assets/manrope-LICENSE.txt)에 있다.
