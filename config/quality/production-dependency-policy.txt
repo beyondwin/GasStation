@@ -20,10 +20,8 @@ module|:feature:watchlist
 module|:tools:demo-seed
 scope|:app|external|androidx.activity:activity-compose|implementation|compile=demoBenchmark,demoDebug,demoRelease,prodBenchmark,prodDebug,prodRelease|runtime=demoBenchmark,demoDebug,demoRelease,prodBenchmark,prodDebug,prodRelease
 scope|:app|external|androidx.compose.material3:material3|implementation|compile=demoBenchmark,demoDebug,demoRelease,prodBenchmark,prodDebug,prodRelease|runtime=demoBenchmark,demoDebug,demoRelease,prodBenchmark,prodDebug,prodRelease
-scope|:app|external|androidx.compose.material:material-icons-extended|implementation|compile=demoBenchmark,demoDebug,demoRelease,prodBenchmark,prodDebug,prodRelease|runtime=demoBenchmark,demoDebug,demoRelease,prodBenchmark,prodDebug,prodRelease
 scope|:app|external|androidx.compose.ui:ui-graphics|implementation|compile=demoBenchmark,demoDebug,demoRelease,prodBenchmark,prodDebug,prodRelease|runtime=demoBenchmark,demoDebug,demoRelease,prodBenchmark,prodDebug,prodRelease
 scope|:app|external|androidx.compose.ui:ui-test-manifest|debugImplementation|compile=demoDebug,prodDebug|runtime=demoDebug,prodDebug
-scope|:app|external|androidx.compose.ui:ui-tooling-preview|implementation|compile=demoBenchmark,demoDebug,demoRelease,prodBenchmark,prodDebug,prodRelease|runtime=demoBenchmark,demoDebug,demoRelease,prodBenchmark,prodDebug,prodRelease
 scope|:app|external|androidx.compose.ui:ui-tooling|debugImplementation|compile=demoDebug,prodDebug|runtime=demoDebug,prodDebug
 scope|:app|external|androidx.compose.ui:ui|implementation|compile=demoBenchmark,demoDebug,demoRelease,prodBenchmark,prodDebug,prodRelease|runtime=demoBenchmark,demoDebug,demoRelease,prodBenchmark,prodDebug,prodRelease
 scope|:app|external|androidx.compose:compose-bom|implementation|compile=demoBenchmark,demoDebug,demoRelease,prodBenchmark,prodDebug,prodRelease|runtime=demoBenchmark,demoDebug,demoRelease,prodBenchmark,prodDebug,prodRelease
@@ -64,7 +62,6 @@ scope|:core:datastore|external|org.jetbrains.kotlin:kotlin-stdlib|api|compile=de
 scope|:core:designsystem|external|androidx.compose.material3:material3|implementation|compile=debug,release|runtime=debug,release
 scope|:core:designsystem|external|androidx.compose.ui:ui-graphics|implementation|compile=debug,release|runtime=debug,release
 scope|:core:designsystem|external|androidx.compose.ui:ui-test-manifest|debugImplementation|compile=debug|runtime=debug
-scope|:core:designsystem|external|androidx.compose.ui:ui-tooling-preview|implementation|compile=debug,release|runtime=debug,release
 scope|:core:designsystem|external|androidx.compose.ui:ui-tooling|debugImplementation|compile=debug|runtime=debug
 scope|:core:designsystem|external|androidx.compose.ui:ui|implementation|compile=debug,release|runtime=debug,release
 scope|:core:designsystem|external|androidx.compose:compose-bom|implementation|compile=debug,release|runtime=debug,release
@@ -109,7 +106,6 @@ scope|:domain:station|external|org.jetbrains.kotlinx:kotlinx-coroutines-core|api
 scope|:domain:station|project|:core:model|api|compile=main|runtime=main
 scope|:feature:settings|external|androidx.compose.material3:material3|implementation|compile=debug,release|runtime=debug,release
 scope|:feature:settings|external|androidx.compose.ui:ui-test-manifest|debugImplementation|compile=debug|runtime=debug
-scope|:feature:settings|external|androidx.compose.ui:ui-tooling-preview|implementation|compile=debug,release|runtime=debug,release
 scope|:feature:settings|external|androidx.compose.ui:ui-tooling|debugImplementation|compile=debug|runtime=debug
 scope|:feature:settings|external|androidx.compose.ui:ui|implementation|compile=debug,release|runtime=debug,release
 scope|:feature:settings|external|androidx.compose:compose-bom|implementation|compile=debug,release|runtime=debug,release
@@ -123,9 +119,7 @@ scope|:feature:settings|project|:core:designsystem|implementation|compile=debug,
 scope|:feature:settings|project|:core:model|implementation|compile=debug,release|runtime=debug,release
 scope|:feature:settings|project|:domain:settings|implementation|compile=debug,release|runtime=debug,release
 scope|:feature:station-list|external|androidx.compose.material3:material3|implementation|compile=debug,release|runtime=debug,release
-scope|:feature:station-list|external|androidx.compose.material:material-icons-extended|implementation|compile=debug,release|runtime=debug,release
 scope|:feature:station-list|external|androidx.compose.ui:ui-test-manifest|debugImplementation|compile=debug|runtime=debug
-scope|:feature:station-list|external|androidx.compose.ui:ui-tooling-preview|implementation|compile=debug,release|runtime=debug,release
 scope|:feature:station-list|external|androidx.compose.ui:ui-tooling|debugImplementation|compile=debug|runtime=debug
 scope|:feature:station-list|external|androidx.compose.ui:ui|implementation|compile=debug,release|runtime=debug,release
 scope|:feature:station-list|external|androidx.compose:compose-bom|implementation|compile=debug,release|runtime=debug,release
@@ -143,9 +137,7 @@ scope|:feature:station-list|project|:domain:location|implementation|compile=debu
 scope|:feature:station-list|project|:domain:settings|implementation|compile=debug,release|runtime=debug,release
 scope|:feature:station-list|project|:domain:station|implementation|compile=debug,release|runtime=debug,release
 scope|:feature:watchlist|external|androidx.compose.material3:material3|implementation|compile=debug,release|runtime=debug,release
-scope|:feature:watchlist|external|androidx.compose.material:material-icons-extended|implementation|compile=debug,release|runtime=debug,release
 scope|:feature:watchlist|external|androidx.compose.ui:ui-test-manifest|debugImplementation|compile=debug|runtime=debug
-scope|:feature:watchlist|external|androidx.compose.ui:ui-tooling-preview|implementation|compile=debug,release|runtime=debug,release
 scope|:feature:watchlist|external|androidx.compose.ui:ui-tooling|debugImplementation|compile=debug|runtime=debug
 scope|:feature:watchlist|external|androidx.compose.ui:ui|implementation|compile=debug,release|runtime=debug,release
 scope|:feature:watchlist|external|androidx.compose:compose-bom|implementation|compile=debug,release|runtime=debug,release

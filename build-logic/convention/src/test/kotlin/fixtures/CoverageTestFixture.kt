@@ -328,7 +328,6 @@ private val COVERAGE_VERSION_CATALOG =
     androidx-ui = { module = "androidx.compose.ui:ui" }
     androidx-ui-graphics = { module = "androidx.compose.ui:ui-graphics" }
     androidx-ui-tooling = { module = "androidx.compose.ui:ui-tooling" }
-    androidx-ui-tooling-preview = { module = "androidx.compose.ui:ui-tooling-preview" }
     androidx-ui-test-manifest = { module = "androidx.compose.ui:ui-test-manifest" }
     androidx-ui-test-junit4 = { module = "androidx.compose.ui:ui-test-junit4" }
     androidx-material3 = { module = "androidx.compose.material3:material3" }
