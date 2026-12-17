@@ -44,7 +44,7 @@ class ExternalMapLauncherTest {
             assertEquals(MapLaunchOutcome.Opened, result)
             assertEquals(Intent.ACTION_VIEW, startedIntent.action)
             assertEquals(case.packageName, startedIntent.`package`)
-            assertEquals(case.expectedUri, startedIntent.dataString)
+            assertEquals(case.expectedUri.replace(APP_ID, application.packageName), startedIntent.dataString)
             assertTrue(startedIntent.categories.contains(Intent.CATEGORY_BROWSABLE))
             assertHasNewTaskFlag(startedIntent)
         }
@@ -99,7 +99,7 @@ class ExternalMapLauncherTest {
         assertEquals(Intent.ACTION_VIEW, routeIntent.action)
         assertEquals("com.nhn.android.nmap", routeIntent.`package`)
         assertEquals(
-            "nmap://route/car?dlat=37.499095&dlng=127.12861&dname=%EA%B0%95%EB%82%A8%EC%A3%BC%EC%9C%A0%EC%86%8C&appname=com.gasstation.demo",
+            "nmap://route/car?dlat=37.499095&dlng=127.12861&dname=%EA%B0%95%EB%82%A8%EC%A3%BC%EC%9C%A0%EC%86%8C&appname=${application.packageName}",
             routeIntent.dataString,
         )
         assertTrue(routeIntent.categories.contains(Intent.CATEGORY_BROWSABLE))
@@ -166,6 +166,9 @@ class ExternalMapLauncherTest {
 
 private data class ProviderCase(val provider: MapProvider, val packageName: String, val expectedUri: String)
 
+// The demo and prod apps have different ids, so each test replaces this with its own.
+private const val APP_ID = "APP_ID"
+
 private val providerCases = listOf(
     ProviderCase(
         MapProvider.TMAP,
@@ -180,7 +183,7 @@ private val providerCases = listOf(
     ProviderCase(
         MapProvider.NAVER_MAP,
         "com.nhn.android.nmap",
-        "nmap://route/car?dlat=37.499095&dlng=127.12861&dname=%EA%B0%95%EB%82%A8%EC%A3%BC%EC%9C%A0%EC%86%8C&appname=com.gasstation.demo",
+        "nmap://route/car?dlat=37.499095&dlng=127.12861&dname=%EA%B0%95%EB%82%A8%EC%A3%BC%EC%9C%A0%EC%86%8C&appname=$APP_ID",
     ),
 )
 

@@ -374,6 +374,23 @@ class WatchlistScreenTest {
     }
 
     @Test
+    fun `row without a distance keeps its name and removal at normal and double font size`() {
+        val station = fiveRowState().stations.first().copy(distanceLabel = null)
+        var scale by mutableStateOf(1f)
+        composeRule.setContent {
+            CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, scale)) {
+                GasStationTheme { WatchlistRow(station, onRemove = {}, checkAge = null) }
+            }
+        }
+        for (size in listOf(1f, 2f)) {
+            composeRule.runOnIdle { scale = size }
+            composeRule.onNodeWithText(station.name, useUnmergedTree = true).assertIsDisplayed()
+            composeRule.onNodeWithTag(WATCHLIST_REMOVE_TAG_PREFIX + station.id, useUnmergedTree = true).assertIsDisplayed()
+            composeRule.onAllNodesWithText("km", substring = true, useUnmergedTree = true).assertCountEquals(0)
+        }
+    }
+
+    @Test
     fun `row tag preserves legacy watchlist card selector value`() {
         assertEquals("watchlist-card", WATCHLIST_ROW_TAG)
         assertEquals(WATCHLIST_ROW_TAG, WATCHLIST_CARD_TEST_TAG)

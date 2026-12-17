@@ -99,7 +99,7 @@ scripts/quality/run_pitest.sh --base "$(git rev-parse origin/main)"
 - 점수가 하한(location 75%, station 45%)보다 낮다. settings에는 점수 하한이 없다.
 - 패키지별로 테스트가 실행하지 않은 변이(`NO_COVERAGE`)가 기준보다 많다.
 - 기준에 있던 클래스가 컴파일됐는데도 보고서에 없다.
-- 대상 모듈이 실행되지 않았거나 시간 초과처럼 판정할 수 없는 결과가 있다.
+- 대상 모듈이 실행되지 않았거나 시간 초과처럼 판정할 수 없는 결과가 있다. `RUN_ERROR`는 PIT의 실행 프로세스가 죽은 것이다. 컴퓨터 부하나 메모리 부족이 흔한 원인이므로 여유가 있을 때 다시 실행한다.
 - 소스, 테스트, 관련 버전과 설정이 기준과 같은데 변이 결과가 다르다.
 
 결과는 `build/reports/pitest/verification.json`과 `domain/*/build/reports/pitest/`에 남는다. 테스트나 코드를 의도적으로 바꿔 기준을 갱신할 때는 실패한 이유를 먼저 설명할 수 있어야 한다.
