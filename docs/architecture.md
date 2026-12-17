@@ -156,7 +156,7 @@ flowchart LR
 
 ## UI
 
-[디자인 기준](design-assets/drive/DESIGN.md)에 맞춰 `core:designsystem`이 강조색 `#FFDC00`, 주간·야간 테마와 서체를 제공한다. 숫자에는 Manrope를, 본문에는 Pretendard를 사용한다. `DrivePrice`는 금액과 단위를 한 묶음으로 읽히게 하고, 주변 화면의 하단 선택 창과 설정 상세 화면은 `DriveChoice`를 함께 쓴다. `feature:*`가 각 화면의 상태 분기와 문구를 맡는다.
+[디자인 기준](design/DESIGN.md)에 맞춰 `core:designsystem`이 강조색 `#FFDC00`, 주간·야간 테마와 서체를 제공한다. 숫자에는 Manrope를, 본문에는 Pretendard를 사용한다. `DrivePrice`는 금액과 단위를 한 묶음으로 읽히게 하고, 주변 화면의 하단 선택 창과 설정 상세 화면은 `DriveChoice`를 함께 쓴다. `feature:*`가 각 화면의 상태 분기와 문구를 맡는다.
 
 - 주변은 현재 조건의 최저가를 49sp, 주유소별 가격을 29sp 기준으로 표시한다. 선택한 정렬은 행 순서에만 영향을 준다.
 - 관심은 저장한 주유소의 가격을 28sp 기준으로 표시한다. 좁은 화면과 큰 글자에서는 가격과 단위에 공간을 먼저 내주고 행 높이를 늘린다.

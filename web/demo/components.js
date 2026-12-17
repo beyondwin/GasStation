@@ -41,7 +41,7 @@ const fuels = ['GASOLINE','DIESEL','PREMIUM_GASOLINE','KEROSENE','LPG']
 const group = code => ['RTO','RTX','NHO'].includes(code)?'RTX':code
 function logo(code) {
   const key=group(code)
-  return `<span class="logo"><img src="../../../core/designsystem/src/main/res/drawable-nodpi/ic_${key.toLowerCase()}.png" alt="${catalog.brand[2][brands.indexOf(key)]}"></span>`
+  return `<span class="logo"><img src="../../core/designsystem/src/main/res/drawable-nodpi/ic_${key.toLowerCase()}.png" alt="${catalog.brand[2][brands.indexOf(key)]}"></span>`
 }
 const choice = (s,key) => catalog[key][2][s[key]]
 const won = n => n.toLocaleString('ko-KR')+'원'

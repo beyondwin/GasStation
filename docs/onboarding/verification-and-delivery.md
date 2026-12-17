@@ -14,7 +14,7 @@ scripts/agent/verify.sh auto
 `auto`는 기준 브랜치와의 차이, 스테이징한 파일, 작업 중인 변경, 미추적 파일을 함께 본다. `--dry-run`으로 어떤 검사가 선택됐는지 미리 확인할 수 있다.
 
 - 현재 문서를 수정했다면 `auto`에 `docs`가 포함되는지 확인한다. 이미 포함됐다면 같은 검사를 반복할 필요가 없다.
-- `docs/history/`, `docs/improvements/`, `docs/compose-metrics/`의 과거 기록만 고쳤다면 해당 파일에 `git diff --check -- <변경한 파일>`만 실행한다.
+- `docs/history/`, `docs/improvements/`의 과거 기록만 고쳤다면 해당 파일에 `git diff --check -- <변경한 파일>`만 실행한다.
 - 앱을 바꿨다면 `demo`와 `prod`에 미치는 영향을 각각 확인한다. 일반 테스트에는 실제 Opinet 호출이 필요 없다.
 
 ## 별도 확인이 필요한 변경

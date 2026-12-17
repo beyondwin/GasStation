@@ -102,7 +102,7 @@ android {
 
 // AppIconSourceContractTest compares the launcher vectors with the approved SVG.
 tasks.withType<Test>().configureEach {
-    inputs.file(rootProject.layout.projectDirectory.file("docs/design-assets/drive/assets/mark.svg"))
+    inputs.file(rootProject.layout.projectDirectory.file("web/demo/assets/mark.svg"))
         .withPropertyName("approvedAppIcon")
         .withPathSensitivity(PathSensitivity.RELATIVE)
 }

@@ -71,6 +71,7 @@ function comparisonDesk(){
       <details class="math"><summary>계산 방법 보기</summary>주유 금액은 리터당 가격에 주유량을 곱합니다. 두 곳의 추가 주행거리를 모두 입력하면 각 거리 ÷ 연비 × 해당 주유소의 리터당 가격을 원 단위로 반올림해 더합니다. 평소 경로를 벗어나지 않으면 0을 입력하세요. 시간과 통행료는 제외합니다.</details>`}
     <button class="jump" data-calc="defaults">${icon('refresh',17)} 비교와 내 차 설정 초기화</button>`
 }
+const tripCost=(km,efficiency,price)=>Math.round(km/efficiency*price)
 function calculate(){
   const result=main.querySelector('#difference')
   if(!result)return
@@ -79,7 +80,7 @@ function calculate(){
   const valid=[...main.querySelectorAll('.calc input')].every(input=>input.validity.valid)
   const withTrip=valid&&calc.extra.every(x=>x!=='')
   const totals=stops.map((item,i)=>{
-    const extra=withTrip?Math.round(Number(calc.extra[i])/calc.efficiency*item.value):0
+    const extra=withTrip?tripCost(Number(calc.extra[i]),calc.efficiency,item.value):0
     document.querySelector('#cost'+i).textContent=withTrip?`이동 연료비 ${won(extra)} · 합계 ${won(item.value*calc.litres+extra)}`:''
     return item.value*calc.litres+extra
   })

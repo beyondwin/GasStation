@@ -1,7 +1,7 @@
 # 구현 문서: 이펙티브 자바 · 클린코드 관점 코드 개선
 
 Date: 2026-06-07
-연관 스펙: [clean-code-improvements-spec.md](./clean-code-improvements-spec.md)
+연관 스펙: [clean-code-improvements-spec.md](clean-code-improvements-spec.md)
 방식: 각 항목 TDD(실패 재현 테스트 → 구현 → 그린). P1 → P3 → P2 → P4 순.
 
 ---

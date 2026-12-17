@@ -3,7 +3,7 @@
 Date: 2026-06-07
 Status: Proposed
 Scope: `core/model`, `core/network`, `data/station`, `domain/station`
-선행 작업: [clean-code-improvements-spec.md](./clean-code-improvements-spec.md) (Round 1, P1~P4 적용 완료)
+선행 작업: [clean-code-improvements-spec.md](clean-code-improvements-spec.md) (Round 1, P1~P4 적용 완료)
 
 ## 1. 배경
 

@@ -9,14 +9,14 @@ docs=$($repo_root/scripts/agent/verify.sh auto --dry-run --changed-file docs/arc
 assert_contains "$docs" "scopes: docs"
 assert_not_contains "$docs" "verifyRoborazziDebug"
 
-for changed_path in README.md docs/design-assets/drive/screens.js docs/readme-assets/drive-preview-mobile.png; do
+for changed_path in README.md web/demo/screens.js docs/design/STATES.md docs/readme-assets/drive-preview-mobile.png; do
   design=$($repo_root/scripts/agent/verify.sh auto --dry-run --changed-file "$changed_path")
   assert_contains "$design" "scopes: docs design"
   assert_contains "$design" "command: python3 -m unittest scripts.docs.tests.test_design_assets"
   assert_not_contains "$design" "command: ./gradlew"
 done
 
-icon=$($repo_root/scripts/agent/verify.sh auto --dry-run --changed-file docs/design-assets/drive/assets/mark.svg)
+icon=$($repo_root/scripts/agent/verify.sh auto --dry-run --changed-file web/demo/assets/mark.svg)
 assert_contains "$icon" "scopes: docs design app"
 assert_contains "$icon" ":app:testDemoDebugUnitTest"
 

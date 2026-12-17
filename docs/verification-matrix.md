@@ -14,7 +14,7 @@
 
 ### 1. 이력 문구만 수정한 경우
 
-`docs/history/`, `docs/improvements/`, `docs/compose-metrics/`에 있는 과거 기록의 문구만 고쳤다면 해당 파일의 변경 내역을 확인한다.
+`docs/history/`, `docs/improvements/`에 있는 과거 기록의 문구만 고쳤다면 해당 파일의 변경 내역을 확인한다.
 
 ```bash
 git diff --check -- <changed files>
@@ -256,11 +256,11 @@ API 30과 37 에뮬레이터에서 앱을 완전히 종료한 뒤 애니메이�
 
 1. `ic_splash_foreground`에 `ic_brand_drop`과 같은 화살표 모양의 물방울과 한글 로고가 보이는지 확인한다. API 37에서도 정적 이미지를 사용한다.
 2. 기본 배율에서는 180ms 동안 시작 화면이 사라지고, 애니메이션을 끄면 잔상 없이 바로 사라져야 한다.
-3. [API 24](design-assets/drive/evidence/platform/legacy.webp)와 [API 30·37](design-assets/drive/evidence/platform/launcher.webp)의 런처에서 아이콘이 중앙에 있는지, 단색 테마에서도 화살표가 잘리지 않는지 확인한다.
+3. [API 24](design/images/launcher-api24.webp)와 [API 30·37](design/images/launcher-api30-37.webp)의 런처에서 아이콘이 중앙에 있는지, 단색 테마에서도 화살표가 잘리지 않는지 확인한다.
 
 녹화 파일은 `app/build/reports/app-icon-refinement/app-icon-api{30,37}-scale{0,1}.mp4`에 둔다. 같은 이름의 모아보기 이미지와 연속 캡처, `launcher-api30.png`, `launcher-api37.png`, `launcher-api37-themed-home.png`도 함께 보관한다.
 
-시작 시간은 API 37 에뮬레이터를 한 번 부팅한 상태에서 변경 전후를 각각 10회 측정한다. `startupToFirstContent`의 첫 표시와 전체 표시 중앙값 중 하나라도 10% 넘게 느려지면 실패다. [이번 디자인 변경의 측정 결과](design-assets/drive/PROGRESS.md)와 [실기기 측정값](performance.md)은 구분한다.
+시작 시간은 API 37 에뮬레이터를 한 번 부팅한 상태에서 변경 전후를 각각 10회 측정한다. `startupToFirstContent`의 첫 표시와 전체 표시 중앙값 중 하나라도 10% 넘게 느려지면 실패다. [이번 디자인 변경의 측정 결과](history/drive/PROGRESS.md)와 [실기기 측정값](performance.md)은 구분한다.
 
 2026년 7월 28일 이전 아이콘을 비교했을 때 첫 표시는 529.93ms에서 432.01ms, 전체 표시는 721.12ms에서 595.50ms로 줄었다. 같은 부팅 환경에서 얻은 `/tmp/gasstation-app-icon-before.json`과 `/tmp/gasstation-app-icon-after.json`만 판정에 썼다. 호스트 부하와 부팅 환경이 달랐던 첫 측정은 진단용으로만 남겼다.
 
@@ -319,7 +319,7 @@ DataStore가 저장값을 처음 읽기 전에 검색이 시작되지 않는지 
   --warning-mode fail
 ```
 
-연결된 기기나 에뮬레이터에서 아래 테스트를 실행한다. 처음 들어오면 [앱의 위치 안내](design-assets/drive/evidence/walkthrough/02.webp)가 보이고 요청 버튼을 눌러야 [Android 권한 창](design-assets/drive/evidence/walkthrough/03.webp)이 열린다. 거부하면 안내가 남고 허용하면 데모 목록이 보인다. 테스트는 Compose와 UI Automator를 함께 쓰며, Android Test Orchestrator가 각 실행 전에 앱 데이터를 지운다.
+연결된 기기나 에뮬레이터에서 아래 테스트를 실행한다. 처음 들어오면 [앱의 위치 안내](../web/demo/evidence/current/permission.webp)가 보이고 요청 버튼을 눌러야 [Android 권한 창](design/images/permission-dialog.webp)이 열린다. 거부하면 안내가 남고 허용하면 데모 목록이 보인다. 테스트는 Compose와 UI Automator를 함께 쓰며, Android Test Orchestrator가 각 실행 전에 앱 데이터를 지운다.
 
 ```bash
 ANDROID_SERIAL=<connected-serial> ./gradlew :app:connectedDemoDebugAndroidTest \

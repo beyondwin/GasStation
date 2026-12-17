@@ -39,7 +39,7 @@ Android Lint는 경고가 하나라도 있으면 빌드를 중단한다. CI는 �
 
 ## 화면 비교
 
-[화면 44종 대조표](design-assets/drive/EVIDENCE.md#승인-당시-44종)의 각 상태에 Compose 테스트 이름 또는 기기 재현 절차를 연결하고 비교 이미지와 결과를 남긴다. Roborazzi는 일반 단위 테스트와 따로 실행한다. `core:designsystem`과 세 화면 모듈의 Android 렌더링 결과를 기준 이미지로 쓴다. 시안의 브라우저 이미지는 나란히 비교할 때만 쓴다. [상태별 재현 기록](design-assets/drive/EVIDENCE.md)에서 기기 캡처와 테스트 이미지를 구분한다. [조작 기록](https://gasstation-demo.vercel.app/reports)은 같은 상태의 전후 장면과 시스템 화면도 포함하므로 사진 수와 상태 수를 따로 센다. [오프라인 자료 검사](../scripts/docs/tests/test_design_assets.py)는 현재 20장과 이전 96장을 구분하고 웹의 반경·유종별 주유소 ID와 가격을 Android 데모 데이터와 대조한다.
+[화면 상태 44종](design/STATES.md)의 각 상태에 Compose 테스트 이름 또는 기기 재현 절차를 연결하고 비교 이미지와 결과를 남긴다. Roborazzi는 일반 단위 테스트와 따로 실행한다. `core:designsystem`과 세 화면 모듈의 Android 렌더링 결과를 기준 이미지로 쓴다. 시안의 브라우저 이미지는 나란히 비교할 때만 쓴다. [조작 기록](https://gasstation-demo.vercel.app/reports)은 같은 상태의 전후 장면과 시스템 화면도 포함하므로 사진 수와 상태 수를 따로 센다. [오프라인 자료 검사](../scripts/docs/tests/test_design_assets.py)는 웹 데모의 화면 20장과 링크, 상태 44종의 테스트 함수를 확인하고 웹의 반경·유종별 주유소 ID와 가격을 Android 데모 데이터와 대조한다.
 
 - 360×800dp와 390×844dp에서 주간·야간, 글자 100%·200%를 대조한다. 기본 글자의 360×800dp에서는 관심 다섯 행이 하단 탐색 위에 보여야 한다.
 - 320dp에서는 마지막 선택지까지 이동하고 430dp에서는 긴 주유소 이름과 여백을 확인한다. 한국어·영어의 가격과 단위, 48dp 터치 영역, TalkBack에서 행과 북마크의 독립된 동작 및 선택 창을 닫은 뒤 초점 복귀를 확인한다.
@@ -51,7 +51,7 @@ Android Lint는 경고가 하나라도 있으면 빌드를 중단한다. CI는 �
 
 ### `demo`
 
-데모 데이터를 초기화하면 주변 목록은 거리순이고 관심 목록은 비어 있다. 가격순과 관심 다섯 곳으로 시작하는 시안과 비교할 때는 앱에서 정렬을 바꾸고 가격순 1·2·3·5·6번째 주유소를 차례로 저장해 조건을 맞춘다. [촬영 예시](design-assets/drive/evidence/current/watch.webp)의 휘발유 평균은 1,982원이다.
+데모 데이터를 초기화하면 주변 목록은 거리순이고 관심 목록은 비어 있다. 가격순과 관심 다섯 곳으로 시작하는 시안과 비교할 때는 앱에서 정렬을 바꾸고 가격순 1·2·3·5·6번째 주유소를 차례로 저장해 조건을 맞춘다. [촬영 예시](../web/demo/evidence/current/watch.webp)의 휘발유 평균은 1,982원이다.
 
 권한 허용 뒤 고정 좌표에서 `station-list-watch-toggle` → `bottom-nav-watchlist` → `watchlist-card`로 저장 결과를 확인한다. 설정의 유종이 관심 가격에 반영되고 주변 목록의 주유소를 누르면 선택한 지도 앱에 목적지가 전달되는지 본다.
 
