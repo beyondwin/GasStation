@@ -16,7 +16,6 @@ data class GasStationTypography(
     val sectionTitle: TextStyle,
     val cardTitle: TextStyle,
     val priceHero: TextStyle,
-    val compactPriceHero: TextStyle,
     val metricValue: TextStyle,
     val body: TextStyle,
     val meta: TextStyle,
@@ -30,12 +29,6 @@ data class GasStationSpacing(val space4: Dp, val space8: Dp, val space12: Dp, va
 
 @Immutable
 data class GasStationCorner(val small: Dp, val medium: Dp, val large: Dp)
-
-@Immutable
-data class GasStationStroke(val default: Dp, val emphasis: Dp)
-
-@Immutable
-data class GasStationIconSize(val topBarAction: Dp, val trailingAction: Dp, val status: Dp)
 
 internal val DefaultFontFamily = FontFamily(
     Font(R.font.pretendard_regular),
@@ -74,14 +67,6 @@ internal val DefaultGasStationTypography = GasStationTypography(
         fontWeight = FontWeight.ExtraBold,
         fontSize = 29.sp,
         lineHeight = 36.sp,
-        letterSpacing = (-0.9).sp,
-        fontFeatureSettings = "tnum",
-    ),
-    compactPriceHero = TextStyle(
-        fontFamily = NumberFontFamily,
-        fontWeight = FontWeight.ExtraBold,
-        fontSize = 28.sp,
-        lineHeight = 35.sp,
         letterSpacing = (-0.9).sp,
         fontFeatureSettings = "tnum",
     ),
@@ -142,17 +127,6 @@ internal val DefaultGasStationCorner = GasStationCorner(
     small = 12.dp,
     medium = 18.dp,
     large = 20.dp,
-)
-
-internal val DefaultGasStationStroke = GasStationStroke(
-    default = 2.dp,
-    emphasis = 3.dp,
-)
-
-internal val DefaultGasStationIconSize = GasStationIconSize(
-    topBarAction = 24.dp,
-    trailingAction = 20.dp,
-    status = 16.dp,
 )
 
 internal val DefaultMaterialTypography = Typography(

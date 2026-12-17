@@ -5,7 +5,7 @@ import com.gasstation.core.designsystem.ColorBlack
 import com.gasstation.core.designsystem.ColorSupportError
 import com.gasstation.core.designsystem.ColorSupportInfo
 import com.gasstation.core.designsystem.ColorSupportSuccess
-import com.gasstation.core.designsystem.ColorWhite
+import com.gasstation.core.designsystem.ColorSurface
 import com.gasstation.core.designsystem.ColorYellow
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
@@ -52,7 +52,7 @@ class ChromeContractsTest {
         assertEquals(ColorBlack, visuals.getValue(GasStationStatusTone.Warning).symbolContainerColor)
         assertEquals(ColorSupportError, visuals.getValue(GasStationStatusTone.Error).symbolContainerColor)
         assertEquals(ColorYellow, visuals.getValue(GasStationStatusTone.Warning).symbolContentColor)
-        assertEquals(ColorWhite, visuals.getValue(GasStationStatusTone.Error).symbolContentColor)
+        assertEquals(ColorSurface, visuals.getValue(GasStationStatusTone.Error).symbolContentColor)
     }
 
     @Test

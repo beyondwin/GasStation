@@ -40,13 +40,5 @@ class GasStationThemeSurfaceTest {
             "Expected GasStationTheme to expose corner tokens.",
             methodNames.contains("getCorner"),
         )
-        assertTrue(
-            "Expected GasStationTheme to expose stroke tokens.",
-            methodNames.contains("getStroke"),
-        )
-        assertTrue(
-            "Expected GasStationTheme to expose icon size tokens.",
-            methodNames.contains("getIconSize"),
-        )
     }
 }

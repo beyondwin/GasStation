@@ -32,7 +32,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.gasstation.core.designsystem.ColorGray2
+import com.gasstation.core.designsystem.ColorNeutralMuted
 import com.gasstation.core.designsystem.ColorSupportError
 import com.gasstation.core.designsystem.ColorSupportInfo
 import com.gasstation.core.designsystem.ColorSupportInfoOnDark
@@ -234,5 +234,5 @@ private fun WatchToggleButton(name: String, watched: Boolean, onClick: () -> Uni
 internal fun PriceDeltaTone.toColor(): Color = when (this) {
     PriceDeltaTone.Rise -> ColorSupportError
     PriceDeltaTone.Fall -> ColorSupportInfo
-    PriceDeltaTone.Neutral -> ColorGray2
+    PriceDeltaTone.Neutral -> ColorNeutralMuted
 }

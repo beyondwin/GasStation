@@ -29,11 +29,11 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.unit.dp
 import com.gasstation.core.designsystem.ColorBlack
-import com.gasstation.core.designsystem.ColorGray2
+import com.gasstation.core.designsystem.ColorNeutralMuted
 import com.gasstation.core.designsystem.ColorSupportError
 import com.gasstation.core.designsystem.ColorSupportInfo
 import com.gasstation.core.designsystem.ColorSupportSuccess
-import com.gasstation.core.designsystem.ColorWhite
+import com.gasstation.core.designsystem.ColorSurface
 import com.gasstation.core.designsystem.ColorYellow
 import com.gasstation.core.designsystem.GasStationTheme
 
@@ -233,20 +233,20 @@ enum class GasStationStatusTone {
 
 internal fun GasStationStatusTone.visual(): StatusBannerToneVisual = when (this) {
     GasStationStatusTone.Neutral -> StatusBannerToneVisual(
-        symbolContainerColor = ColorGray2,
-        symbolContentColor = ColorWhite,
+        symbolContainerColor = ColorNeutralMuted,
+        symbolContentColor = ColorSurface,
         symbolMark = StatusBannerSymbolMark.Bar,
     )
 
     GasStationStatusTone.Info -> StatusBannerToneVisual(
         symbolContainerColor = ColorSupportInfo,
-        symbolContentColor = ColorWhite,
+        symbolContentColor = ColorSurface,
         symbolMark = StatusBannerSymbolMark.Dot,
     )
 
     GasStationStatusTone.Success -> StatusBannerToneVisual(
         symbolContainerColor = ColorSupportSuccess,
-        symbolContentColor = ColorWhite,
+        symbolContentColor = ColorSurface,
         symbolMark = StatusBannerSymbolMark.Check,
     )
 
@@ -258,7 +258,7 @@ internal fun GasStationStatusTone.visual(): StatusBannerToneVisual = when (this)
 
     GasStationStatusTone.Error -> StatusBannerToneVisual(
         symbolContainerColor = ColorSupportError,
-        symbolContentColor = ColorWhite,
+        symbolContentColor = ColorSurface,
         symbolMark = StatusBannerSymbolMark.Cross,
     )
 }
