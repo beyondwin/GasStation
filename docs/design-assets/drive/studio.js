@@ -1,43 +1,17 @@
 const main=document.querySelector('#main'), header=document.querySelector('#header')
-const space=['intro','gallery','system','brand','try','compare']
+const space=['intro','gallery','system','brand','try','engineering','calculator']
 const params=new URLSearchParams(location.search)
 let dark=params.has('night'),large=false,filter=0,narrow=false
 let active='near',state=scene(),timer,refreshTimer,scrollTop=0,lastPage
-const route=()=>location.hash.slice(1).split('/')
+const route=()=>location.hash.slice(1).split('?')[0].split('/')
 const page=()=>space.includes(route()[0])?route()[0]:'intro'
-const navItems=[['intro','앱 소개'],['gallery','화면 모음'],['system','컴포넌트'],['brand','브랜드']]
 const startLink=`<a class="action" href="#try/near">${icon('play',16,true)} 직접 써보기</a>`
 const goLabel=(name,link)=>`<a class="jump" href="#${link}">${name}${icon('arrow',19)}</a>`
 function themeSwitch(){
   return `<button class="switch" data-do="theme" aria-pressed="${dark}" title="라이트·다크 전환">${icon(dark?'moon':'sun',19)}${dark?'다크':'라이트'}</button>`
 }
-function topbar(){
-  return `<a class="brandLink" href="#intro">${wordmark}</a>
-    <nav aria-label="시안 목차">${navItems.map(([k,l])=>`<a ${page()===k?'aria-current="page"':''} href="#${k}">${l}</a>`).join('')}</nav>
-    ${page()==='intro'?'':startLink}`
-}
 function device(id,night=false){
-  return `<div class="frame" inert>${screen(scene(id),night)}</div>`
-}
-function cover(){
-  return `<div class="cover">
-    <svg class="road" viewBox="0 0 1440 950" preserveAspectRatio="none" aria-hidden="true">
-      <g stroke-width="260"><path id="curve" d="M280 1140C285 743 1264 957 1572 314"/></g>
-      <use href="#curve" stroke="#fff" stroke-width="5" stroke-dasharray="50 38"/>
-    </svg>
-    <div class="spread">
-      <div class="pitch">
-        <h1>한눈에 가격,<br>한 번에 길찾기.</h1>
-        <p>주변 최저가와 거리를 비교하고,<br>내가 넣을 주유량으로 차액을 확인하세요.</p>
-        <div class="buttons">${startLink}<a class="jump" href="reports/index.html">Android 데모 화면${icon('arrow',19)}</a></div>
-      </div>
-      <div class="pair">
-        <a href="#try/near" aria-label="주변 주유소 시안 체험">${device('near')}</a>
-        <a href="#try/watch/night" aria-label="다크 모드 관심 주유소 시안 체험">${device('watch',true)}</a>
-      </div>
-    </div>
-    <div class="coverFoot"><a href="#compare">기존 화면 비교 ↗</a><span>강남역 데모 데이터 · 2026. 4. 18.</span></div>
-  </div>`
+  return `<div class="frame" inert>${screen({...scene(id),preview:true},night)}</div>`
 }
 const heading=(title,sub,actions='')=>`<div class="heading"><div><h1>${title}</h1><p>${sub}</p></div>${actions}</div>`
 function thumb(id,night=dark){
@@ -74,43 +48,8 @@ function note(s){
 function scenarios(){
   return groups.map(([name,items])=>`<optgroup label="${name}">${Object.keys(items).map(id=>`<option value="${id}" ${id===active?'selected':''}>${titles[id]}</option>`).join('')}</optgroup>`).join('')
 }
-function lab(){
-  return `<div class="lab">
-    <aside class="tools"><a class="exit" href="#gallery" aria-label="체험 닫기">${icon("back",20)}</a><h1>시안 체험</h1>
-    <div class="choose"><select aria-label="화면과 상태 선택" id="selector">${scenarios()}</select></div>
-    <div class="toolRow">${themeSwitch()}<button class="switch" data-do="large" aria-label="글자 크기 전환" aria-pressed="${large}">가 ${large?'200':'100'}%</button>
-    <button class="switch widthBtn" data-do="width" aria-label="화면 크기 전환" aria-pressed="${narrow}">${narrow?'360':'390'}dp</button></div>
-    <p class="note">${note(state)}</p>
-    <div class="tips"><div>${icon('route',19)}주유소 행을 눌러 길찾기</div><div>${icon('save',19)}북마크로 관심 저장과 해제</div><div>${icon('sort',19)}거리순과 가격순 전환</div></div>
-    <small>위치와 길찾기는 예시입니다. 새로고침하면 초기화됩니다.</small>
-    <button class="reset" data-do="reset">${icon('refresh',16)}처음부터 다시 보기</button></aside>
-    <div class="labstage"><div class="frame live ${narrow?'narrow':''}">${screen(state,dark,large)}</div></div>
-    <div class="rail">${groups.map(([g,items])=>`<details ${items[active]?'open':''}><summary>${g}${icon('down',16)}</summary>
-    ${Object.entries(items).map(([k,v])=>`<button data-do="state:${k}" ${k===active?'aria-current="page"':''}>${v}</button>`).join('')}</details>`).join('')}</div>
-    </div>`
-}
-const originals=['populated','watchlist-five-rows','settings-overview']
-const changes=[
-  ['가격이 가장 먼저 보이게','위치와 최저가를 모으고 유종은 위에 한 번만 표시합니다.'],
-  ['저장한 곳을 같은 자리에서 비교','가격과 거리를 나란히 보고 가격순으로 정렬할 수 있어요.'],
-  ['설정은 현재 값부터','현재 값은 오른쪽에, 설명은 상세 화면에 표시합니다.']
-]
-let comparison=0
-function compare(){
-  const id=tabs[comparison][0]
-  return `<section class="wrap comparison">
-    <div><h1>기존 화면 비교</h1>
-      <div class="filterbar">${tabs.map(([key,label],i)=>`<button data-do="compare:${i}" aria-pressed="${comparison===i}">${label}</button>`).join('')}</div>
-      <h2>${changes[comparison][0]}</h2><p>${changes[comparison][1]}</p>
-      <small>이전 테스트 화면과 예시 데이터가 다릅니다.</small>
-      ${goLabel('새 화면 체험','try/'+id)}
-    </div>
-    <figure><div class="mini"><img alt="기존 ${titles[id]}" src="originals/${originals[comparison]}.png"></div><figcaption>기존</figcaption></figure>
-    <figure><div class="mini">${device(id)}</div><figcaption>현재</figcaption></figure>
-  </section>`
-}
 function specimens() {
-  const s=scene(),rows=query(s),watch=query(s,true)
+  const s=scene('watch'),rows=query(s),watch=query(s,true)
   return [
     ['주변 주유소','행을 누르면 길찾기, 북마크를 누르면 관심에 저장합니다.',`<div class="sunlit">${bar(`<span class="location">${icon('pin',22,true)}강남역 2번 출구</span>`,icon('refresh',22))}${summary(s,rows)}</div><div class="paper">${filters(s)}<div class="sortbar"><b>주변 36곳</b><button>${icon('sort',16)}가격순</button></div><div class="rows">${rows.slice(0,2).map(i=>stationRow(i,s)).join('')}</div></div>`,'near'],
     ['관심 주유소','선택한 유종의 가격이 없어도 저장한 곳은 남아요.',bar('관심 주유소')+`<div class="rows">${stationRow(watch[1],s,true)}${stationRow({...watch[2],value:null},s,true)}</div>`,'missing'],
@@ -147,7 +86,7 @@ function brand(){
     ${goLabel('컴포넌트 보기','system')}</section>`
 }
 function fit(){
-  document.querySelectorAll('.mini,.pair>a,.labstage').forEach(el=>{
+  document.querySelectorAll('.mini,.handset,.storyPhone,.labstage').forEach(el=>{
     const frame=el.querySelector('.frame')
     if(!frame)return
     const ratio=Math.min(el.clientWidth/frame.offsetWidth,el.clientHeight/frame.offsetHeight)
@@ -157,33 +96,50 @@ function fit(){
 function loadCase(id){
   clearTimeout(timer)
   clearTimeout(refreshTimer)
-  active=titles[id]?id:'near'
+  active=Object.hasOwn(titles,id)?id:'near'
   state=scene(active)
   scrollTop=0
 }
 function render(resetScroll=true){
   const section=page()
-  if(lastPage==='try'&&section!=='try'){clearTimeout(timer);clearTimeout(refreshTimer)}
+  storyObserver?.disconnect()
+  storyIndex=-1
+  if(lastPage!==section){clearTimeout(timer);clearTimeout(refreshTimer)}
+  if(panel.open)panel.close()
   lastPage=section
   document.body.className=section
   header.innerHTML=topbar()
-  main.innerHTML=({intro:cover,gallery,try:lab,system,brand,compare})[section]()
+  main.innerHTML=(designPages.some(([id])=>id===section)?designMenu():'')+
+    ({intro:cover,gallery,try:lab,system,brand,engineering,calculator})[section]()
+  document.title=(main.querySelector('h1')?.innerText.replaceAll('\n',' ')||'앱 소개')+' · 주유주유소'
+  if(section==='intro')startStory()
+  if(section==='calculator')initCalculator()
   fit()
   if(resetScroll)window.scrollTo(0,0)
   main.querySelector('.live .scroller')?.scrollTo(0,scrollTop)
-  if(section==='try' && !resetScroll)syncControls()
+  if(section==='try'){
+    syncControls()
+    syncExperience()
+  }
   const rail=main.querySelector('.rail')
   const current=rail?.querySelector('[aria-current]')
   if(current)rail.scrollTop=current.getBoundingClientRect().top-rail.getBoundingClientRect().top-80
 }
 function navigate(){
-  const [,id,theme]=route()
-  if(page()==='try'){
-    loadCase(id)
-    if(theme)dark=theme==='night'
-    if(!theme) syncTheme()
+  const section=page()
+  if(section==='try'){
+    if(lastPage&&lastPage!=='try')returnTo='#'+lastPage
+    restoreExperience()
+  }else if(section==='intro'){
+    loadCase('near')
+    if(remember)applyPreferences(state,new URLSearchParams(readLocal(prefKey)))
+    dark=false
+    large=false
+    narrow=false
   }
   render()
+  const focusTarget=main.querySelector('.live .sheet button')||main
+  focusTarget.focus({preventScroll:true})
 }
 function update(reset=false){
   const el=document.querySelector('.live')
@@ -192,15 +148,18 @@ function update(reset=false){
   scrollTop=reset?0:el.querySelector('.scroller').scrollTop
   el.innerHTML=screen(state,dark,large)
   el.querySelector('.scroller').scrollTop=scrollTop
-  document.querySelector('.note').textContent=note(state)
-  syncControls()
+  if(page()==='try'){
+    document.querySelector('.note').textContent=note(state)
+    syncControls()
+  }
+  syncExperience(true)
   if(state.sheet){
-    el.querySelector('.tabs').inert=true
+    el.querySelector('.tabs')?.setAttribute('inert','')
     el.querySelector('.sheet button')?.focus({preventScroll:true})
   }else if(old)el.querySelector('[data-do="'+old+'"]')?.focus({preventScroll:true})
 }
 function syncControls(){
-  const id=state.sheet?state.sheet+'Menu':state.detail||state.case
+  const id=screenId(state)
   if(!titles[id])return
   document.querySelector('#selector').value=id
   document.querySelectorAll('.rail button').forEach(button=>{
@@ -209,9 +168,6 @@ function syncControls(){
       button.closest('details').open=true
     }else button.removeAttribute('aria-current')
   })
-}
-function syncTheme(){
-  if(page()==='try')history.replaceState(null,'','#try/'+active+'/'+(dark?'night':'day'))
 }
 function switchCase(id){
   const target='#try/'+id+'/'+(dark?'night':'day')
@@ -226,7 +182,7 @@ function message(text){
 function tab(key){
   clearTimeout(refreshTimer)
   if(state.tab==='near'&&!state.located)state.blocker=state.case
-  if(state.tab==='near'&&key!=='near')state.litres=40
+  if(page()==='try'&&state.tab==='near'&&key!=='near')state.litres=40
   state.tab=key
   state.case=key==='near'&&!state.located?state.blocker:key
   state.detail=''
@@ -236,14 +192,42 @@ function tab(key){
 }
 function interact(cmd,key,value){
   const s=state
-  if(cmd==='noop')return
-  if(s.case==='saving'&&!['theme','large','width','reset','state'].includes(cmd))return
+  if(cmd==='noop'||cmd==='fill')return
+  if(cmd==='closePanel'){panel.close();return}
+  if(cmd==='tools'){
+    const tools=document.querySelector('.tools')
+    const open=tools.classList.toggle('expanded')
+    document.querySelector('[data-do="tools"]').setAttribute('aria-expanded',open)
+    document.querySelector('.labstage').inert=open
+    if(open)tools.querySelector('select').focus()
+    else document.querySelector('[data-do="tools"]').focus()
+    return
+  }
+  if(cmd==='share'){copyAddress();return}
+  if(cmd==='storyLitres'){setStoryVolume(Number(key));return}
+  if(cmd==='storySort'){
+    if(storyIndex!==0)showStep(0)
+    showStep(0,true)
+    return
+  }
+  if(cmd==='explore'){document.querySelector('.story').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});return}
+  if(cmd==='litres'){
+    if(s.case==='saving')return
+    s.sheet=''
+    s.litres=Number(key)
+    if(s.tab!=='near')tab('near')
+    else update(true)
+    return
+  }
+  if(['try','intro'].includes(page())&&s.case==='saving'&&!['theme','large','width','reset','state'].includes(cmd))return
   if(['theme','large','width'].includes(cmd)){
     scrollTop=document.querySelector('.live .scroller')?.scrollTop||0
-    if(cmd==='theme'){dark=!dark;syncTheme()}
+    if(cmd==='theme')dark=!dark
     if(cmd==='large')large=!large
     if(cmd==='width')narrow=!narrow
+    const expanded=document.querySelector('.tools.expanded')
     render(false)
+    if(expanded)interact('tools')
     document.querySelector('[data-do="'+cmd+'"]')?.focus({preventScroll:true})
     return
   }
@@ -253,10 +237,16 @@ function interact(cmd,key,value){
   s.undo=null
   s.message=''
   switch(cmd){
-    case 'group':filter=Number(key);render(false);break
-    case 'compare':comparison=Number(key);render(false);break
+    case 'group':
+      filter=Number(key)
+      render(false)
+      document.querySelector('.filterbar [aria-pressed=true]').focus({preventScroll:true})
+      break
     case 'state':switchCase(key);break
-    case 'reset':large=false;narrow=false;dark=false;switchCase('near');break
+    case 'reset':
+      remember=false
+      writeLocal(prefKey,null)
+      large=false;narrow=false;dark=false;switchCase('near');break
     case 'dismiss':{
       const sheet=s.sheet
       s.sheet=''
@@ -305,7 +295,7 @@ function interact(cmd,key,value){
       if(!row)break
       const filters=list.querySelector('.quickFilters')
       const top=getComputedStyle(filters).position==='sticky'?filters.offsetHeight:0
-      list.scrollTop+=row.getBoundingClientRect().top-list.getBoundingClientRect().top-top
+      list.scrollTop+=(row.getBoundingClientRect().top-list.getBoundingClientRect().top)/(list.getBoundingClientRect().width/list.offsetWidth)-top
       row.focus({preventScroll:true})
       break
     }
@@ -325,7 +315,7 @@ function interact(cmd,key,value){
       message(saved?'관심에서 해제했어요':'관심에 저장했어요')
       break
     }
-    case 'go':message(key.startsWith('DEMO-')?'예시 주유소는 길찾기를 지원하지 않아요':'길찾기 예시 · '+choice(s,'map')+'에서 '+seed[key].name+' 목적지 열기');break
+    case 'go':update();openRoute(key,s);break
   }
 }
 document.addEventListener('click',e=>{
@@ -336,7 +326,8 @@ document.addEventListener('click',e=>{
 })
 document.addEventListener('change',e=>{if(e.target.id==='selector')switchCase(e.target.value)})
 document.addEventListener('keydown',e=>{
-  if(page()!=='try')return
+  if(panel.open||!['try','intro'].includes(page()))return
+  if(e.key==='Escape'&&document.querySelector('.tools.expanded')){interact('tools');return}
   if(e.key==='Tab'&&state.sheet&&document.activeElement.closest('.sheet')){
     const buttons=document.querySelectorAll('.sheet button')
     const first=buttons[0],last=buttons[buttons.length-1]
@@ -347,18 +338,24 @@ document.addEventListener('keydown',e=>{
   if(state.sheet||state.message)interact('dismiss')
   else if(state.detail)interact('back')
   else if(state.tab!=='near')interact('tab','near')
-  else location.hash='gallery'
+  else if(page()==='try')location.hash=returnTo
 })
 let touch
 document.addEventListener('touchstart',e=>{
-  const el=e.target.closest('.live .near .scroller')
+  const el=e.target.closest('.try .live .near .scroller')
   touch=el&&!el.scrollTop&&el.querySelector('.sunlit')?e.touches[0].clientY:null
 },{passive:true})
 document.addEventListener('touchend',e=>{
   if(touch!=null&&e.changedTouches[0].clientY-touch>82)interact('refresh')
   touch=null
 },{passive:true})
-window.addEventListener('resize',fit)
+matchMedia('(max-width:760px)').addEventListener('change',()=>{
+  if(page()==='intro')observeSteps()
+})
+window.addEventListener('resize',()=>{
+  if(innerWidth>760&&document.querySelector('.tools.expanded'))interact('tools')
+  fit()
+})
 window.addEventListener('hashchange',navigate)
 navigate()
 document.fonts.ready.then(fit)

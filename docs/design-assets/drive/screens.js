@@ -24,7 +24,8 @@ function scene(id='near') {
   if(['saving','saveFail'].includes(id))s.detail='fuel'
   if(id==='saving')s.fuel=1
   if(id.endsWith('Menu'))s.sheet=id.slice(0,-4)
-  if(id==='noSaved')s.saved=[]
+  if(['near','distance','prefs'].includes(id))s.saved=[]
+  if(id==='near'||id==='prefs')s.sort=0
   if(id==='missing')s.fuel=1
   if(id==='single'||id==='noPrice')s.fuel=4
   if(id==='distance')s.sort=0
@@ -98,13 +99,14 @@ function nearby(s) {
     <div class="quickFilters">${filters(s)}</div>
     ${alerts[s.case]?alertLine(s.case):''}
     ${items.length?`<div class="sortbar"><b>주변 ${items.length}곳</b><button data-do="sort" aria-label="${choice(s,'sort')} · ${s.sort?'거리':'가격'}순으로 전환">${icon('sort',16)}${choice(s,'sort')}</button></div>
-      <div class="rows">${items.map(i=>stationRow(i,s)).join('')}</div>`:guide('empty')}
+      <div class="rows">${(s.preview?items.slice(0,6):items).map(i=>stationRow(i,s)).join('')}</div>`:guide('empty')}
   </div>`
 }
 function watchlist(s) {
   const items=query(s,true)
   const avg=average(items)
   const priced=items.filter(i=>i.value!=null).length
+  const old=items.filter(i=>i.value&&demoAge(i.id)).length
   const head=bar(`관심 주유소 <span class="count">${items.length}</span>`,
     items.length>1?`<button class="watchSort" data-do="watchSort" aria-label="${s.watchPrice?'가격순 · 저장순':'저장순 · 가격순'}으로 전환">${icon('sort',16)}${s.watchPrice?'가격순':'저장순'}</button>`:'')
   if(s.case==='watchLoad')return bar('관심 주유소')+loading('관심 주유소를 불러오고 있어요')
@@ -113,7 +115,7 @@ function watchlist(s) {
   return head+`<section class="watchSummary">
     <div><strong>${choice(s,'fuel')} 평균</strong>
     ${avg?price(avg,'원/L'):'<b>가격 정보 없음</b>'}
-    <span class="coverage">${priced ? (priced===items.length?'':items.length+'곳 중 ')+priced+'곳 기준 · ':''}데모 가격</span></div>${art('bookmark')}
+    <span class="coverage">${priced ? (priced===items.length?'':items.length+'곳 중 ')+priced+'곳 기준 · 데모 2분 전':'데모 가격'}${old?' · 이전 가격 '+old+'곳':''}</span></div>${art('bookmark')}
     </section><div class="rows">${items.map(i=>stationRow(i,s,true)).join('')}</div>`
 }
 function preference(s,key){

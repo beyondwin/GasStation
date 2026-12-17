@@ -1,6 +1,6 @@
 # 화면 폭과 글자 크기별 대조
 
-[변경 전후 6쌍과 승인 당시 44종](https://gasstation-demo.vercel.app/reports/compare.html) · [검증 일지](PROGRESS.md) · [디자인 기준](DESIGN.md)
+[변경 전후 6쌍과 승인 당시 44종](reports/compare.html) · [검증 일지](PROGRESS.md) · [디자인 기준](DESIGN.md)
 
 ## 2026년 12월 13일 · Android 17
 

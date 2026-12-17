@@ -1,0 +1,96 @@
+.wrap.calc{max-width:1210px;padding-block:48px 100px}
+.calc h1{font-size:clamp(34px,4.1vw,61px)}
+.calc>p{margin:15px 0 30px;max-width:none;font-size:17px;color:#515760}
+.calc nav,.carControls,.routeChoices,.routeChoices label,.stationCost,.pairCalc article p,.trendControls,.chart>div,.widget>div,#workbench form,#receipts>div{display:flex;align-items:center}
+.calc nav{gap:30px;border-bottom:1px solid #d7dbe0}
+.calc nav button{padding:12px 0;font-size:18px;font-weight:680;color:#565e68;border-bottom:4px solid transparent}
+.calc nav [aria-pressed=true]{color:var(--ink);border-color:#f1c900}
+#workbench{margin-top:32px}
+#workbench label{display:flex;flex-direction:column;gap:7px;min-width:0;font-weight:640;font-size:15px}
+#workbench select,#workbench input,.copied input{width:100%;min-height:48px;min-width:0;max-width:100%;border-radius:12px;border:1px solid #c9ced5;background:white;color:var(--ink);padding:9px 12px;font:620 16px var(--num);letter-spacing:-.02em;text-overflow:ellipsis;caret-color:#815600}
+#workbench input:user-invalid{border-color:#b7160d}
+#workbench select{padding-right:25px}
+#workbench small,.trendGrid p,#workbench>p,.math{font-size:15px;color:#545b65;line-height:1.65}
+.carControls,#workbench form,.trendControls{gap:14px 22px;align-items:end;flex-wrap:wrap}
+.carControls .litres{background:#e1e4e8}
+.carControls .litres button[aria-pressed=true]{background:var(--yellow)}
+.carControls .jump{margin-left:auto;min-height:48px}
+.carControls label{width:148px}
+#workbench .localNote:not(:empty){margin-top:12px}
+.routeChoices{gap:10px 20px;margin:27px 0 18px;flex-wrap:wrap}
+#workbench .routeChoices label{flex-direction:row;align-items:center;white-space:nowrap}
+#workbench .routeChoices select{margin-left:6px;font-size:15px}
+.pairCalc,.trendGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,5vw,65px)}
+.pairCalc{background:white;border-radius:0 0 18px 18px;padding:28px 34px;position:relative}
+.pairCalc:after{position:absolute;content:'';inset:28px 50% 28px auto;width:1px;background:#e0e2e5}
+.stationCost,.pairCalc article p,.chart>div,.widget>div{justify-content:space-between;gap:14px}
+.stationCost{margin-top:19px;font:700 18px var(--num)}
+.stationCost span:nth-child(2){margin-right:auto}
+.stationCost b{font-size:clamp(24px,2.6vw,38px);font-weight:800;letter-spacing:-.04em}
+.pairCalc article p{margin:12px 0 20px;font-weight:640;font-size:17px}
+.pairCalc article p b{font:800 21px var(--num)}
+.pairCalc small:not(:empty){display:block;margin-top:10px}
+#difference,.emptyCalc{background:var(--yellow);border-radius:18px 18px 0 0;padding:24px 34px;display:flex;align-items:center;gap:10px 22px;flex-wrap:wrap;font-weight:570}
+.emptyCalc{border-radius:16px}
+#difference strong{font-size:clamp(21px,2.1vw,32px);line-height:1.25;letter-spacing:-.04em}
+.math{margin:24px 0}
+.math summary{margin-bottom:10px}
+.trendGrid{grid-template-columns:minmax(0,1.6fr) minmax(295px,1fr)}
+.trendGrid h2,#workbench>h2,#receipts h2{font-size:clamp(22px,2.1vw,32px);letter-spacing:-.03em;line-height:1.25}
+.trendGrid p,#workbench>p{margin:12px 0 25px}
+.trendControls label:last-child{flex:1}
+.chart{margin:18px 0;padding:22px;background:white;border-radius:16px}
+.chart>div{font:760 17px var(--num)}
+.chart svg{display:block;width:100%;max-height:140px;margin:8px 0}
+#workbench form button{min-height:48px}
+#workbench #goalStatus{margin-bottom:5px;font-weight:700;color:var(--ink)}
+.widget{background:#181a1e;color:white;margin:24px 0 16px;padding:25px;border-radius:24px}
+.widget .wordmark{color:var(--yellow);font-size:20px}
+.widget p{color:#d6d9de;margin:8px 0 18px}
+.widget>div{padding:13px 0;border-top:1px solid #42464f}
+.widget b{font:800 20px var(--num);white-space:nowrap}
+#workbench .month{margin:33px 0 18px;max-width:208px}
+#receipts h2{margin:20px 0}
+#receipts>div{border-top:1px solid #c7cbd1;padding:12px 0;gap:10px 26px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+#receipts b{margin-left:auto}
+#receipts button{color:#aa2219;min-height:44px;min-width:44px;font-weight:640}
+@media(max-width:930px){
+  .carControls,.trendControls,#workbench form{gap:14px}
+  .carControls .litres button{width:60px}
+  .carControls label{width:130px}
+  .pairCalc{padding:22px}
+}
+@media(max-width:760px){
+  .wrap.calc{padding-block:29px 68px}
+  .calc h1{font-size:clamp(26px,7.7vw,40px)}
+  .calc>p{font-size:15px;margin-bottom:15px}
+  .calc nav{gap:20px}
+  .calc nav button{font-size:15px}
+  #workbench{margin-top:19px}
+  .carControls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
+  .carControls label{width:auto}
+  .carControls .litres button{width:clamp(45px,14vw,68px);font-size:15px;min-height:40px}
+  .carControls .jump{margin:auto auto 0;font-size:15px}
+  .routeChoices{margin:18px 0 13px}
+  .pairCalc,.trendGrid{grid-template-columns:minmax(0,1fr);gap:20px}
+  .pairCalc{padding:20px}
+  .pairCalc:after{display:none}
+  .pairCalc article+article{border-top:1px solid #ddd;padding-top:17px}
+  .stationCost{margin-top:14px;font-size:16px;gap:9px}
+  .stationCost .logo{width:34px;height:34px}
+  .pairCalc article p{margin:7px 0 12px;font-size:15px}
+  .pairCalc article p b{font-size:18px}
+  #workbench .pairCalc article label:nth-of-type(2){display:grid;grid-template-columns:1fr 42%;align-items:center}
+  #difference{padding:18px}
+  .trendControls label:last-child{flex-basis:100%}
+  .chart{padding:15px}
+  .chart>div{font-size:15px}
+  #workbench form label{flex:1 0 115px}
+  #workbench form input{min-width:0;appearance:none}
+  #workbench #receiptForm label:first-child{flex-basis:100%}
+  #receipts>div{gap:7px 14px;font-size:14px}
+}
+.totals{display:flex;gap:12px;align-items:center;font:600 15px var(--num);width:100%}
+.totals span{display:flex;align-items:baseline;gap:6px}
+.totals b{font-weight:800}
+@media(max-width:390px){.totals{gap:6px;font-size:13px}.totals span{gap:4px}}

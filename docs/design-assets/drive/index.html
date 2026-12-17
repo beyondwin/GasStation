@@ -4,17 +4,40 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#ffdc00">
-  <title>주유주유소 · 주변 가격 비교와 관심 주유소</title>
+  <title>주유주유소 · 한눈에 가격, 한 번에 길찾기</title>
+  <meta name="description" content="강남역 주변 예시 가격으로 주유량별 차액을 계산하고 관심 저장과 길찾기를 직접 체험하세요. Android 데모 APK와 실제 화면도 확인할 수 있어요.">
+  <link rel="canonical" href="https://gasstation-demo.vercel.app/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:title" content="주유주유소 · 한눈에 가격, 한 번에 길찾기">
+  <meta property="og:description" content="가까운 곳과 저렴한 곳, 40L를 넣으면 얼마나 차이 날까요?">
+  <meta property="og:url" content="https://gasstation-demo.vercel.app/">
+  <meta property="og:image" content="https://gasstation-demo.vercel.app/preview.png">
+  <meta property="og:image:alt" content="주유주유소의 40L 차액 계산과 주변 주유소 화면">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="assets/mark.svg">
+  <link rel="preload" href="assets/pretendard.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="app.css">
   <link rel="stylesheet" href="studio.css">
+  <link rel="stylesheet" href="showcase.css">
+  <link rel="stylesheet" href="calculator.css">
 </head>
 <body>
   <header id="header"></header>
-  <main id="main"></main>
+  <main id="main" tabindex="-1">
+    <h1>주유주유소</h1>
+    <p>주변 주유소의 가격과 거리를 비교하고, 20·40·60L 주유 시 차액을 확인하세요.</p>
+    <a href="reports/index.html">Android 화면과 조작 영상</a> ·
+    <a href="https://github.com/beyondwin/GasStation/releases">데모 APK 받기</a>
+    <noscript>웹 체험을 하려면 JavaScript를 켜 주세요.</noscript>
+  </main>
+  <dialog id="panel" aria-labelledby="panelTitle"></dialog>
   <script src="seed.js"></script>
   <script src="components.js"></script>
   <script src="screens.js"></script>
+  <script src="experience.js"></script>
+  <script src="calculator.js"></script>
+  <script src="showcase.js"></script>
   <script src="studio.js"></script>
 </body>
 </html>

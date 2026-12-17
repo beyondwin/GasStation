@@ -1,6 +1,6 @@
 # Android 화면 재현 기록
 
-[시안과 Android 화면 나란히 보기](https://gasstation-demo.vercel.app/reports/compare.html) · [최신 화면 20장과 이전 기록 96장](https://gasstation-demo.vercel.app/reports) · [화면 폭과 글자 크기](LAYOUT.md) · [검증 일지와 오프라인 자료](PROGRESS.md)
+[시안과 Android 화면 나란히 보기](reports/compare.html) · [최신 화면 20장과 이전 기록 96장](https://gasstation-demo.vercel.app/reports) · [화면 폭과 글자 크기](LAYOUT.md) · [검증 일지와 오프라인 자료](PROGRESS.md)
 
 ## 12월 13일 · Android 17 데모
 
