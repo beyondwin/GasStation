@@ -47,7 +47,6 @@ from scripts.quality.build_inputs.reproducibility import (
 from scripts.quality.build_inputs.workflow import build_inputs_is_promoted, verify_repository_workflows
 from scripts.quality.verify_build_inputs import (
     _capture_android_sdk,
-    _configuration_cache_commands,
     _run_closed_command,
 )
 
@@ -83,18 +82,6 @@ class CanonicalPolicyTest(unittest.TestCase):
             candidate.write_bytes(canonical_json_bytes(load_policy(POLICY, root=ROOT))[:-1])
             with self.assertRaisesRegex(BuildInputError, "canonical JSON"):
                 load_policy(candidate, root=ROOT)
-
-    def test_standalone_configuration_cache_probe_rejects_route_dependent_tasks(self) -> None:
-        policy = {
-            "configurationCacheChecks": [[
-                "./gradlew",
-                "verifyModuleBoundaries",
-                "verifyPitestConfiguration",
-            ]],
-        }
-
-        with self.assertRaisesRegex(BuildInputError, "generated PIT route evidence"):
-            _configuration_cache_commands(policy)
 
     def test_superseded_runtime_and_cross_wired_jdk_roles_fail_closed(self) -> None:
         baseline = json.loads(POLICY.read_text(encoding="utf-8"))

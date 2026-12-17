@@ -345,8 +345,7 @@ class RootQualityConfigurationCacheTest : RootQualityTestSupport() {
                 assertTrue("missing mutation configuration for $module", path.isFile)
                 val bytes = path.readBytes()
                 val text = bytes.toString(Charsets.UTF_8)
-                assertTrue(text, text.contains("\"hostNeutralMutationIdentity\""))
-                assertTrue(text, text.contains("\"perRunExecutionProvenance\""))
+                assertTrue(text, text.contains("\"mutationThreshold\""))
                 assertFalse(text, text.contains(project.projectDir.absolutePath))
                 bytes
             }

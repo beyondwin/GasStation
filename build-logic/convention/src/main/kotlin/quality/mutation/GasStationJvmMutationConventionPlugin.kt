@@ -172,7 +172,6 @@ class GasStationJvmMutationConventionPlugin : Plugin<Project> {
             targetGlob.set(verified.flatMap { it.targetClasses }.map { it.single() })
             pitestVersion.set(extension.pitestVersion)
             threads.set(verified.flatMap { it.threads })
-            enforcementPhase.set("blocking")
             module.blockingThreshold?.let(mutationThreshold::set)
             effectiveValues.set(target.providers.provider {
                 verified.get().effectivePitestSurface(target.rootProject.projectDir, resolveFiles = false).toMutableMap().also {
@@ -195,9 +194,6 @@ class GasStationJvmMutationConventionPlugin : Plugin<Project> {
             originalLaunchClasspath.from(original.launchClasspath)
             directPitestGuardMarker.set("RejectDirectPitestAction:first")
             directPitestGuardMarker.disallowChanges()
-            policyFile.set(target.rootProject.layout.projectDirectory.file("config/quality/mutation-policy.json"))
-            routeFile.set(target.rootProject.layout.projectDirectory.file("build/reports/pitest/route.json"))
-            routeReceiptFile.set(target.rootProject.layout.projectDirectory.file("build/reports/pitest/route-receipt.json"))
             outputFile.set(target.layout.buildDirectory.file("reports/quality/pitest-configuration.json"))
             outputFile.disallowChanges()
         }
