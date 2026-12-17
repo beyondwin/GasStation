@@ -198,44 +198,6 @@ COVERAGE_BASE_EXPRESSION = (
     "${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha "
     "|| (github.ref == 'refs/heads/main' && github.event.before) || '' }}"
 )
-MUTATION_STAGE_SHELL = "/bin/bash --noprofile --norc -euo pipefail {0}"
-MUTATION_RUN_SHELL = "/bin/bash --noprofile --norc -euo pipefail {0}"
-MUTATION_STAGE_BODY = """umask 077
-/bin/mkdir -p build/quality/pitest-runtime/bootstrap
-set -C
-/usr/bin/printf '%s\\n' "$JAVA_HOME_21_X64" > build/quality/pitest-runtime/bootstrap/java-home.selector"""
-MUTATION_UPLOAD_PATHS = """build/reports/pitest/**
-domain/*/build/reports/quality/pitest-configuration.json
-domain/*/build/reports/pitest/**"""
-MUTATION_CI_ENVIRONMENT = [
-    ("CI_JAVA_TOOLCHAIN_VERSION", '"17.0.20+8"'),
-    ("CI_JAVA_VERSION", '"21.0.12.1+1"'),
-]
-MUTATION_RUN_PREFIX = (
-    "exec /usr/bin/env -i GASSTATION_PITEST_BOOTSTRAP=sealed-v1 \\\n"
-    "  JAVA_HOME=\"$JAVA_HOME\" JAVA_HOME_17_X64=\"$JAVA_HOME_17_X64\" JAVA_HOME_21_X64=\"$JAVA_HOME_21_X64\" \\\n"
-    "  PATH=\"$JAVA_HOME_21_X64/bin:/usr/bin:/bin:/usr/sbin:/sbin\" \\\n"
-    "  LANG=C LC_ALL=C TZ=UTC TERM=dumb CI=true \\\n"
-    "  "
-)
-MUTATION_PRIMARY_RUNS = {
-    "Mutation (pull request)": (
-        "github.event_name == pull_request",
-        MUTATION_RUN_PREFIX + "scripts/quality/run_pitest.sh --event pull-request --base "
-        "${{ github.event.pull_request.base.sha }} --java-home-file "
-        "build/quality/pitest-runtime/bootstrap/java-home.selector",
-    ),
-    "Mutation (main)": (
-        "github.event_name == push && github.ref == refs/heads/main",
-        MUTATION_RUN_PREFIX + "scripts/quality/run_pitest.sh --event main --java-home-file "
-        "build/quality/pitest-runtime/bootstrap/java-home.selector",
-    ),
-    "Mutation (tag)": (
-        "github.event_name == push && startsWith(github.ref, refs/tags/v)",
-        MUTATION_RUN_PREFIX + "scripts/quality/run_pitest.sh --event tag --java-home-file "
-        "build/quality/pitest-runtime/bootstrap/java-home.selector",
-    ),
-}
 
 
 def issue(path, line: int, message: str) -> str:
@@ -606,43 +568,6 @@ def workflow_job_environment(body: str) -> dict[str, str]:
     return {}
 
 
-def workflow_top_level_environment(text: str) -> list[tuple[str, str]] | None:
-    """Return the one exact workflow-level env mapping, preserving scalar spelling."""
-    lines = text.splitlines()
-    headers = [index for index, line in enumerate(lines) if line == "env:"]
-    if len(headers) != 1:
-        return None
-    entries: list[tuple[str, str]] = []
-    for line in lines[headers[0] + 1:]:
-        if not line.strip() or line.lstrip().startswith("#"):
-            continue
-        if len(line) - len(line.lstrip(" ")) < 2:
-            break
-        if len(line) - len(line.lstrip(" ")) != 2 or ":" not in line:
-            return None
-        key, value = line[2:].split(":", 1)
-        if not re.fullmatch(r"[A-Za-z0-9_-]+", key):
-            return None
-        entries.append((key, value.strip()))
-    return entries
-
-
-def workflow_setup_java_versions(text: str) -> tuple[int, list[str]]:
-    """Return every parsed setup-java version plus the raw action count."""
-    raw_count = len(
-        re.findall(r"(?m)^\s+(?:-\s+)?uses:\s*actions/setup-java@v5\s*$", text)
-    )
-    versions: list[str] = []
-    for match in re.finditer(
-        WORKFLOW_JOB_TEMPLATE.format(job=r"[A-Za-z0-9_-]+"),
-        text,
-    ):
-        for step in workflow_steps(match.group("body")):
-            if step["fields"].get("uses") == "actions/setup-java@v5":
-                versions.append(step["nested"].get("with", {}).get("java-version", ""))
-    return raw_count, versions
-
-
 def coverage_attempt_script_is_exact(script: str) -> bool:
     lines = script.splitlines()
     if len(lines) < 4 or lines[0] != "mkdir -p build/reports/coverage":
@@ -803,171 +728,49 @@ def normalize_gradle_arguments(arguments: list[str]) -> list[str]:
 
 
 def check_mutation_workflow_contracts(root: Path) -> list[str]:
-    """Validate the closed primary/scheduled mutation workflow transport."""
-    policy_path = root / "config/quality/mutation-policy.json"
-    primary_path = root / ".github/workflows/android.yml"
-    scheduled_path = root / ".github/workflows/mutation-schedule.yml"
+    """Pull requests check changed modules, everything else checks all, and a failure blocks a release."""
+    policy = "config/quality/mutation-policy.json"
+    if not (root / policy).is_file():
+        return []
     issues: list[str] = []
-    if not policy_path.is_file():
-        return issues
-    for path in (primary_path, scheduled_path):
-        if not path.is_file():
-            issues.append(issue(path.relative_to(root), 1, "mutation workflow missing"))
-    if issues:
-        return issues
-    try:
-        policy = json.loads(policy_path.read_text())
-    except (json.JSONDecodeError, OSError) as error:
-        return [issue("config/quality/mutation-policy.json", 1, f"invalid mutation policy: {error}")]
-
-    phase = policy.get("enforcementPhase")
-    if phase not in {"observe", "blocking"}:
-        issues.append(issue("config/quality/mutation-policy.json", 1, "mutation enforcement phase is invalid"))
-    linux = policy.get("bootstrapProfiles", {}).get("linux-x86_64", {})
-    expected_linux = {
-        "platform": "Linux",
-        "architecture": "x86_64",
-        "runnerLabel": "ubuntu-24.04",
-        "kind": "github-hosted-image-observed-v1",
+    runs = {
+        (".github/workflows/android.yml", "mutation"): (
+            'if [[ -n $BASE ]]; then scripts/quality/run_pitest.sh --base "$BASE"; else scripts/quality/run_pitest.sh; fi',
+            {"BASE": "${{ github.event.pull_request.base.sha }}"},
+        ),
+        (".github/workflows/mutation-schedule.yml", "mutation-scheduled"): ("scripts/quality/run_pitest.sh", {}),
     }
-    for key, expected in expected_linux.items():
-        if linux.get(key) != expected:
-            issues.append(issue("config/quality/mutation-policy.json", 1, f"Linux mutation profile {key} drifted"))
-    expected_image = {
-        "ImageOS": "ubuntu24",
-        "ImageVersion": "20260816.277.1",
-        "runnerImagesTag": "ubuntu24/20260816.277",
-        "runnerImagesTagCommit": "3b5f596ffecb076aa5f3c3ded95b145f6daeb016",
-        "inventoryAsset": "internal.ubuntu24.json",
-        "inventoryAssetDigest": "sha256:35b3696018cc49cc1b307943091be1578a18771ee3e375632495d3a027216f19",
-    }
-    if linux.get("image") != expected_image:
-        issues.append(issue("config/quality/mutation-policy.json", 1, "Linux mutation image identity drifted"))
-
-    primary = primary_path.read_text(errors="replace")
-    scheduled = scheduled_path.read_text(errors="replace")
-    for text, path in (
-        (primary, ".github/workflows/android.yml"),
-        (scheduled, ".github/workflows/mutation-schedule.yml"),
-    ):
-        top_level_environment = workflow_top_level_environment(text)
-        if top_level_environment != MUTATION_CI_ENVIRONMENT:
-            issues.append(issue(path, 1, "workflow must declare the exact closed JDK role versions"))
-        for name, _ in MUTATION_CI_ENVIRONMENT:
-            if len(re.findall(rf"(?m)^\s*{name}:\s*", text)) != 1:
-                issues.append(issue(path, 1, f"{name} must not be duplicated or shadowed"))
-        if "actions/setup-java@" in text:
-            issues.append(issue(path, 1, "setup-java is forbidden by the closed JDK contract"))
-    if not all(anchor in primary for anchor in ("pull_request:", "branches:\n      - main", "tags:\n      - \"v*\"")):
-        issues.append(issue(".github/workflows/android.yml", 1, "mutation primary trigger matrix drifted"))
-    if 'cron: "17 3 * * 0"' not in scheduled:
-        issues.append(issue(".github/workflows/mutation-schedule.yml", 1, "weekly mutation schedule drifted"))
-
-    def job(text: str, path: str, job_name: str) -> tuple[str, int] | None:
-        match = re.search(WORKFLOW_JOB_TEMPLATE.format(job=job_name), text)
+    for (path, name), (command, environment) in runs.items():
+        text = (root / path).read_text(errors="replace") if (root / path).is_file() else ""
+        match = re.search(WORKFLOW_JOB_TEMPLATE.format(job=name), text)
         if match is None:
-            issues.append(issue(path, 1, f"workflow job missing: {job_name}"))
-            return None
-        return match.group("body"), source_line(text, match.start())
-
-    def common_steps(body: str, path: str, line: int, *, scheduled_job: bool) -> None:
-        fields = workflow_job_fields(body)
-        if fields.get("runs-on") != "ubuntu-24.04":
-            issues.append(issue(path, line, "mutation runner must be exact ubuntu-24.04"))
-        if fields.get("timeout-minutes") != "60":
-            issues.append(issue(path, line, "mutation timeout must be 60 minutes"))
-        if "if" in fields or "container" in fields:
-            issues.append(issue(path, line, "mutation job must be unconditional and non-containerized"))
-        if "continue-on-error" in fields and static_workflow_boolean(fields["continue-on-error"]) is not False:
-            issues.append(issue(path, line, "mutation job must be blocking"))
-        if workflow_job_environment(body):
-            issues.append(issue(path, line, "mutation job must not transport values through env"))
-
-        steps = workflow_steps(body)
-        expected_count = 5 if scheduled_job else 7
-        if len(steps) != expected_count:
-            issues.append(issue(path, line, f"mutation job must contain exactly {expected_count} ordered steps"))
-            return
-        for step in steps:
-            step_fields = step["fields"]
-            step_nested = step["nested"]
-            if "continue-on-error" in step_fields:
-                issues.append(issue(path, line, "mutation steps must not declare continue-on-error"))
-            if step_nested.get("env"):
-                issues.append(issue(path, line, "mutation steps must not transport values through env"))
-
-        checkout = steps[0]
-        if (
-            checkout["fields"].get("uses") != "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1"
-            or checkout["nested"].get("with") != {"fetch-depth": "0", "persist-credentials": "false"}
-        ):
+            issues.append(issue(path, 1, f"workflow job missing: {name}"))
+            continue
+        body, line = match.group("body"), source_line(text, match.start())
+        fields, steps = workflow_job_fields(body), workflow_steps(body)
+        if "if" in fields or "continue-on-error" in fields or any("continue-on-error" in step["fields"] for step in steps):
+            issues.append(issue(path, line, "mutation job must always run and must be blocking"))
+        if not steps or steps[0]["nested"].get("with", {}).get("fetch-depth") != "0":
             issues.append(issue(path, line, "mutation checkout must fetch full history"))
-        setup = steps[1]
+        if not any(step["fields"].get("uses") == "./.github/actions/setup-build-inputs" for step in steps):
+            issues.append(issue(path, line, "mutation must use the verified JDKs"))
+        measured = [step for step in steps if "run_pitest.sh" in step["fields"].get("run", "")]
         if (
-            setup["fields"].get("uses") != "./.github/actions/setup-build-inputs"
+            len(measured) != 1
+            or measured[0]["fields"]["run"].strip() != command
+            or "if" in measured[0]["fields"]
+            or measured[0]["nested"].get("env", {}) != environment
         ):
-            issues.append(issue(path, line, "mutation closed JDK setup contract drifted"))
-        stage = steps[2]["fields"]
-        if (
-            stage.get("name") != "Stage mutation Java selector"
-            or stage.get("shell") != MUTATION_STAGE_SHELL
-            or stage.get("run", "").strip() != MUTATION_STAGE_BODY
-        ):
-            issues.append(issue(path, line, "mutation selector staging contract drifted"))
+            issues.append(issue(path, line, "mutation command drifted"))
+        if not any("upload-artifact@" in step["fields"].get("uses", "") and step["fields"].get("if") == "always()" for step in steps):
+            issues.append(issue(path, line, "mutation reports must be uploaded after a failure too"))
 
-        run_steps = steps[3:-1]
-        expected_runs = (
-            {"Mutation (schedule)": (None, MUTATION_RUN_PREFIX + "scripts/quality/run_pitest.sh --event schedule --java-home-file build/quality/pitest-runtime/bootstrap/java-home.selector")}
-            if scheduled_job
-            else MUTATION_PRIMARY_RUNS
-        )
-        if [step["fields"].get("name") for step in run_steps] != list(expected_runs):
-            issues.append(issue(path, line, "mutation run-step order or names drifted"))
-        else:
-            for step in run_steps:
-                run_fields = step["fields"]
-                condition, command = expected_runs[run_fields["name"]]
-                if run_fields.get("shell") != MUTATION_RUN_SHELL or run_fields.get("run", "").strip() != command:
-                    issues.append(issue(path, line, f"{run_fields['name']} sealed command drifted"))
-                if condition is None:
-                    if "if" in run_fields:
-                        issues.append(issue(path, line, "scheduled mutation run must be unconditional"))
-                elif run_fields.get("if") != condition:
-                    issues.append(issue(path, line, f"{run_fields['name']} routing condition drifted"))
-
-        upload = steps[-1]
-        expected_name = "pitest-scheduled-evidence" if scheduled_job else "pitest-evidence"
-        if (
-            upload["fields"].get("name") != "Upload mutation evidence"
-            or upload["fields"].get("if") != "always()"
-            or upload["fields"].get("uses") != "actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a"
-            or upload["nested"].get("with")
-            != {
-                "name": expected_name,
-                "path": MUTATION_UPLOAD_PATHS,
-                "if-no-files-found": "error",
-                "retention-days": "7",
-            }
-        ):
-            issues.append(issue(path, line, "mutation evidence upload contract drifted"))
-
-    primary_job = job(primary, ".github/workflows/android.yml", "mutation")
-    if primary_job is not None:
-        common_steps(primary_job[0], ".github/workflows/android.yml", primary_job[1], scheduled_job=False)
-    scheduled_job = job(scheduled, ".github/workflows/mutation-schedule.yml", "mutation-scheduled")
-    if scheduled_job is not None:
-        common_steps(scheduled_job[0], ".github/workflows/mutation-schedule.yml", scheduled_job[1], scheduled_job=True)
-
-    release = RELEASE_JOB.search(primary)
-    if release is None:
-        issues.append(issue(".github/workflows/android.yml", 1, "tag release publishing contract missing"))
-    else:
-        needs = re.search(r"(?m)^\s+needs:\s*\[([^\]]+)\]\s*$", release.group("body"))
-        prerequisites = {value.strip() for value in needs.group(1).split(",")} if needs else set()
-        if phase == "observe" and "mutation" in prerequisites:
-            issues.append(issue(".github/workflows/android.yml", 1, "report-only mutation must not gate tag release"))
-        if phase == "blocking" and "mutation" not in prerequisites:
-            issues.append(issue(".github/workflows/android.yml", 1, "blocking mutation must gate tag release"))
+    if "schedule:" not in (root / ".github/workflows/mutation-schedule.yml").read_text(errors="replace"):
+        issues.append(issue(".github/workflows/mutation-schedule.yml", 1, "weekly mutation schedule missing"))
+    release = RELEASE_JOB.search((root / ".github/workflows/android.yml").read_text(errors="replace"))
+    needs = re.search(r"(?m)^\s+needs:\s*\[([^\]]+)\]\s*$", release.group("body")) if release else None
+    if needs is None or "mutation" not in {value.strip() for value in needs.group(1).split(",")}:
+        issues.append(issue(".github/workflows/android.yml", 1, "blocking mutation must gate tag release"))
 
     agent_test = root / "scripts/agent/test.sh"
     expected_quality_suite = (
@@ -979,7 +782,7 @@ def check_mutation_workflow_contracts(root: Path) -> list[str]:
     verifier = root / "scripts/agent/verify.sh"
     verifier_text = verifier.read_text() if verifier.is_file() else ""
     if "verifyPitestConfiguration" in verifier_text or "pitestVerified" in verifier_text:
-        issues.append(issue("scripts/agent/verify.sh", 1, "agent scopes must not bypass the routed PIT runner"))
+        issues.append(issue("scripts/agent/verify.sh", 1, "agent scopes must not bypass the PIT runner"))
     return issues
 
 

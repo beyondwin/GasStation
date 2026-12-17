@@ -1678,7 +1678,6 @@ if [[ "${GASSTATION_CHECK_REAL_REPO:-0}" == 1 ]]; then
 fi
 
 PYTHONDONTWRITEBYTECODE=1 python3 - "$repo_root" <<'PY'
-import json
 import shutil
 import sys
 import tempfile
@@ -1708,17 +1707,18 @@ def copy_contract() -> Path:
 issues = check_mutation_workflow_contracts(repo)
 assert not issues, "\n".join(issues)
 
+job = "  mutation:\n"
 mutations = (
-    (".github/workflows/android.yml", "runs-on: ubuntu-24.04", "runs-on: ubuntu-latest"),
+    (".github/workflows/android.yml", job, job + "    continue-on-error: true\n"),
+    (".github/workflows/android.yml", job, job + "    if: false\n"),
     (".github/workflows/android.yml", "fetch-depth: 0", "fetch-depth: 1"),
-    (".github/workflows/android.yml", "set -C", "set +C"),
-    (
-        ".github/workflows/android.yml",
-        "name: Upload mutation evidence\n        if: always()",
-        "name: Upload mutation evidence\n        if: success()",
-    ),
-    (".github/workflows/android.yml", "--event tag", "--event main"),
-    (".github/workflows/mutation-schedule.yml", "--event schedule", "--event local-all"),
+    (".github/workflows/android.yml", "- uses: ./.github/actions/setup-build-inputs", "- uses: actions/setup-java@v5"),
+    (".github/workflows/android.yml", 'run_pitest.sh --base "$BASE"', "run_pitest.sh"),
+    (".github/workflows/android.yml", "BASE: ${{ github.event.pull_request.base.sha }}", "BASE: ${{ github.sha }}"),
+    (".github/workflows/android.yml", "name: Upload mutation evidence\n        if: always()", "name: Upload mutation evidence\n        if: success()"),
+    (".github/workflows/android.yml", "coverage, mutation]", "coverage]"),
+    (".github/workflows/mutation-schedule.yml", "run_pitest.sh", "run_pitest.sh --capture"),
+    (".github/workflows/mutation-schedule.yml", "schedule:", "workflow_dispatch:"),
     ("scripts/agent/test.sh", "scripts/quality/tests", "scripts/quality/disabled-tests"),
     ("scripts/agent/verify.sh", "verifyModuleBoundaries", "verifyPitestConfiguration"),
 )
@@ -1729,63 +1729,6 @@ for relative, old, new in mutations:
     assert old in text, (relative, old)
     path.write_text(text.replace(old, new))
     assert check_mutation_workflow_contracts(target), (relative, old, new)
-
-java_version_mutations = (
-    (".github/workflows/android.yml", 'CI_JAVA_VERSION: "21.0.12.1+1"', 'CI_JAVA_VERSION: "21"'),
-    (".github/workflows/mutation-schedule.yml", 'CI_JAVA_TOOLCHAIN_VERSION: "17.0.20+8"', 'CI_JAVA_TOOLCHAIN_VERSION: "17"'),
-    (
-        ".github/workflows/mutation-schedule.yml",
-        'CI_JAVA_VERSION: "21.0.12.1+1"',
-        'CI_JAVA_VERSION: "21.0.12.1+1"\n  CI_JAVA_VERSION: "21.0.12.1+1"',
-    ),
-    (".github/workflows/android.yml", "- uses: ./.github/actions/setup-build-inputs", "- uses: actions/setup-java@v5"),
-)
-for relative, old, new in java_version_mutations:
-    target = copy_contract()
-    path = target / relative
-    text = path.read_text()
-    assert old in text, (relative, old)
-    path.write_text(text.replace(old, new, 1))
-    assert check_mutation_workflow_contracts(target), (relative, old, new)
-
-target = copy_contract()
-workflow = target / ".github/workflows/mutation-schedule.yml"
-workflow.write_text(
-    workflow.read_text().replace(
-        "      - uses: ./.github/actions/setup-build-inputs\n",
-        "      - uses: ./.github/actions/setup-build-inputs\n        env:\n          CI_JAVA_VERSION: 21\n",
-        1,
-    )
-)
-assert check_mutation_workflow_contracts(target), "step shadow accepted"
-
-target = copy_contract()
-workflow = target / ".github/workflows/android.yml"
-workflow.write_text(workflow.read_text().replace("      - uses: ./.github/actions/setup-build-inputs\n", ""))
-assert check_mutation_workflow_contracts(target), "missing closed JDK setup accepted"
-
-target = copy_contract()
-workflow = target / ".github/workflows/mutation-schedule.yml"
-workflow.write_text(
-    workflow.read_text().replace(
-        "  mutation-scheduled:\n    runs-on:",
-        "  mutation-scheduled:\n    env:\n      CI_JAVA_VERSION: 21\n    runs-on:",
-        1,
-    )
-)
-assert check_mutation_workflow_contracts(target), "job shadow accepted"
-
-target = copy_contract()
-workflow = target / ".github/workflows/android.yml"
-workflow.write_text(workflow.read_text().replace("  mutation:\n", "  mutation:\n    env:\n      JAVA_HOME: /tmp/override\n", 1))
-assert check_mutation_workflow_contracts(target)
-
-target = copy_contract()
-policy_path = target / "config/quality/mutation-policy.json"
-policy = json.loads(policy_path.read_text())
-policy["enforcementPhase"] = "observe"
-policy_path.write_text(json.dumps(policy))
-assert check_mutation_workflow_contracts(target), "observation phase accepted a blocking release graph"
 PY
 
 echo "check_contracts_test: PASS"

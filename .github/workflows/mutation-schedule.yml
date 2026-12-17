@@ -21,21 +21,8 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - uses: ./.github/actions/setup-build-inputs
-      - name: Stage mutation Java selector
-        shell: /bin/bash --noprofile --norc -euo pipefail {0}
-        run: |
-          umask 077
-          /bin/mkdir -p build/quality/pitest-runtime/bootstrap
-          set -C
-          /usr/bin/printf '%s\n' "$JAVA_HOME_21_X64" > build/quality/pitest-runtime/bootstrap/java-home.selector
-      - name: Mutation (schedule)
-        shell: /bin/bash --noprofile --norc -euo pipefail {0}
-        run: |
-          exec /usr/bin/env -i GASSTATION_PITEST_BOOTSTRAP=sealed-v1 \
-            JAVA_HOME="$JAVA_HOME" JAVA_HOME_17_X64="$JAVA_HOME_17_X64" JAVA_HOME_21_X64="$JAVA_HOME_21_X64" \
-            PATH="$JAVA_HOME_21_X64/bin:/usr/bin:/bin:/usr/sbin:/sbin" \
-            LANG=C LC_ALL=C TZ=UTC TERM=dumb CI=true \
-            scripts/quality/run_pitest.sh --event schedule --java-home-file build/quality/pitest-runtime/bootstrap/java-home.selector
+      - name: Mutation
+        run: scripts/quality/run_pitest.sh
       - name: Upload mutation evidence
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
