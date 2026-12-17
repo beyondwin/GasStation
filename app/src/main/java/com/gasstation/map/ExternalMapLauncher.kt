@@ -6,48 +6,34 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import androidx.core.net.toUri
 import com.gasstation.core.model.MapProvider
+import com.gasstation.domain.station.model.MapLaunchOutcome
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.net.URLEncoder
 import javax.inject.Inject
 import javax.inject.Singleton
 
-interface ExternalMapLauncher {
-    fun open(
-        provider: MapProvider,
-        stationName: String,
-        originLatitude: Double?,
-        originLongitude: Double?,
-        latitude: Double,
-        longitude: Double,
-    ): ExternalMapLaunchResult
+data class ExternalMapRequest(
+    val stationId: String,
+    val provider: MapProvider,
+    val stationName: String,
+    val originLatitude: Double?,
+    val originLongitude: Double?,
+    val latitude: Double,
+    val longitude: Double,
+)
+
+fun interface ExternalMapLauncher {
+    fun open(request: ExternalMapRequest): MapLaunchOutcome
 }
 
-sealed interface ExternalMapLaunchResult {
-    data object Opened : ExternalMapLaunchResult
-
-    data object StoreOpened : ExternalMapLaunchResult
-
-    data object Failed : ExternalMapLaunchResult
-}
+/** Demo sample stations have invented prices, so the app explains that instead of opening a map. */
+internal fun ExternalMapLauncher.openUnlessSample(request: ExternalMapRequest): MapLaunchOutcome =
+    if (request.stationId in SAMPLE_STATION_IDS) MapLaunchOutcome.DemoNotice else open(request)
 
 @Singleton
 class IntentExternalMapLauncher @Inject constructor(@param:ApplicationContext private val context: Context) : ExternalMapLauncher {
-    override fun open(
-        provider: MapProvider,
-        stationName: String,
-        originLatitude: Double?,
-        originLongitude: Double?,
-        latitude: Double,
-        longitude: Double,
-    ): ExternalMapLaunchResult {
-        val target = provider.externalMapTarget(
-            applicationId = context.packageName,
-            stationName = stationName,
-            originLatitude = originLatitude,
-            originLongitude = originLongitude,
-            latitude = latitude,
-            longitude = longitude,
-        )
+    override fun open(request: ExternalMapRequest): MapLaunchOutcome {
+        val target = request.target(applicationId = context.packageName)
         val routeIntent = Intent(
             Intent.ACTION_VIEW,
             target.routeUri.toUri(),
@@ -56,7 +42,7 @@ class IntentExternalMapLauncher @Inject constructor(@param:ApplicationContext pr
             .addCategory(Intent.CATEGORY_BROWSABLE)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         if (isInstalled(target.packageName) && startActivity(routeIntent)) {
-            return ExternalMapLaunchResult.Opened
+            return MapLaunchOutcome.Opened
         }
 
         val marketIntent = Intent(
@@ -64,7 +50,7 @@ class IntentExternalMapLauncher @Inject constructor(@param:ApplicationContext pr
             "market://details?id=${target.packageName}".toUri(),
         ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         if (startActivity(marketIntent)) {
-            return ExternalMapLaunchResult.StoreOpened
+            return MapLaunchOutcome.StoreOpened
         }
 
         val httpsStoreIntent = Intent(
@@ -72,9 +58,9 @@ class IntentExternalMapLauncher @Inject constructor(@param:ApplicationContext pr
             "https://play.google.com/store/apps/details?id=${target.packageName}".toUri(),
         ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         return if (startActivity(httpsStoreIntent)) {
-            ExternalMapLaunchResult.StoreOpened
+            MapLaunchOutcome.StoreOpened
         } else {
-            ExternalMapLaunchResult.Failed
+            MapLaunchOutcome.Failed
         }
     }
 
@@ -97,21 +83,14 @@ class IntentExternalMapLauncher @Inject constructor(@param:ApplicationContext pr
 
 internal data class ExternalMapTarget(val packageName: String, val routeUri: String)
 
-internal fun MapProvider.externalMapTarget(
-    applicationId: String,
-    stationName: String,
-    originLatitude: Double?,
-    originLongitude: Double?,
-    latitude: Double,
-    longitude: Double,
-): ExternalMapTarget {
+internal fun ExternalMapRequest.target(applicationId: String): ExternalMapTarget {
     val encodedName = URLEncoder.encode(stationName, Charsets.UTF_8.name())
-    val packageName = when (this) {
+    val packageName = when (provider) {
         MapProvider.TMAP -> "com.skt.tmap.ku"
         MapProvider.KAKAO_MAP -> "net.daum.android.map"
         MapProvider.NAVER_MAP -> "com.nhn.android.nmap"
     }
-    val routeUri = when (this) {
+    val routeUri = when (provider) {
         MapProvider.TMAP ->
             "tmap://route?goalx=$longitude&goaly=$latitude&goalname=$encodedName&reqCoordType=KTM&resCoordType=WGS84"
 

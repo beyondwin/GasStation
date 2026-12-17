@@ -36,7 +36,6 @@ import androidx.navigation.navArgument
 import com.gasstation.BuildConfig
 import com.gasstation.core.model.Coordinates
 import com.gasstation.core.model.MapProvider
-import com.gasstation.domain.station.model.MapLaunchOutcome
 import com.gasstation.feature.settings.SettingsDetailRoute
 import com.gasstation.feature.settings.SettingsRoute
 import com.gasstation.feature.settings.SettingsSection
@@ -44,8 +43,9 @@ import com.gasstation.feature.stationlist.StationListCommandPayload
 import com.gasstation.feature.stationlist.StationListRoute
 import com.gasstation.feature.watchlist.WatchlistItemUiModel
 import com.gasstation.feature.watchlist.WatchlistRoute
-import com.gasstation.map.ExternalMapLaunchResult
 import com.gasstation.map.ExternalMapLauncher
+import com.gasstation.map.ExternalMapRequest
+import com.gasstation.map.openUnlessSample
 
 @Composable
 fun GasStationNavHost(externalMapLauncher: ExternalMapLauncher, onStationListFirstContentDrawn: () -> Unit = {}) {
@@ -178,7 +178,7 @@ private fun NavGraphBuilder.gasStationDestinations(
         StationListRoute(
             onCoordinatesAvailable = onCoordinatesAvailable,
             demo = BuildConfig.DEMO_MODE,
-            onOpenExternalMap = { command -> openExternalMapCommand(externalMapLauncher, command) },
+            onOpenExternalMap = { command -> externalMapLauncher.openUnlessSample(command.mapRequest()) },
             onFirstContentDrawn = onStationListFirstContentDrawn,
         )
     }
@@ -231,7 +231,7 @@ private fun NavGraphBuilder.gasStationDestinations(
             WatchlistRoute(
                 demo = BuildConfig.DEMO_MODE,
                 onOpenMap = { station, provider, origin ->
-                    openExternalMapCommand(externalMapLauncher, station.mapCommand(provider, origin, canShowWatchlist()))
+                    externalMapLauncher.openUnlessSample(station.mapRequest(provider, origin, canShowWatchlist()))
                 },
                 onNavigateNearby = {
                     onNavigateTopLevel(GasStationDestination.StationList.route)
@@ -241,13 +241,9 @@ private fun NavGraphBuilder.gasStationDestinations(
     }
 }
 
-internal fun WatchlistItemUiModel.mapCommand(
-    provider: MapProvider,
-    origin: Coordinates?,
-    originAllowed: Boolean,
-): StationListCommandPayload.OpenExternalMap {
+internal fun WatchlistItemUiModel.mapRequest(provider: MapProvider, origin: Coordinates?, originAllowed: Boolean): ExternalMapRequest {
     val start = origin?.takeIf { originAllowed }
-    return StationListCommandPayload.OpenExternalMap(
+    return ExternalMapRequest(
         stationId = id,
         provider = provider,
         stationName = name,
@@ -258,29 +254,15 @@ internal fun WatchlistItemUiModel.mapCommand(
     )
 }
 
-internal fun openExternalMapCommand(
-    externalMapLauncher: ExternalMapLauncher,
-    command: StationListCommandPayload.OpenExternalMap,
-    demo: Boolean = BuildConfig.DEMO_MODE,
-): MapLaunchOutcome {
-    if (demo && (command.stationId == "DEMO-RTO-001" || command.stationId == "DEMO-ETC-001")) {
-        return MapLaunchOutcome.DemoNotice
-    }
-    return when (
-        externalMapLauncher.open(
-            provider = command.provider,
-            stationName = command.stationName,
-            originLatitude = command.originLatitude,
-            originLongitude = command.originLongitude,
-            latitude = command.latitude,
-            longitude = command.longitude,
-        )
-    ) {
-        ExternalMapLaunchResult.Opened -> MapLaunchOutcome.Opened
-        ExternalMapLaunchResult.StoreOpened -> MapLaunchOutcome.StoreOpened
-        ExternalMapLaunchResult.Failed -> MapLaunchOutcome.Failed
-    }
-}
+internal fun StationListCommandPayload.OpenExternalMap.mapRequest() = ExternalMapRequest(
+    stationId = stationId,
+    provider = provider,
+    stationName = stationName,
+    originLatitude = originLatitude,
+    originLongitude = originLongitude,
+    latitude = latitude,
+    longitude = longitude,
+)
 
 internal fun navigateTopLevelDestination(navController: NavHostController, route: String, lastWatchlistRoute: String?): String? {
     val nextWatchlistRoute = route.takeIf { it.isConcreteWatchlistRoute() }

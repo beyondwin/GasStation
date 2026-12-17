@@ -42,11 +42,12 @@ import com.gasstation.di.ExternalMapModule
 import com.gasstation.domain.settings.SettingsRepository
 import com.gasstation.domain.settings.model.UserPreferences
 import com.gasstation.domain.station.StationRepository
+import com.gasstation.domain.station.model.MapLaunchOutcome
 import com.gasstation.domain.station.model.Station
 import com.gasstation.domain.station.model.StationQuery
 import com.gasstation.feature.watchlist.WATCHLIST_CARD_TEST_TAG
-import com.gasstation.map.ExternalMapLaunchResult
 import com.gasstation.map.ExternalMapLauncher
+import com.gasstation.map.ExternalMapRequest
 import com.gasstation.startup.DemoSeedStartupHook
 import com.gasstation.test.DeviceFailureArtifactRule
 import com.gasstation.test.DevicePrSmoke
@@ -500,16 +501,9 @@ class StationPortfolioFlowTest {
     private class RecordingExternalMapLauncher : ExternalMapLauncher {
         val providers = CopyOnWriteArrayList<MapProvider>()
 
-        override fun open(
-            provider: MapProvider,
-            stationName: String,
-            originLatitude: Double?,
-            originLongitude: Double?,
-            latitude: Double,
-            longitude: Double,
-        ): ExternalMapLaunchResult {
-            providers += provider
-            return ExternalMapLaunchResult.Opened
+        override fun open(request: ExternalMapRequest): MapLaunchOutcome {
+            providers += request.provider
+            return MapLaunchOutcome.Opened
         }
     }
 

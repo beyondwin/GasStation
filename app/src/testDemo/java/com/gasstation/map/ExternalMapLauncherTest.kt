@@ -8,6 +8,7 @@ import android.content.Intent
 import android.content.pm.PackageInfo
 import androidx.test.core.app.ApplicationProvider
 import com.gasstation.core.model.MapProvider
+import com.gasstation.domain.station.model.MapLaunchOutcome
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -28,16 +29,19 @@ class ExternalMapLauncherTest {
             install(case.packageName)
 
             val result = IntentExternalMapLauncher(application).open(
-                provider = case.provider,
-                stationName = "강남주유소",
-                originLatitude = 37.498095,
-                originLongitude = 127.027610,
-                latitude = 37.499095,
-                longitude = 127.128610,
+                ExternalMapRequest(
+                    stationId = "station-1",
+                    provider = case.provider,
+                    stationName = "강남주유소",
+                    originLatitude = 37.498095,
+                    originLongitude = 127.027610,
+                    latitude = 37.499095,
+                    longitude = 127.128610,
+                ),
             )
 
             val startedIntent = shadowOf(application).nextStartedActivity
-            assertEquals(ExternalMapLaunchResult.Opened, result)
+            assertEquals(MapLaunchOutcome.Opened, result)
             assertEquals(Intent.ACTION_VIEW, startedIntent.action)
             assertEquals(case.packageName, startedIntent.`package`)
             assertEquals(case.expectedUri, startedIntent.dataString)
@@ -49,16 +53,19 @@ class ExternalMapLauncherTest {
     @Test
     fun `missing provider opens its market page`() {
         val result = IntentExternalMapLauncher(application).open(
-            provider = MapProvider.NAVER_MAP,
-            stationName = "강남주유소",
-            originLatitude = 37.498095,
-            originLongitude = 127.027610,
-            latitude = 37.499095,
-            longitude = 127.128610,
+            ExternalMapRequest(
+                stationId = "station-1",
+                provider = MapProvider.NAVER_MAP,
+                stationName = "강남주유소",
+                originLatitude = 37.498095,
+                originLongitude = 127.027610,
+                latitude = 37.499095,
+                longitude = 127.128610,
+            ),
         )
 
         val startedIntent = shadowOf(application).nextStartedActivity
-        assertEquals(ExternalMapLaunchResult.StoreOpened, result)
+        assertEquals(MapLaunchOutcome.StoreOpened, result)
         assertStoreIntent(
             intent = startedIntent,
             expectedUri = "market://details?id=com.nhn.android.nmap",
@@ -76,15 +83,18 @@ class ExternalMapLauncherTest {
         )
 
         val result = IntentExternalMapLauncher(context).open(
-            provider = MapProvider.NAVER_MAP,
-            stationName = "강남주유소",
-            originLatitude = 37.498095,
-            originLongitude = 127.027610,
-            latitude = 37.499095,
-            longitude = 127.128610,
+            ExternalMapRequest(
+                stationId = "station-1",
+                provider = MapProvider.NAVER_MAP,
+                stationName = "강남주유소",
+                originLatitude = 37.498095,
+                originLongitude = 127.027610,
+                latitude = 37.499095,
+                longitude = 127.128610,
+            ),
         )
 
-        assertEquals(ExternalMapLaunchResult.StoreOpened, result)
+        assertEquals(MapLaunchOutcome.StoreOpened, result)
         val routeIntent = context.startedIntents[0]
         assertEquals(Intent.ACTION_VIEW, routeIntent.action)
         assertEquals("com.nhn.android.nmap", routeIntent.`package`)
@@ -118,15 +128,18 @@ class ExternalMapLauncherTest {
         )
 
         val result = IntentExternalMapLauncher(context).open(
-            provider = MapProvider.NAVER_MAP,
-            stationName = "강남주유소",
-            originLatitude = 37.498095,
-            originLongitude = 127.027610,
-            latitude = 37.499095,
-            longitude = 127.128610,
+            ExternalMapRequest(
+                stationId = "station-1",
+                provider = MapProvider.NAVER_MAP,
+                stationName = "강남주유소",
+                originLatitude = 37.498095,
+                originLongitude = 127.027610,
+                latitude = 37.499095,
+                longitude = 127.128610,
+            ),
         )
 
-        assertEquals(ExternalMapLaunchResult.Failed, result)
+        assertEquals(MapLaunchOutcome.Failed, result)
         assertEquals(listOf("nmap", "market", "https"), context.startedIntents.map { it.data?.scheme })
     }
 
