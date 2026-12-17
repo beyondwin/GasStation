@@ -182,7 +182,7 @@ git diff --check
 
 같은 작업 트리에서 TestKit과 다른 Gradle 명령을 동시에 실행하지 않는다. TestKit이 `build-logic/convention/build/classes`를 읽는 동안 `verify-room-schemas.sh`가 이 디렉터리를 다시 만들면 테스트가 필요한 클래스를 찾지 못할 수 있다. 스키마 재생성과 앱 검증을 먼저 끝낸다.
 
-[테스트 전략](test-strategy.md#build-input-integrity와-reproducibility-ownership)에 따라 단일 `Test` 작업에서 52개 클래스의 테스트 90건을 5개 프로세스로 실행한다. 내부 Gradle은 `--max-workers=2`를 사용한다. 필터와 재시도는 허용하지 않는다. 기존 27분과 35분 제한을 넘긴 사례가 있어 전체 검사는 구성 캐시를 끄고 최대 50분, 내부 TestKit 모듈의 `Test` 작업은 최대 15분까지 실행한다.
+[테스트 전략](test-strategy.md#build-input-integrity와-reproducibility-ownership)에 따라 단일 `Test` 작업에서 모든 테스트를 5개 프로세스로 실행한다. 내부 Gradle은 `--max-workers=2`를 사용한다. 필터와 재시도는 허용하지 않는다. 기존 27분과 35분 제한을 넘긴 사례가 있어 전체 검사는 구성 캐시를 끄고 최대 50분, 내부 TestKit 모듈의 `Test` 작업은 최대 15분까지 실행한다.
 
 `gasstation.kotlinWarningsAsErrors`는 모듈에 따라 다르게 적용된다.
 

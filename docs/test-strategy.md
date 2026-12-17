@@ -126,4 +126,4 @@ PIT는 `domain:station`, `domain:location`, `domain:settings`의 코드에 작�
 
 SHA-256으로 파일이 검토 당시와 같은지 확인한다. 같은 호스트의 독립된 두 작업 디렉터리에서 만든 서명 전 운영 APK의 크기와 해시가 모두 같아야 재현성 검사를 통과한다. [검증 명령](verification-matrix.md), [빌드 입력 관리](runbooks/build-input-provenance.md), [소요 시간](build-velocity.md)을 참고한다.
 
-Gradle 규칙 테스트는 52개 클래스, 90개 메서드를 한 번에 실행한다. 전체 제한 시간은 50분, 내부 TestKit 테스트는 15분이다. 바깥쪽 `Test` 작업이 Gradle 도구 모음에서 Adoptium JDK 17과 21을 골라 경로를 전달한다. 테스트 환경은 해당 경로와 주 버전을 확인하며 `java.home`이나 사용자 캐시에서 다른 JDK를 찾지 않는다.
+Gradle 규칙 테스트는 하나의 `Test` 작업에서 다섯 프로세스로 실행한다. 새 테스트 클래스는 따로 등록하지 않아도 실행된다. 전체 제한 시간은 50분, 내부 TestKit 테스트는 15분이다. 바깥쪽 `Test` 작업이 Gradle 도구 모음에서 Adoptium JDK 17과 21을 골라 경로를 전달한다. 테스트 환경은 해당 경로와 주 버전을 확인하며 `java.home`이나 사용자 캐시에서 다른 JDK를 찾지 않는다.
