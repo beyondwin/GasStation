@@ -722,11 +722,19 @@ def station_policy_code_values(root: Path) -> tuple[dict[tuple[str, ...], object
         ranges = [(int(low), int(high)) for low, high in re.findall(r"statusCode in (\d+)\.\.(\d+)", http)]
         values["retry", "retryableHttpStatuses"] = statuses
         values["retry", "retryableHttpRanges"] = [{"minInclusive": low, "maxInclusive": high} for low, high in ranges]
+        # Only a plain list of alternatives proves that every other status is not retried.
+        status = r"statusCode (?:== \d+|in \d+\.\.\d+)"
+        if re.fullmatch(rf"\W*is StationRefreshFailureReason\.Http -> {status}(?: \|\| {status})*", " ".join(http.split())):
+            values["retry", "unlistedHttpRetryable"] = False
+        else:
+            issues.append(location(RETRY_POLICY_SOURCE, 1, "station policy value not readable: retryable HTTP statuses"))
 
     cache = read(CACHE_POLICY_SOURCE)
     age = find(CACHE_POLICY_SOURCE, cache, "stale age", r"staleAfter: Duration = Duration\.of(\w+)\((\d+)\)")
     stale = find(CACHE_POLICY_SOURCE, cache, "stale comparison", r"Duration\.between\(fetchedAt, now\) (>=?) staleAfter")
-    if age and stale and age.group(1) in DURATION_UNIT_MS:
+    if age and age.group(1) not in DURATION_UNIT_MS:
+        issues.append(location(CACHE_POLICY_SOURCE, 1, f"station policy value not readable: Duration.of{age.group(1)}"))
+    elif age and stale:
         age_ms = int(age.group(2)) * DURATION_UNIT_MS[age.group(1)]
         strict = stale.group(1) == ">"
         values["freshness", "stale"] = {"operator": stale.group(1), "ageMs": age_ms}
@@ -1487,17 +1495,13 @@ def gradle_tasks_in_command(line: str) -> set[str]:
 
 
 def canonical_gradle_tasks(texts: dict[str, str]) -> set[str]:
+    """Collect the tasks of every shell block and inline ./gradlew command in the live documents."""
     tasks: set[str] = set()
     for text in texts.values():
-        for owner_match in COMMAND_OWNER.finditer(text):
-            section = text[owner_match.end():]
-            next_owner = COMMAND_OWNER.search(section)
-            if next_owner:
-                section = section[:next_owner.start()]
-            blocks = re.findall(r"(?ms)^```(?:bash|sh|shell)?\s*\n(.*?)^```\s*$", section)
-            for block in blocks:
-                for line in block.replace("\\\n", " ").splitlines():
-                    tasks.update(gradle_tasks_in_command(line))
+        blocks = re.findall(r"(?ms)^ *```(?:bash|sh|shell)\s*\n(.*?)^ *```\s*$", text)
+        for command in [*blocks, *re.findall(r"`(\./gradlew [^`\n]+)`", text)]:
+            for line in command.replace("\\\n", " ").splitlines():
+                tasks.update(gradle_tasks_in_command(line))
     return tasks
 
 

@@ -34,7 +34,7 @@ gh workflow list --all --json name,path,state
 | 운영 APK 대조(`release-assemble`) | | | ✓ |
 | GitHub Release 발행(`release-publish`) | | | 태그에서만 |
 
-`scope` 작업이 바뀐 경로를 보고 빌드 설정 PR인지 정한다. `.github`, `build-logic`, `gradle`, `*.gradle.kts`, `scripts/quality`, `config/quality`, `config/robolectric` 중 하나라도 바뀌거나 비교에 실패하면 전부 실행한다. `release-publish`는 위 작업이 모두 성공해야 시작한다. 건너뛰거나 실패한 작업이 있으면 발행하지 않는다.
+`scope` 작업이 바뀐 경로를 보고 빌드 설정 PR인지 정한다. `.github`, `build-logic`, `gradle`, `*.gradle.kts`, `*.pro`, `scripts/quality`, `config/quality`, `config/robolectric` 중 하나라도 바뀌거나 비교에 실패하면 전부 실행한다. `release-publish`는 위 작업이 모두 성공해야 시작한다. 건너뛰거나 실패한 작업이 있으면 발행하지 않는다. 변경한 줄의 커버리지는 PR과 `main`에서만 검사한다. 태그는 검사를 통과한 `main` 커밋에 붙인다.
 
 기본 토큰에는 읽기 권한만 있다. 태그에서 실행하는 `release-publish`만 `contents: write` 권한을 받는다. 서명 키 저장소, 비밀번호, 서비스 계정 JSON은 저장소 밖에서 관리한다.
 

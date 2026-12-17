@@ -71,12 +71,19 @@ def changed_paths(root: Path, base: str) -> list[str]:
         raise MutationError("a pull request needs the exact base commit")
     merge_base = git(root, "merge-base", base, "HEAD").strip()
     # --no-renames reports a moved file as deleted and added, so both modules are selected.
-    return [path for path in git(root, "diff", "--name-only", "--no-renames", "-z", merge_base, "HEAD").split("\0") if path]
+    # Comparing with the working tree includes changes that are not committed yet.
+    changed = git(root, "diff", "--name-only", "--no-renames", "-z", merge_base)
+    untracked = git(root, "ls-files", "--others", "--exclude-standard", "-z")
+    return [path for path in (changed + untracked).split("\0") if path]
+
+
+def modules_to_run(root: Path, policy: dict, base: str | None) -> list[str]:
+    return sorted(policy["modules"]) if base is None else select_modules(policy, changed_paths(root, base))
 
 
 def select(root: Path, base: str | None) -> list[str]:
     policy = read_json(root / POLICY)
-    modules = select_modules(policy, changed_paths(root, base)) if base else sorted(policy["modules"])
+    modules = modules_to_run(root, policy, base)
     shutil.rmtree(root / REPORTS, ignore_errors=True)
     for name in modules:
         shutil.rmtree(root / f"domain/{name}/build/reports/pitest", ignore_errors=True)
@@ -98,6 +105,8 @@ def parse_report(data: bytes, package: str) -> list[dict]:
         mutant["status"] = node.get("status", "")
         if mutant["status"] not in STATUSES:
             raise MutationError(f"{mutant['mutatedClass']}: PIT status {mutant['status'] or 'missing'} is not a result")
+        if not mutant["indexes"] or (mutant["status"] == "KILLED") != (node.get("detected") == "true"):
+            raise MutationError(f"{mutant['mutatedClass']}: the PIT result contradicts itself")
         if not all(mutant[field] for field in IDENTITY) or not mutant["mutatedClass"].startswith(f"{package}."):
             raise MutationError(f"PIT reported a mutant outside {package}")
         mutants.append(mutant)
@@ -143,10 +152,11 @@ def measure(root: Path, policy: dict, module: str) -> dict:
     configuration = read_json(root / f"domain/{module}/build/reports/quality/pitest-configuration.json")
     if configuration.get("mutationThreshold") != policy["modules"][module]["floorPercent"]:
         raise MutationError(f"{module}: the Gradle threshold differs from {POLICY}")
-    return {
-        "inputs": input_digest(root, module, configuration),
-        "mutants": parse_report(report.read_bytes(), policy["modules"][module]["package"]),
-    }
+    mutants = parse_report(report.read_bytes(), policy["modules"][module]["package"])
+    for name in sorted({mutant["mutatedClass"] for mutant in mutants}):
+        if not compiled(root, module, name):
+            raise MutationError(f"{module}: the report names {name}, which was not compiled")
+    return {"inputs": input_digest(root, module, configuration), "mutants": mutants}
 
 
 def compiled(root: Path, module: str, name: str) -> bool:
@@ -189,8 +199,8 @@ def verify(root: Path) -> list[str]:
     policy, selection = read_json(root / POLICY), read_json(root / SELECTION)
     if selection["commit"] != git(root, "rev-parse", "HEAD").strip():
         raise MutationError("the selection belongs to another commit")
-    if selection["base"] is None and selection["modules"] != sorted(policy["modules"]):
-        raise MutationError("a full run must select every module")
+    if selection["modules"] != modules_to_run(root, policy, selection["base"]):
+        raise MutationError("the selection does not match the changed modules")
     violations: list[str] = []
     summary = {}
     if selection["modules"]:
@@ -202,7 +212,8 @@ def verify(root: Path) -> list[str]:
                 **Counter(mutant["status"] for mutant in now["mutants"]),
                 "sameInputsAsBaseline": now["inputs"] == baseline[module]["inputs"],
             }
-    write_json(root / VERIFICATION, {**selection, "results": summary, "status": "fail" if violations else "pass", "violations": violations})
+    status = "fail" if violations else "pass" if selection["modules"] else "not-applicable"
+    write_json(root / VERIFICATION, {**selection, "results": summary, "status": status, "violations": violations})
     return violations
 
 

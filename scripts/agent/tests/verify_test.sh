@@ -34,6 +34,10 @@ assert_contains "$tooling_and_data" "scopes: tooling data"
 assert_contains "$tooling_and_data" "command: scripts/agent/test.sh"
 assert_contains "$tooling_and_data" ":core:database:testDebugUnitTest"
 
+shrinker=$($repo_root/scripts/agent/verify.sh auto --dry-run --changed-file app/proguard-rules.pro)
+assert_contains "$shrinker" "scopes: app release"
+assert_contains "$shrinker" ":app:assembleProdRelease"
+
 ui=$($repo_root/scripts/agent/verify.sh auto --dry-run --changed-file feature/station-list/src/main/kotlin/Screen.kt)
 assert_contains "$ui" "scopes: ui"
 assert_contains "$ui" "verifyRoborazziDebug"

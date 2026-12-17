@@ -64,10 +64,11 @@ else
       [[ -n "$file" ]] && changed_files+=("$file")
     done < <(
       {
-        git -C "$repo_root" diff --name-only "$base_commit"...HEAD
-        git -C "$repo_root" diff --name-only
-        git -C "$repo_root" diff --cached --name-only
-        git -C "$repo_root" ls-files --others --exclude-standard
+        # --no-renames lists both sides of a moved file, quotePath=false keeps Korean names readable.
+        git -C "$repo_root" -c core.quotePath=false diff --no-renames --name-only "$base_commit"...HEAD
+        git -C "$repo_root" -c core.quotePath=false diff --no-renames --name-only
+        git -C "$repo_root" -c core.quotePath=false diff --no-renames --cached --name-only
+        git -C "$repo_root" -c core.quotePath=false ls-files --others --exclude-standard
       } | LC_ALL=C sort -u
     )
   fi
@@ -118,7 +119,7 @@ else
       core/model/*|core/network/*|core/observability/*|core/datastore/*|core/location/*|domain/*|data/*)
         add_scope data
         ;;
-      app/build.gradle.kts|app/src/release/*|app/src/prodRelease/*|app/*release*|app/*signing*|app/*version*)
+      app/build.gradle.kts|*.pro|app/src/release/*|app/src/prodRelease/*|app/*release*|app/*signing*|app/*version*)
         add_scope app
         add_scope release
         ;;
@@ -204,7 +205,7 @@ for selected in "${scopes[@]}"; do
 done
 
 run_contracts_and_tooling_tests() {
-  "$repo_root/scripts/agent/check-contracts.sh"
+  "$repo_root/scripts/agent/check-contracts.sh" --ci
   if $run_tooling_tests; then
     "$repo_root/scripts/agent/test.sh"
   elif $run_design_tests; then

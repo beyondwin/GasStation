@@ -87,14 +87,14 @@ python3 scripts/quality/verify_coverage.py capture \
 
 ## 변이 테스트
 
-PIT는 `domain:station`, `domain:location`, `domain:settings`의 코드를 조금씩 바꿔 보고 테스트가 알아채는지 확인한다. JDK 17과 21이 필요하다. `pitest` 작업을 직접 부르면 실패하므로 스크립트로 실행한다.
+PIT는 `domain:station`, `domain:location`, `domain:settings`의 코드를 조금씩 바꿔 보고 테스트가 알아채는지 확인한다. JDK 17과 21이 필요하다. macOS에서는 설치된 JDK를 찾고, Linux에서는 `JAVA_HOME_17_X64`와 `JAVA_HOME_21_X64`에 경로를 지정한다. `pitest` 작업을 직접 부르면 실패하므로 스크립트로 실행한다.
 
 ```bash
 scripts/quality/run_pitest.sh
 scripts/quality/run_pitest.sh --base "$(git rev-parse origin/main)"
 ```
 
-`--base`를 주면 그 커밋 이후 바뀐 모듈만 검사하고, 공통 입력이 바뀌었으면 세 모듈을 모두 검사한다. 다음 중 하나라도 해당하면 실패한다.
+`--base`를 주면 그 커밋 이후 바뀐 모듈만 검사하고(커밋하지 않은 변경 포함), 공통 입력이 바뀌었으면 세 모듈을 모두 검사한다. 다음 중 하나라도 해당하면 실패한다.
 
 - 점수가 하한(location 75%, station 45%)보다 낮다. settings에는 점수 하한이 없다.
 - 패키지별로 테스트가 실행하지 않은 변이(`NO_COVERAGE`)가 기준보다 많다.

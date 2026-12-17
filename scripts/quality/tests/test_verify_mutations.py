@@ -60,7 +60,7 @@ class VerifyMutationsTest(unittest.TestCase):
 
     def report(self, module: str, statuses: list[str], *, name: str = "Code", threshold: object = "policy") -> None:
         mutants = "".join(
-            f"<mutation status='{status}'><mutatedClass>com.gasstation.domain.{module}.{name}</mutatedClass>"
+            f"<mutation detected='{str(status == 'KILLED').lower()}' status='{status}'><mutatedClass>com.gasstation.domain.{module}.{name}</mutatedClass>"
             f"<mutatedMethod>run</mutatedMethod><methodDescription>()V</methodDescription><mutator>Math</mutator>"
             f"<indexes><index>{index}</index></indexes></mutation>"
             for index, status in enumerate(statuses)
@@ -139,6 +139,19 @@ class VerifyMutationsTest(unittest.TestCase):
         self.report("location", KILLED, threshold=10)
         self.assertIn("location: the Gradle threshold differs", self.run_tool("verify")[1])
 
+    def test_contradicting_result_and_unknown_class_fail(self) -> None:
+        report = self.root / "domain/station/build/reports/pitest/mutations.xml"
+        for old, new, expected in (
+            ("detected='true'", "detected='false'", "contradicts itself"),
+            ("<index>0</index>", "", "contradicts itself"),
+            (".Code<", ".Ghost<", "which was not compiled"),
+        ):
+            with self.subTest(new=new):
+                self.full_run()
+                report.write_text(report.read_text().replace(old, new, 1))
+                self.assertIn(expected, self.run_tool("verify")[1])
+                self.assertIn(expected, self.run_tool("capture")[1])
+
     def test_pull_request_selects_changed_modules_and_shared_inputs_select_all(self) -> None:
         policy = mutations.read_json(self.root / mutations.POLICY)
         for changed, expected in (
@@ -164,6 +177,15 @@ class VerifyMutationsTest(unittest.TestCase):
         self.commit()
         self.assertEqual(0, self.run_tool("select", "--base", self.git("rev-parse", "HEAD").strip())[0])
         self.assertEqual((0, ""), self.run_tool("verify"))
+        self.assertEqual("not-applicable", json.loads((self.root / mutations.VERIFICATION).read_text())["status"])
+
+    def test_uncommitted_change_selects_its_module_and_a_shortened_selection_fails(self) -> None:
+        self.change_code("station")
+        self.write("domain/settings/src/main/kotlin/New.kt", "class New\n")
+        self.assertEqual(["settings", "station"], mutations.select(self.root, self.base))
+        selection = self.root / mutations.SELECTION
+        selection.write_text(json.dumps({**json.loads(selection.read_text()), "modules": []}))
+        self.assertIn("does not match the changed modules", self.run_tool("verify")[1])
 
     def test_selection_of_another_commit_fails(self) -> None:
         self.full_run()

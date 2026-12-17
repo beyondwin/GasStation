@@ -40,7 +40,7 @@ jobs:
           build=false
           if [[ -z $BASE ]] || ! git diff --quiet "$BASE...HEAD" -- \
             .github build-logic config/quality config/robolectric gradle gradle.properties gradlew \
-            '*.gradle.kts' scripts/quality; then
+            '*.gradle.kts' '*.pro' scripts/quality; then
             build=true
           fi
           echo "build=$build" >> "$GITHUB_OUTPUT"
@@ -231,7 +231,7 @@ jobs:
       - name: Compile device tests
         run: >-
           scripts/quality/build_inputs/run_gradle.sh :app:compileDemoDebugAndroidTestKotlin
-          :core:database:compileDebugAndroidTestKotlin --warning-mode fail
+          :core:database:compileDebugAndroidTestKotlin :core:location:compileDebugAndroidTestKotlin --warning-mode fail
       - name: Verify Room schema history
         run: scripts/agent/verify-room-schemas.sh
       - name: Prepare demo APK
