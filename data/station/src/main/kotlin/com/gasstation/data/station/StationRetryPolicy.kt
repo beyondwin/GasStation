@@ -1,41 +1,12 @@
 package com.gasstation.data.station
 
-import com.gasstation.domain.station.StationEventLogger
 import com.gasstation.domain.station.StationRefreshException
 import com.gasstation.domain.station.StationRefreshFailureReason
-import com.gasstation.domain.station.logSafely
-import com.gasstation.domain.station.model.StationEvent
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import javax.inject.Inject
 
-class StationRetryPolicy @Inject constructor(private val stationEventLogger: StationEventLogger) {
-    suspend fun <T> withRetry(block: suspend () -> T): T = when (val result = execute(block)) {
-        is RetryExecutionResult.Success -> {
-            result.retryReason?.let { retryReason ->
-                stationEventLogger.logSafely(
-                    StationEvent.RetryAttempted(
-                        originalReason = retryReason,
-                        succeeded = true,
-                    ),
-                )
-            }
-            result.value
-        }
-
-        is RetryExecutionResult.Failure -> {
-            result.retryReason?.let { retryReason ->
-                stationEventLogger.logSafely(
-                    StationEvent.RetryAttempted(
-                        originalReason = retryReason,
-                        succeeded = false,
-                    ),
-                )
-            }
-            throw result.exception
-        }
-    }
-
+class StationRetryPolicy @Inject constructor() {
     internal suspend fun <T> execute(block: suspend () -> T): RetryExecutionResult<T> = try {
         RetryExecutionResult.Success(value = block(), retryReason = null)
     } catch (cancel: CancellationException) {

@@ -591,7 +591,9 @@ class DefaultStationRepositoryTest {
     @Test
     fun `refresh retries network failure once and stores successful retry result`() = runTest {
         val query = stationQuery()
+        val analytics = RepositoryDoubles.RecordingStationEventLogger()
         val repository = repository(
+            analytics = analytics,
             remoteDataSource = QueueStationRemoteDataSource(
                 ArrayDeque(
                     listOf(
@@ -618,6 +620,51 @@ class DefaultStationRepositoryTest {
 
         assertEquals(listOf("station-1"), result.stations.map { it.station.id })
         assertTrue(result.hasCachedSnapshot)
+        assertEquals(
+            listOf(
+                StationEvent.RetryAttempted(StationRefreshFailureReason.Network, succeeded = true),
+                expectedSearchRefreshed(query),
+            ),
+            analytics.events,
+        )
+    }
+
+    @Test
+    fun `refresh reports the first reason and throws the second failure when a retry fails`() = runTest {
+        val analytics = RepositoryDoubles.RecordingStationEventLogger()
+        val repository = repository(
+            analytics = analytics,
+            remoteDataSource = QueueStationRemoteDataSource(
+                ArrayDeque(
+                    listOf(
+                        RemoteStationFetchResult.Failure(StationRefreshFailureReason.Timeout),
+                        RemoteStationFetchResult.Failure(StationRefreshFailureReason.Network),
+                    ),
+                ),
+            ),
+        )
+
+        val error = runCatching { repository.refreshNearbyStations(stationQuery()) }.exceptionOrNull()
+
+        assertEquals(StationRefreshFailureReason.Network, (error as StationRefreshException).reason)
+        assertEquals(
+            listOf(StationEvent.RetryAttempted(StationRefreshFailureReason.Timeout, succeeded = false)),
+            analytics.events,
+        )
+    }
+
+    @Test
+    fun `failed retry still throws the refresh failure when event logging fails`() = runTest {
+        val repository = repository(
+            analytics = RepositoryDoubles.ThrowingStationEventLogger(),
+            remoteDataSource = FakeStationRemoteDataSource(
+                RemoteStationFetchResult.Failure(StationRefreshFailureReason.Timeout),
+            ),
+        )
+
+        val error = runCatching { repository.refreshNearbyStations(stationQuery()) }.exceptionOrNull()
+
+        assertEquals(StationRefreshFailureReason.Timeout, (error as StationRefreshException).reason)
     }
 
     @Test
@@ -1287,7 +1334,7 @@ class DefaultStationRepositoryTest {
         watchedStationDao = watchedStationDao,
         remoteDataSource = remoteDataSource,
         cachePolicy = StationCachePolicy(),
-        retryPolicy = StationRetryPolicy(analytics),
+        retryPolicy = StationRetryPolicy(),
         stationEventLogger = analytics,
         crashReporter = crashReporter,
         transactionRunner = transactionRunner,

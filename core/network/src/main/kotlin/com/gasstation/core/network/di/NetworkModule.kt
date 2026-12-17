@@ -17,8 +17,6 @@ object NetworkModule {
 
     fun provideOpinetBaseUrl(): String = OPINET_BASE_URL
 
-    fun provideOpinetApiKey(config: NetworkRuntimeConfig): String = config.opinetApiKey
-
     fun provideOpinetService(baseUrl: String): OpinetService = Retrofit.Builder()
         .baseUrl(baseUrl)
         .client(defaultOkHttpClient())
