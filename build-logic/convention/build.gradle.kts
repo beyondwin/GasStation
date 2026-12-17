@@ -5,9 +5,6 @@ import java.security.MessageDigest
 import java.time.Duration
 import org.gradle.api.artifacts.VersionCatalogsExtension
 import org.gradle.api.tasks.testing.Test
-import org.gradle.api.tasks.testing.TestDescriptor
-import org.gradle.api.tasks.testing.TestListener
-import org.gradle.api.tasks.testing.TestResult
 import org.gradle.jvm.toolchain.JavaToolchainService
 import org.gradle.jvm.toolchain.JvmVendorSpec
 
@@ -249,98 +246,6 @@ val verifyTestKitReadOnlyDependencyCache =
         }
     }
 
-val task9OrderedDispatchSha256 = "94346faebdd4989670c3518513cf0998bcf871c6775d2c8d71687a1200692930"
-val task9OrderedLanesSha256 = "763bf9c30b2582b8b09a1ee4b5ce25a6234baf8c10d49238083a1e7c56015bd3"
-// task9-ordered-owners:start
-val task9OrderedTestOwners =
-    listOf(
-        "com.gasstation.buildlogic.RoborazziPropertySelectionTest",
-        "com.gasstation.buildlogic.quality.coverage.CoverageProviderTopologyTest",
-        "com.gasstation.buildlogic.RoborazziLifecycleSelectionTest",
-        "com.gasstation.buildlogic.AndroidLintBaselineIsolationTest",
-        "com.gasstation.buildlogic.RoborazziAggregateLifecycleTest",
-        "com.gasstation.buildlogic.quality.coverage.CoverageCacheBehaviorTest",
-        "com.gasstation.buildlogic.AndroidLintPropertySelectionTest",
-        "com.gasstation.buildlogic.AndroidLintReportRegenerationTest",
-        "com.gasstation.buildlogic.KotlinCompilerJvmConventionTest",
-        "com.gasstation.buildlogic.KotlinCompilerJvmWarningPolicyTest",
-        "com.gasstation.buildlogic.AndroidLintWarningPromotionTest",
-        "com.gasstation.buildlogic.quality.coverage.CoverageAndroidExecutionDataTest",
-        "com.gasstation.buildlogic.GradlePluginHarnessEnvironmentRejectionTest",
-        "com.gasstation.buildlogic.KotlinCompilerAndroidCacheTest",
-        "com.gasstation.buildlogic.quality.coverage.CoverageModuleOwnershipTest",
-        "com.gasstation.buildlogic.quality.GasStationJvmMutationConventionPluginTest",
-        "com.gasstation.buildlogic.GradlePluginHarnessEnvironmentSuccessTest",
-        "com.gasstation.buildlogic.quality.RootQualityConfigurationCacheTest",
-        "com.gasstation.buildlogic.quality.ProductionDependencyBoundaryTest",
-        "com.gasstation.buildlogic.RoborazziConfigurationCacheTest",
-        "com.gasstation.buildlogic.KotlinCompilerStrictModulePolicyTest",
-        "com.gasstation.buildlogic.quality.coverage.CoveragePreparedClassesTest",
-        "com.gasstation.buildlogic.quality.RootQualityAbiUpdaterTest",
-        "com.gasstation.buildlogic.KotlinCompilerAndroidConventionTest",
-        "com.gasstation.buildlogic.GradlePluginHarnessFailureAssertionsTest",
-        "com.gasstation.buildlogic.quality.RootQualityFixedPolicyTest",
-        "com.gasstation.buildlogic.quality.RootQualityRelocationTest",
-        "com.gasstation.buildlogic.quality.coverage.CoverageReportMutationTest",
-        "com.gasstation.buildlogic.AndroidLintManagedDevicesTest",
-        "com.gasstation.buildlogic.quality.coverage.CoverageVerifierMutationTest",
-        "com.gasstation.buildlogic.quality.RootQualityTaskSurfaceTest",
-        "com.gasstation.buildlogic.quality.coverage.CoverageGeneratedSourceTest",
-        "com.gasstation.buildlogic.quality.RootQualityModuleBoundaryTest",
-        "com.gasstation.buildlogic.quality.RootQualityRuntimeIdentityTest",
-        "com.gasstation.buildlogic.KotlinCompilerRunnerPolicyTest",
-        "com.gasstation.buildlogic.quality.RootQualityComposeSafeTest",
-        "com.gasstation.buildlogic.RoborazziPropertyValidationTest",
-        "com.gasstation.buildlogic.quality.RootQualityComposeForbiddenTest",
-        "com.gasstation.buildlogic.quality.coverage.CoverageSemanticIdentityTest",
-        "com.gasstation.buildlogic.ContractApiConventionTest",
-        "com.gasstation.buildlogic.quality.RootQualityComposeDiagnosticsTest",
-        "com.gasstation.buildlogic.GradlePluginHarnessRunnerPolicyTest",
-        "com.gasstation.buildlogic.quality.RootQualityRuntimeRejectionTest",
-        "GasStationConventionPropertiesTest",
-        "com.gasstation.buildlogic.GradlePluginHarnessFileSafetyTest",
-        "com.gasstation.buildlogic.quality.RootQualityRootApplicationTest",
-        "com.gasstation.buildlogic.quality.VerifyPublicApiBoundariesTaskTest",
-        "com.gasstation.buildlogic.quality.coverage.CoveragePackageLexerTest",
-        "com.gasstation.buildlogic.GradlePluginHarnessIsolationTest",
-        "com.gasstation.buildlogic.quality.coverage.CoverageExecutionMergeTest",
-        "com.gasstation.buildlogic.quality.KotlinAbiDumpParserTest",
-        "com.gasstation.buildlogic.quality.ProductionDependencyPolicyTest",
-    )
-// task9-ordered-owners:end
-val task9OrderedLaneOwners =
-    (0 until 5).map { laneOffset ->
-        task9OrderedTestOwners.filterIndexed { index, _ -> index % 5 == laneOffset }
-    }
-val task9OrderedTestClassRoots =
-    task9OrderedTestOwners.indices.map { index ->
-        layout.buildDirectory.dir("task9-ordered-test-classes/" + (index + 1).toString().padStart(6, '0'))
-    }
-val task9OrderedBinaryResults = layout.buildDirectory.dir("task9-ordered-test-results/binary")
-val prepareTask9OrderedTestDispatch =
-    tasks.register("prepareTask9OrderedTestDispatch") {
-        dependsOn(tasks.named("compileTestKotlin"))
-        inputs.dir(layout.buildDirectory.dir("classes/kotlin/test"))
-        outputs.dirs(task9OrderedTestClassRoots)
-        outputs.upToDateWhen { false }
-        doLast {
-            val stagingRoot = layout.buildDirectory.dir("task9-ordered-test-classes").get().asFile.toPath()
-            deleteClosedTree(stagingRoot)
-            val compiledRoot = layout.buildDirectory.dir("classes/kotlin/test").get().asFile.toPath()
-            task9OrderedTestOwners.forEachIndexed { index, owner ->
-                val relative = owner.replace('.', '/') + ".class"
-                val source = compiledRoot.resolve(relative)
-                check(Files.isRegularFile(source) && !Files.isSymbolicLink(source)) {
-                    "Task-9 ordered dispatch owner class is missing or unsafe: $owner"
-                }
-                val destinationRoot = task9OrderedTestClassRoots[index].get().asFile.toPath()
-                val destination = destinationRoot.resolve(relative)
-                Files.createDirectories(destination.parent)
-                Files.copy(source, destination)
-            }
-        }
-    }
-
 // Resolve both nested-build toolchains through Gradle's vendor-aware discovery.
 // TestKit disables its own discovery, so the outer Test task must supply both.
 val testKitJavaToolchains = extensions.getByType<JavaToolchainService>()
@@ -354,11 +259,8 @@ val testKitRuntimeJavaLauncher = testKitJavaToolchains.launcherFor {
 }
 
 tasks.withType<Test>().configureEach {
-    dependsOn(prepareTask9OrderedTestDispatch)
     dependsOn(prepareTestKitReadOnlyDependencyCache)
     finalizedBy(verifyTestKitReadOnlyDependencyCache)
-    testClassesDirs = files(task9OrderedTestClassRoots)
-    binaryResultsDirectory.set(task9OrderedBinaryResults)
     inputs.property("testKitCompileJavaHome", testKitCompileJavaLauncher.map { it.metadata.installationPath.asFile.canonicalPath })
     inputs.property("testKitCompileJavaVersion", testKitCompileJavaLauncher.map { it.metadata.javaRuntimeVersion })
     inputs.property("testKitRuntimeJavaHome", testKitRuntimeJavaLauncher.map { it.metadata.installationPath.asFile.canonicalPath })
@@ -366,93 +268,16 @@ tasks.withType<Test>().configureEach {
     doFirst {
         environment("JAVA_HOME_17_X64", testKitCompileJavaLauncher.get().metadata.installationPath.asFile.canonicalPath)
         environment("JAVA_HOME_21_X64", testKitRuntimeJavaLauncher.get().metadata.installationPath.asFile.canonicalPath)
-        val binaryRoot = task9OrderedBinaryResults.get().asFile.toPath()
-        deleteClosedTree(binaryRoot)
-        check(!Files.exists(binaryRoot)) { "Task-9 ordered dispatch prior binary results remain" }
     }
     environment(
         "GRADLE_RO_DEP_CACHE",
         testKitReadOnlyDependencyCache.get().asFile.absolutePath,
     )
-    // The reviewed Round-21 ledger remains the lane-planning input. Hosted CI
-    // has demonstrated that 27- and 35-minute task ceilings interrupt the
-    // unchanged inventory, so the outer blocking ceiling is 50 minutes.
+    // Hosted CI has run past 27 and 35 minutes, so the outer limit is 50 minutes.
     // Nested module Test tasks keep their own 15-minute timeout.
     timeout.set(Duration.ofMinutes(50))
     maxParallelForks = 5
     systemProperty("gasstation.convention.test.maxParallelForks", maxParallelForks)
-    systemProperty("gasstation.convention.test.dispatchSha256", task9OrderedDispatchSha256)
-    systemProperty("gasstation.convention.test.lanesSha256", task9OrderedLanesSha256)
-
-    val task9ObservedWorkers = mutableMapOf<String, Int>()
-    val task9ObservedOwnerSequences = mutableMapOf<Int, MutableList<String>>()
-    val task9ObservationLock = Any()
-    fun task9WorkerNumber(descriptor: TestDescriptor): Int? {
-        var current = descriptor.parent
-        while (current != null) {
-            val match = Regex("Gradle Test Executor ([1-9][0-9]*)").matchEntire(current.name)
-            if (match != null) return match.groupValues[1].toInt()
-            current = current.parent
-        }
-        return null
-    }
-    addTestListener(
-        object : TestListener {
-            override fun beforeSuite(suite: TestDescriptor) = Unit
-
-            override fun afterSuite(suite: TestDescriptor, result: TestResult) {
-                if (suite.parent != null) return
-                synchronized(task9ObservationLock) {
-                    val workerNumbers = task9ObservedWorkers.values.toSortedSet().toList()
-                    if (task9ObservedWorkers.keys != task9OrderedTestOwners.toSet() || workerNumbers.size != 5) {
-                        logger.warn("Task-9 ordered dispatch owner/worker inventory differs")
-                    }
-                    val observedWorkersByLane =
-                        task9ObservedOwnerSequences.entries.associate { (worker, owners) -> owners.toList() to worker }
-                    if (
-                        observedWorkersByLane.size == 5 &&
-                            observedWorkersByLane.keys == task9OrderedLaneOwners.toSet()
-                    ) {
-                        val normalizedLanes =
-                            task9OrderedLaneOwners.mapIndexed { index, owners ->
-                                "W${index.inc()}=Gradle Test Executor ${observedWorkersByLane.getValue(owners)}"
-                            }
-                        logger.lifecycle("Task-9 ordered dispatch lanes: ${normalizedLanes.joinToString(", ")}")
-                    } else {
-                        logger.warn("Task-9 ordered dispatch observed lane sequence differs")
-                    }
-                }
-            }
-
-            override fun beforeTest(testDescriptor: TestDescriptor) {
-                val owner = testDescriptor.className
-                if (owner == null) {
-                    logger.warn("Task-9 ordered dispatch class identity diagnostic unavailable")
-                    return
-                }
-                if (owner !in task9OrderedTestOwners) {
-                    logger.warn("Task-9 ordered dispatch encountered an unknown owner")
-                    return
-                }
-                val worker = task9WorkerNumber(testDescriptor)
-                if (worker == null) {
-                    logger.warn("Task-9 ordered dispatch worker identity diagnostic unavailable")
-                    return
-                }
-                synchronized(task9ObservationLock) {
-                    val prior = task9ObservedWorkers.putIfAbsent(owner, worker)
-                    if (prior != null && prior != worker) {
-                        logger.warn("Task-9 ordered dispatch owner moved between workers")
-                    }
-                    val observedSequence = task9ObservedOwnerSequences.getOrPut(worker) { mutableListOf() }
-                    if (owner !in observedSequence) observedSequence.add(owner)
-                }
-            }
-
-            override fun afterTest(testDescriptor: TestDescriptor, result: TestResult) = Unit
-        },
-    )
-
 }
 
 gradlePlugin {

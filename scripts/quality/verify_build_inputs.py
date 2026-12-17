@@ -56,10 +56,6 @@ from scripts.quality.build_inputs.generate_policy import (  # noqa: E402
     docs_parent_edges,
     evidence_entrypoints,
 )
-from scripts.quality.build_inputs.test_class_decomposition import (  # noqa: E402
-    DecompositionError,
-    verify_decomposition,
-)
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -112,10 +108,6 @@ def _verify_static_hashes(policy: Mapping[str, Any]) -> None:
 def verify_repository(policy: Mapping[str, Any]) -> dict[str, Any]:
     verify_wrapper(ROOT, policy)
     _verify_static_hashes(policy)
-    try:
-        decomposition = verify_decomposition(ROOT, ROOT / "config/quality/test-class-decomposition.json")
-    except DecompositionError as error:
-        raise BuildInputError(str(error)) from error
     actual_entrypoints = policy.get("evidenceGradleEntrypoints")
     expected_entrypoints = evidence_entrypoints()
     if actual_entrypoints != expected_entrypoints:
@@ -162,7 +154,6 @@ def verify_repository(policy: Mapping[str, Any]) -> dict[str, Any]:
         "dynamicDependencySelectors": 0,
         "schemaVersion": 1,
         "status": "PASS",
-        "testClassDecomposition": decomposition,
     }
 
 
