@@ -64,7 +64,7 @@ CI_REFERENCE = re.compile(r"\bCI(?:\s+job)?\s+`([A-Za-z0-9_-]+)`", re.IGNORECASE
 GRADLE_TOKEN = re.compile(r"^:?[A-Za-z0-9_-]+(?::[A-Za-z0-9_-]+)+$")
 REPOSITORY_TOP_LEVELS = {
     ".github", ".codex", ".claude", "app", "benchmark", "build-logic", "core",
-    "data", "docs", "domain", "feature", "gradle", "scripts", "tools",
+    "data", "docs", "domain", "feature", "gradle", "scripts", "tools", "web",
 }
 
 RETRY_POLICY_SOURCE = "data/station/src/main/kotlin/com/gasstation/data/station/StationRetryPolicy.kt"
@@ -1448,6 +1448,43 @@ def owner_issues(texts: dict[str, str]) -> list[str]:
     return issues
 
 
+GRADLE_OPTIONS_WITH_VALUE = {
+    "--build-file", "-b", "--configuration-cache-problems",
+    "--console", "--dependency-verification", "--gradle-user-home", "--group",
+    "-g", "--include-build", "--init-script", "-I", "--max-workers",
+    "--priority", "--project-cache-dir", "--project-dir", "-p",
+    "--settings-file", "-c", "--tests", "--warning-mode",
+    "--write-verification-metadata",
+}
+GRADLE_TASK = re.compile(r":[A-Za-z0-9_-]+(?::[A-Za-z0-9_-]+)+|[A-Za-z][A-Za-z0-9_-]*")
+
+
+def gradle_tasks_in_command(line: str) -> set[str]:
+    """Read the tasks that one shell line passes to ./gradlew, up to the next shell operator."""
+    lexer = shlex.shlex(line, posix=True, punctuation_chars=True)
+    lexer.whitespace_split = True
+    try:
+        words = list(lexer)
+    except ValueError:
+        return set()
+    tasks: set[str] = set()
+    in_gradle = skip_value = False
+    for word in words:
+        if set(word) <= set("();<>|&"):
+            in_gradle = skip_value = False
+        elif word == "./gradlew":
+            in_gradle, skip_value = True, False
+        elif not in_gradle:
+            continue
+        elif skip_value:
+            skip_value = False
+        elif word in GRADLE_OPTIONS_WITH_VALUE:
+            skip_value = True
+        elif GRADLE_TASK.fullmatch(word):
+            tasks.add(word)
+    return tasks
+
+
 def canonical_gradle_tasks(texts: dict[str, str]) -> set[str]:
     tasks: set[str] = set()
     for text in texts.values():
@@ -1458,36 +1495,8 @@ def canonical_gradle_tasks(texts: dict[str, str]) -> set[str]:
                 section = section[:next_owner.start()]
             blocks = re.findall(r"(?ms)^```(?:bash|sh|shell)?\s*\n(.*?)^```\s*$", section)
             for block in blocks:
-                command = block.replace("\\\n", " ")
-                if "./gradlew" not in command:
-                    continue
-                try:
-                    words = shlex.split(command, comments=True, posix=True)
-                except ValueError:
-                    continue
-                start = words.index("./gradlew") + 1
-                option_takes_value = {
-                    "--build-file", "-b", "--configuration-cache-problems",
-                    "--console", "--dependency-verification", "--gradle-user-home", "--group",
-                    "-g", "--include-build", "--init-script", "-I", "--max-workers",
-                    "--priority", "--project-cache-dir", "--project-dir", "-p",
-                    "--settings-file", "-c", "--tests", "--warning-mode",
-                    "--write-verification-metadata",
-                }
-                skip_value = False
-                for token in words[start:]:
-                    if skip_value:
-                        skip_value = False
-                        continue
-                    if token in option_takes_value:
-                        skip_value = True
-                        continue
-                    if token.startswith("-"):
-                        continue
-                    if "=" in token:
-                        continue
-                    if re.fullmatch(r":[A-Za-z0-9_-]+(?::[A-Za-z0-9_-]+)+|[A-Za-z][A-Za-z0-9_-]*", token):
-                        tasks.add(token)
+                for line in block.replace("\\\n", " ").splitlines():
+                    tasks.update(gradle_tasks_in_command(line))
     return tasks
 
 
