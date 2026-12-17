@@ -159,8 +159,6 @@ class GasStationRootWatchlistLayoutTest {
                 priceNumberLabel = "${1_680 + index * 10}",
                 priceUnitLabel = "원",
                 distanceLabel = "${index + 1}.0km",
-                distanceNumberLabel = "${index + 1}.0",
-                distanceUnitLabel = "km",
                 priceDeltaWon = null,
                 lastSeenAt = Instant.parse("2026-07-17T02:00:00Z"),
                 lastSeenLabel = "7월 17일 11:00",

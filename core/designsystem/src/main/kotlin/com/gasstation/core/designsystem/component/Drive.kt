@@ -20,6 +20,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -34,6 +35,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.gasstation.core.designsystem.ColorBlack
+import com.gasstation.core.designsystem.ColorSupportInfo
+import com.gasstation.core.designsystem.ColorSupportInfoOnDark
 import com.gasstation.core.designsystem.ColorYellow
 import com.gasstation.core.designsystem.GasStationTheme
 import com.gasstation.core.designsystem.R
@@ -112,6 +115,30 @@ fun DrivePrice(
             softWrap = false,
         )
     }
+}
+
+/** The distance beside a price, with the same size in the nearby and saved lists. */
+@Composable
+fun DriveDistance(label: String, modifier: Modifier = Modifier) {
+    val narrow = LocalWindowInfo.current.containerDpSize.width <= 375.dp
+    Text(
+        label,
+        modifier,
+        style = GasStationTheme.typography.metricValue.copy(
+            fontSize = if (narrow) 14.sp else 15.sp,
+            lineHeight = 21.sp,
+            letterSpacing = (-0.3).sp,
+        ),
+    )
+}
+
+/** Red for a rise and blue for a fall, readable on light and dark screens. */
+@Composable
+@ReadOnlyComposable
+fun drivePriceChangeColor(rising: Boolean): Color = when {
+    rising -> MaterialTheme.colorScheme.error
+    MaterialTheme.colorScheme.background.luminance() < 0.5f -> ColorSupportInfoOnDark
+    else -> ColorSupportInfo
 }
 
 @Composable

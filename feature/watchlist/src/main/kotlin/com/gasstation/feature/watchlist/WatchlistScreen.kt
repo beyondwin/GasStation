@@ -61,16 +61,16 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
-import com.gasstation.core.designsystem.ColorSupportInfo
-import com.gasstation.core.designsystem.ColorSupportInfoOnDark
 import com.gasstation.core.designsystem.ColorYellow
 import com.gasstation.core.designsystem.GasStationTheme
 import com.gasstation.core.designsystem.component.DriveArtwork
 import com.gasstation.core.designsystem.component.DriveBookmark
+import com.gasstation.core.designsystem.component.DriveDistance
 import com.gasstation.core.designsystem.component.DrivePrice
 import com.gasstation.core.designsystem.component.GasStationBrandLogoTile
 import com.gasstation.core.designsystem.component.GasStationRowDivider
 import com.gasstation.core.designsystem.component.UrbanSignalTokens
+import com.gasstation.core.designsystem.component.drivePriceChangeColor
 import com.gasstation.core.designsystem.component.driveEdge
 import com.gasstation.core.designsystem.gasStationFuelTypeLabel
 import com.gasstation.core.designsystem.gasStationPriceDigits
@@ -304,12 +304,12 @@ internal fun WatchlistRow(
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 SavedBrand(station, compact)
                 StationMetrics(station, checkAge)
-                Distance(station)
+                station.distanceLabel?.let { DriveDistance(it) }
             }
         } else {
             SavedBrand(station, compact)
             StationMetrics(station, checkAge, Modifier.weight(1f).padding(horizontal = if (compact) 9.dp else 12.dp))
-            Distance(station)
+            station.distanceLabel?.let { DriveDistance(it) }
         }
         val saved = stringResource(R.string.watchlist_saved_state_description)
         val remove = stringResource(R.string.watchlist_remove_description, station.name)
@@ -335,19 +335,6 @@ private fun SavedBrand(station: WatchlistItemUiModel, compact: Boolean) {
         contentDescription = stringResource(R.string.watchlist_brand_description, station.brandLabel),
         tileSize = if (compact) UrbanSignalTokens.compactLogoTileSize else UrbanSignalTokens.mainLogoTileSize,
         logoSize = if (compact) UrbanSignalTokens.compactLogoSize else UrbanSignalTokens.mainLogoSize,
-    )
-}
-
-@Composable
-private fun Distance(station: WatchlistItemUiModel) {
-    val compact = LocalWindowInfo.current.containerDpSize.width <= 375.dp
-    Text(
-        station.distanceLabel ?: return,
-        style = GasStationTheme.typography.metricValue.copy(
-            fontSize = if (compact) 14.sp else 15.sp,
-            lineHeight = 21.sp,
-            letterSpacing = (-0.3).sp,
-        ),
     )
 }
 
@@ -396,7 +383,6 @@ private fun StationMetrics(station: WatchlistItemUiModel, checkAge: String?, mod
 
 @Composable
 private fun PriceDelta(station: WatchlistItemUiModel, modifier: Modifier = Modifier) {
-    val colors = MaterialTheme.colorScheme
     val tone = station.priceDeltaTone
     if (tone == WatchlistPriceDeltaTone.Unavailable || tone == WatchlistPriceDeltaTone.Neutral) {
         val text = if (tone == WatchlistPriceDeltaTone.Unavailable) {
@@ -404,7 +390,7 @@ private fun PriceDelta(station: WatchlistItemUiModel, modifier: Modifier = Modif
         } else {
             R.string.watchlist_price_delta_neutral
         }
-        Text(stringResource(text), modifier, style = GasStationTheme.typography.meta, color = colors.onSurfaceVariant)
+        Text(stringResource(text), modifier, style = GasStationTheme.typography.meta, color = MaterialTheme.colorScheme.onSurfaceVariant)
         return
     }
     val up = tone == WatchlistPriceDeltaTone.Rise
@@ -417,11 +403,7 @@ private fun PriceDelta(station: WatchlistItemUiModel, modifier: Modifier = Modif
     Text(
         pluralStringResource(if (up) R.plurals.watchlist_rise else R.plurals.watchlist_fall, amount, amount),
         modifier.clearAndSetSemantics { contentDescription = label },
-        color = when {
-            up -> colors.error
-            colors.surface.luminance() < 0.5f -> ColorSupportInfoOnDark
-            else -> ColorSupportInfo
-        },
+        color = drivePriceChangeColor(rising = up),
         style = GasStationTheme.typography.chip.copy(fontSize = 13.sp, lineHeight = 18.sp),
     )
 }

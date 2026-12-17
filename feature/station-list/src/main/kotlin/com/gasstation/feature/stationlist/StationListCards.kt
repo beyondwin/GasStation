@@ -16,8 +16,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
@@ -32,16 +30,14 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.gasstation.core.designsystem.ColorNeutralMuted
-import com.gasstation.core.designsystem.ColorSupportError
-import com.gasstation.core.designsystem.ColorSupportInfo
-import com.gasstation.core.designsystem.ColorSupportInfoOnDark
 import com.gasstation.core.designsystem.GAS_STATION_WON_UNIT
 import com.gasstation.core.designsystem.GasStationTheme
 import com.gasstation.core.designsystem.component.DriveBookmark
+import com.gasstation.core.designsystem.component.DriveDistance
 import com.gasstation.core.designsystem.component.DrivePrice
 import com.gasstation.core.designsystem.component.GasStationBrandLogoTile
 import com.gasstation.core.designsystem.component.UrbanSignalTokens
+import com.gasstation.core.designsystem.component.drivePriceChangeColor
 import com.gasstation.core.designsystem.R as DesignR
 
 internal const val STATION_LIST_ROW_TAG = "station-list-row"
@@ -119,14 +115,7 @@ internal fun StationCard(
             if (width > 340.dp || large) {
                 Icon(painterResource(DesignR.drawable.drive_route), null, Modifier.size(15.dp), tint = MaterialTheme.colorScheme.outline)
             }
-            Text(
-                station.distanceLabel,
-                style = GasStationTheme.typography.metricValue.copy(
-                    fontSize = if (small) 14.sp else 15.sp,
-                    lineHeight = 21.sp,
-                    letterSpacing = (-0.3).sp,
-                ),
-            )
+            DriveDistance(station.distanceLabel)
         }
     }
     Row(modifier.fillMaxWidth(), verticalAlignment = if (large) Alignment.Top else Alignment.CenterVertically) {
@@ -185,17 +174,9 @@ private fun StationListPriceHistoryUiModel.presentation(): PriceHistoryPresentat
 private fun PriceDeltaIndicator(history: PriceHistoryPresentation, modifier: Modifier = Modifier) {
     val typography = GasStationTheme.typography
     val (label, tone) = history
-    val stockColor = tone.toColor()
-    val darkCanvas = MaterialTheme.colorScheme.background.luminance() < 0.5f
     val color = when (tone) {
-        PriceDeltaTone.Rise -> if (darkCanvas) MaterialTheme.colorScheme.error else stockColor
-
-        PriceDeltaTone.Fall -> if (darkCanvas) {
-            ColorSupportInfoOnDark
-        } else {
-            stockColor
-        }
-
+        PriceDeltaTone.Rise -> drivePriceChangeColor(rising = true)
+        PriceDeltaTone.Fall -> drivePriceChangeColor(rising = false)
         PriceDeltaTone.Neutral -> MaterialTheme.colorScheme.onSurfaceVariant
     }
 
@@ -229,10 +210,4 @@ private fun WatchToggleButton(name: String, watched: Boolean, onClick: () -> Uni
     ) {
         DriveBookmark(watched)
     }
-}
-
-internal fun PriceDeltaTone.toColor(): Color = when (this) {
-    PriceDeltaTone.Rise -> ColorSupportError
-    PriceDeltaTone.Fall -> ColorSupportInfo
-    PriceDeltaTone.Neutral -> ColorNeutralMuted
 }
