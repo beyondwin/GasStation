@@ -17,4 +17,9 @@ class StationCachePolicy(private val staleAfter: Duration = Duration.ofMinutes(5
     }
 
     fun pruneCutoff(now: Instant): Instant = now.minus(retainFor)
+
+    companion object {
+        /** Searches inside the same square share a snapshot. Demo seeding must use the same size. */
+        const val BUCKET_METERS = 250
+    }
 }

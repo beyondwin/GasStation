@@ -10,6 +10,7 @@ import com.gasstation.core.model.BrandFilter
 import com.gasstation.core.model.FuelType
 import com.gasstation.core.model.SearchRadius
 import com.gasstation.core.model.SortOrder
+import com.gasstation.data.station.StationCachePolicy
 import com.gasstation.demo.seed.DemoSeedAssetLoader
 import com.gasstation.demo.seed.DemoSeedDocument
 import com.gasstation.demo.seed.DemoSeedOrigin
@@ -135,9 +136,5 @@ class DemoSeedStartupHook @Inject constructor(
         fuelType = FuelType.valueOf(fuelType),
         brandFilter = BrandFilter.ALL,
         sortOrder = SortOrder.DISTANCE,
-    ).toCacheKey(bucketMeters = CACHE_BUCKET_METERS)
-
-    private companion object {
-        const val CACHE_BUCKET_METERS = 250
-    }
+    ).toCacheKey(bucketMeters = StationCachePolicy.BUCKET_METERS)
 }

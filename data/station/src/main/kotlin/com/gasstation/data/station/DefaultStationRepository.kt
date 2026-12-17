@@ -57,7 +57,7 @@ class DefaultStationRepository @Inject internal constructor(
     private val latestWatchIntentGate: LatestWatchIntentGate,
 ) : StationRepository {
     override fun observeNearbyStations(query: StationQuery): Flow<StationSearchResult> {
-        val cacheKey = query.toCacheKey(bucketMeters = DEFAULT_BUCKET_METERS)
+        val cacheKey = query.toCacheKey(bucketMeters = StationCachePolicy.BUCKET_METERS)
 
         return stationBucketSnapshotObserver.observe(
             latitudeBucket = cacheKey.latitudeBucket,
@@ -157,7 +157,7 @@ class DefaultStationRepository @Inject internal constructor(
     }
 
     override suspend fun refreshNearbyStations(query: StationQuery) {
-        val cacheKey = query.toCacheKey(bucketMeters = DEFAULT_BUCKET_METERS)
+        val cacheKey = query.toCacheKey(bucketMeters = StationCachePolicy.BUCKET_METERS)
         val ticket = latestRefreshGate.begin(cacheKey)
         try {
             refreshNearbyStationsInternal(query, cacheKey, ticket)
@@ -336,10 +336,6 @@ class DefaultStationRepository @Inject internal constructor(
 
     private suspend fun deleteWatchedStation(stationId: String) {
         watchedStationDao.delete(stationId)
-    }
-
-    private companion object {
-        const val DEFAULT_BUCKET_METERS = 250
     }
 }
 
