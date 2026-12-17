@@ -19,8 +19,7 @@ import com.gasstation.domain.station.model.StationEvent
 import com.gasstation.feature.settings.SettingsSection
 import com.gasstation.feature.stationlist.StationListCommandPayload
 import com.gasstation.feature.watchlist.WatchlistItemUiModel
-import com.gasstation.map.ExternalMapLaunchResult
-import com.gasstation.map.ExternalMapLauncher
+import com.gasstation.map.ExternalMapRequest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -46,8 +45,6 @@ class GasStationTopLevelNavigationTest {
             priceNumberLabel = null,
             priceUnitLabel = null,
             distanceLabel = null,
-            distanceNumberLabel = null,
-            distanceUnitLabel = null,
             priceDeltaWon = null,
             lastSeenAt = null,
             lastSeenLabel = "",
@@ -55,7 +52,7 @@ class GasStationTopLevelNavigationTest {
             longitude = 127.04,
         )
         val origin = Coordinates(37.49, 127.02)
-        val destinationOnly = StationListCommandPayload.OpenExternalMap(
+        val destinationOnly = ExternalMapRequest(
             "saved",
             MapProvider.TMAP,
             "Saved station",
@@ -64,11 +61,11 @@ class GasStationTopLevelNavigationTest {
             37.51,
             127.04,
         )
-        assertEquals(destinationOnly, station.mapCommand(MapProvider.TMAP, null, true))
-        assertEquals(destinationOnly, station.mapCommand(MapProvider.TMAP, origin, false))
+        assertEquals(destinationOnly, station.mapRequest(MapProvider.TMAP, null, true))
+        assertEquals(destinationOnly, station.mapRequest(MapProvider.TMAP, origin, false))
         assertEquals(
             destinationOnly.copy(originLatitude = origin.latitude, originLongitude = origin.longitude),
-            station.mapCommand(MapProvider.TMAP, origin, true),
+            station.mapRequest(MapProvider.TMAP, origin, true),
         )
         assertEquals(GasStationDestination.Watchlist.WITHOUT_ORIGIN, GasStationDestination.Watchlist.createRoute(null))
     }
@@ -97,96 +94,21 @@ class GasStationTopLevelNavigationTest {
     }
 
     @Test
-    fun `external map command forwards every payload field unchanged`() {
-        val calls = mutableListOf<List<Any?>>()
-        val launcher = object : ExternalMapLauncher {
-            override fun open(
-                provider: MapProvider,
-                stationName: String,
-                originLatitude: Double?,
-                originLongitude: Double?,
-                latitude: Double,
-                longitude: Double,
-            ): ExternalMapLaunchResult {
-                calls += listOf(provider, stationName, originLatitude, originLongitude, latitude, longitude)
-                return ExternalMapLaunchResult.StoreOpened
-            }
-        }
+    fun `nearby directions forward every payload field unchanged`() {
         val command = StationListCommandPayload.OpenExternalMap(
             stationId = "station-1",
             provider = MapProvider.KAKAO_MAP,
             stationName = "테스트 주유소",
-            originLatitude = null,
-            originLongitude = null,
+            originLatitude = 37.49,
+            originLongitude = 127.02,
             latitude = 37.5123,
             longitude = 127.0456,
         )
 
-        val handled = openExternalMapCommand(launcher, command)
-
-        assertEquals(MapLaunchOutcome.StoreOpened, handled)
-        for (id in listOf("DEMO-RTO-001", "DEMO-ETC-001")) {
-            val sample = command.copy(stationId = id)
-            assertEquals(MapLaunchOutcome.DemoNotice, openExternalMapCommand(launcher, sample, demo = true))
-        }
         assertEquals(
-            listOf(
-                listOf(
-                    MapProvider.KAKAO_MAP,
-                    "테스트 주유소",
-                    null,
-                    null,
-                    37.5123,
-                    127.0456,
-                ),
-            ),
-            calls,
+            ExternalMapRequest("station-1", MapProvider.KAKAO_MAP, "테스트 주유소", 37.49, 127.02, 37.5123, 127.0456),
+            command.mapRequest(),
         )
-    }
-
-    @Test
-    fun `prod always forwards a destination to the map launcher`() {
-        val launcher = object : ExternalMapLauncher {
-            override fun open(
-                provider: MapProvider,
-                stationName: String,
-                originLatitude: Double?,
-                originLongitude: Double?,
-                latitude: Double,
-                longitude: Double,
-            ) = ExternalMapLaunchResult.Opened
-        }
-        val sample = StationListCommandPayload.OpenExternalMap("DEMO-ETC-001", MapProvider.TMAP, "Test", null, null, 37.5, 127.0)
-        assertEquals(MapLaunchOutcome.Opened, openExternalMapCommand(launcher, sample, demo = false))
-    }
-
-    @Test
-    fun `external map command reports an unavailable launcher as unhandled`() {
-        val launcher = object : ExternalMapLauncher {
-            override fun open(
-                provider: MapProvider,
-                stationName: String,
-                originLatitude: Double?,
-                originLongitude: Double?,
-                latitude: Double,
-                longitude: Double,
-            ): ExternalMapLaunchResult = ExternalMapLaunchResult.Failed
-        }
-
-        val handled = openExternalMapCommand(
-            launcher,
-            StationListCommandPayload.OpenExternalMap(
-                stationId = "station-1",
-                provider = MapProvider.KAKAO_MAP,
-                stationName = "테스트 주유소",
-                originLatitude = null,
-                originLongitude = null,
-                latitude = 37.5123,
-                longitude = 127.0456,
-            ),
-        )
-
-        assertEquals(MapLaunchOutcome.Failed, handled)
     }
 
     @Test
