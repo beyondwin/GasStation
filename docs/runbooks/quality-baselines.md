@@ -91,7 +91,7 @@ PIT는 `domain:station`, `domain:location`, `domain:settings`의 코드를 조�
 
 ```bash
 scripts/quality/run_pitest.sh
-scripts/quality/run_pitest.sh --base origin/main
+scripts/quality/run_pitest.sh --base "$(git rev-parse origin/main)"
 ```
 
 `--base`를 주면 그 커밋 이후 바뀐 모듈만 검사하고, 공통 입력이 바뀌었으면 세 모듈을 모두 검사한다. 다음 중 하나라도 해당하면 실패한다.
