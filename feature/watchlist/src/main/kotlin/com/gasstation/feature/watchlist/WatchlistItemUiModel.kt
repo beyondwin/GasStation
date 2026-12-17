@@ -1,9 +1,7 @@
 package com.gasstation.feature.watchlist
 
-import com.gasstation.core.designsystem.GAS_STATION_DISTANCE_UNIT
 import com.gasstation.core.designsystem.GAS_STATION_WON_UNIT
 import com.gasstation.core.designsystem.gasStationBrandLabel
-import com.gasstation.core.designsystem.gasStationDistanceDigits
 import com.gasstation.core.designsystem.gasStationDistanceLabel
 import com.gasstation.core.designsystem.gasStationPriceDigits
 import com.gasstation.core.designsystem.gasStationPriceLabel
@@ -25,8 +23,6 @@ data class WatchlistItemUiModel(
     val priceNumberLabel: String?,
     val priceUnitLabel: String?,
     val distanceLabel: String?,
-    val distanceNumberLabel: String?,
-    val distanceUnitLabel: String?,
     val priceDeltaWon: Int?,
     val priceDeltaTone: WatchlistPriceDeltaTone = WatchlistPriceDeltaTone.Neutral,
     val lastSeenAt: Instant?,
@@ -44,8 +40,6 @@ data class WatchlistItemUiModel(
             require(priceNumberLabel == null) { "priceNumberLabel must be null when price is unavailable" }
             require(priceUnitLabel == null) { "priceUnitLabel must be null when price is unavailable" }
         }
-        require(distanceLabel == null || !distanceNumberLabel.isNullOrBlank()) { "distanceNumberLabel must not be blank" }
-        require(distanceLabel == null || !distanceUnitLabel.isNullOrBlank()) { "distanceUnitLabel must not be blank" }
     }
 
     constructor(summary: WatchedStationSummary) : this(
@@ -59,8 +53,6 @@ data class WatchlistItemUiModel(
         priceNumberLabel = summary.price?.gasStationPriceDigits(),
         priceUnitLabel = summary.price?.let { GAS_STATION_WON_UNIT },
         distanceLabel = summary.distance?.gasStationDistanceLabel(),
-        distanceNumberLabel = summary.distance?.gasStationDistanceDigits(),
-        distanceUnitLabel = summary.distance?.let { GAS_STATION_DISTANCE_UNIT },
         priceDeltaWon = summary.priceDelta.amountWonOrNull,
         priceDeltaTone = summary.priceDelta.toTone(),
         lastSeenAt = summary.lastSeenAt,

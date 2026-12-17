@@ -120,8 +120,6 @@ class WatchlistSummaryUiModelTest {
         priceNumberLabel = priceWon?.toString(),
         priceUnitLabel = priceWon?.let { "원" },
         distanceLabel = "0.3km",
-        distanceNumberLabel = "0.3",
-        distanceUnitLabel = "km",
         priceDeltaWon = null,
         lastSeenAt = lastSeenAt,
         lastSeenLabel = lastSeenAt.toWatchlistLastSeenLabel(ZoneId.of("Asia/Seoul"), Locale.KOREAN),

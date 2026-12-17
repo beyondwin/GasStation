@@ -74,8 +74,6 @@ class WatchlistViewModelTest {
             assertNull(repo.queries.single().origin)
             val item = vm.uiState.value.stations.single()
             assertNull(item.distanceLabel)
-            assertNull(item.distanceNumberLabel)
-            assertNull(item.distanceUnitLabel)
             for (outcome in MapLaunchOutcome.entries) {
                 logger.events.clear()
                 assertEquals(outcome, vm.launchMap(item) { outcome })

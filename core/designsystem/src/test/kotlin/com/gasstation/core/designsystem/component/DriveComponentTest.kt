@@ -10,6 +10,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.WindowInfo
@@ -37,6 +38,9 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
+import com.gasstation.core.designsystem.ColorSupportError
+import com.gasstation.core.designsystem.ColorSupportInfo
+import com.gasstation.core.designsystem.ColorSupportInfoOnDark
 import com.gasstation.core.designsystem.GasStationTheme
 import com.gasstation.core.model.Brand
 import org.junit.Assert.assertEquals
@@ -104,6 +108,26 @@ class DriveComponentTest {
         composeRule.onNodeWithTag("station").assertTextEquals("12,350", "원/L", "역삼주유소").performClick()
         assertTrue(opened)
         listOf("1,690", "12,350", "1,649").forEach(::assertSingleLineFits)
+    }
+
+    @Test
+    fun `price changes use red for a rise and a blue that suits the canvas for a fall`() {
+        val colors = mutableMapOf<String, Color>()
+        composeRule.setContent {
+            for (dark in listOf(false, true)) {
+                GasStationTheme(darkTheme = dark) {
+                    colors["rise $dark"] = drivePriceChangeColor(rising = true)
+                    colors["fall $dark"] = drivePriceChangeColor(rising = false)
+                    colors["error $dark"] = MaterialTheme.colorScheme.error
+                }
+            }
+        }
+        composeRule.runOnIdle {
+            assertEquals(ColorSupportError, colors["rise false"])
+            assertEquals(colors["error true"], colors["rise true"])
+            assertEquals(ColorSupportInfo, colors["fall false"])
+            assertEquals(ColorSupportInfoOnDark, colors["fall true"])
+        }
     }
 
     @Test

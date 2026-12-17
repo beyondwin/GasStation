@@ -1,9 +1,7 @@
 package com.gasstation.feature.stationlist
 
-import com.gasstation.core.designsystem.GAS_STATION_DISTANCE_UNIT
 import com.gasstation.core.designsystem.GAS_STATION_WON_UNIT
 import com.gasstation.core.designsystem.gasStationBrandLabel
-import com.gasstation.core.designsystem.gasStationDistanceDigits
 import com.gasstation.core.designsystem.gasStationDistanceLabel
 import com.gasstation.core.designsystem.gasStationPriceDigits
 import com.gasstation.core.designsystem.gasStationPriceLabel
@@ -20,8 +18,6 @@ data class StationListItemUiModel(
     val distanceLabel: String,
     val priceNumberLabel: String,
     val priceUnitLabel: String,
-    val distanceNumberLabel: String,
-    val distanceUnitLabel: String,
     val priceHistory: StationListPriceHistoryUiModel,
     val isWatched: Boolean,
     val latitude: Double,
@@ -31,8 +27,6 @@ data class StationListItemUiModel(
     init {
         require(priceNumberLabel.isNotBlank()) { "priceNumberLabel must not be blank" }
         require(priceUnitLabel.isNotBlank()) { "priceUnitLabel must not be blank" }
-        require(distanceNumberLabel.isNotBlank()) { "distanceNumberLabel must not be blank" }
-        require(distanceUnitLabel.isNotBlank()) { "distanceUnitLabel must not be blank" }
     }
 
     constructor(entry: StationListEntry) : this(
@@ -46,8 +40,6 @@ data class StationListItemUiModel(
         distanceLabel = entry.station.distance.gasStationDistanceLabel(),
         priceNumberLabel = entry.station.price.gasStationPriceDigits(),
         priceUnitLabel = GAS_STATION_WON_UNIT,
-        distanceNumberLabel = entry.station.distance.gasStationDistanceDigits(),
-        distanceUnitLabel = GAS_STATION_DISTANCE_UNIT,
         priceHistory = StationListPriceHistoryUiModel.from(entry.priceDelta),
         isWatched = entry.isWatched,
         latitude = entry.station.coordinates.latitude,

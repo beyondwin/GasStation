@@ -42,8 +42,6 @@ class WatchlistItemUiModelTest {
             assertEquals("원", item.priceUnitLabel)
             assertEquals(Brand.GSC, item.brand)
             assertEquals("0.3km", item.distanceLabel)
-            assertEquals("0.3", item.distanceNumberLabel)
-            assertEquals("km", item.distanceUnitLabel)
             assertEquals(27, item.priceDeltaWon)
             assertEquals(WatchlistPriceDeltaTone.Fall, item.priceDeltaTone)
             assertEquals("4월 18일 12:00", item.lastSeenLabel)
@@ -122,8 +120,6 @@ class WatchlistItemUiModelTest {
             priceNumberLabel = "1689",
             priceUnitLabel = "원",
             distanceLabel = "300m",
-            distanceNumberLabel = "0.3",
-            distanceUnitLabel = "km",
             priceDeltaWon = null,
             lastSeenAt = Instant.parse("2026-04-18T03:00:00Z"),
             lastSeenLabel = "4월 18일 12:00",
@@ -134,8 +130,6 @@ class WatchlistItemUiModelTest {
         assertEquals("1689", item.priceNumberLabel)
         assertEquals(Brand.GSC, item.brand)
         assertEquals("원", item.priceUnitLabel)
-        assertEquals("0.3", item.distanceNumberLabel)
-        assertEquals("km", item.distanceUnitLabel)
     }
 
     @Test
@@ -174,8 +168,6 @@ class WatchlistItemUiModelTest {
                 priceNumberLabel = "",
                 priceUnitLabel = "원",
                 distanceLabel = "300m",
-                distanceNumberLabel = "0.3",
-                distanceUnitLabel = "km",
                 priceDeltaWon = null,
                 lastSeenAt = null,
                 lastSeenLabel = "4월 18일 12:00",

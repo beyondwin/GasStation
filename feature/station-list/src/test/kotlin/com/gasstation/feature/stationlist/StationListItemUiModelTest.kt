@@ -58,13 +58,6 @@ class StationListItemUiModelTest {
     }
 
     @Test
-    fun `price delta tone resolves stock colors`() {
-        assertEquals(com.gasstation.core.designsystem.ColorSupportError, PriceDeltaTone.Rise.toColor())
-        assertEquals(com.gasstation.core.designsystem.ColorSupportInfo, PriceDeltaTone.Fall.toColor())
-        assertEquals(com.gasstation.core.designsystem.ColorNeutralMuted, PriceDeltaTone.Neutral.toColor())
-    }
-
-    @Test
     fun `price history states map to presentation tones`() {
         assertEquals(PriceDeltaTone.Neutral, StationListPriceHistoryUiModel.Unavailable.toTone())
         assertEquals(PriceDeltaTone.Neutral, StationListPriceHistoryUiModel.Unchanged.toTone())
