@@ -77,10 +77,8 @@ internal fun GasStationNavigationRoot(
     var originGrant by rememberSaveable { mutableStateOf<String?>(null) }
     val context = LocalContext.current
     val currentGrant = rememberLocationGrant(originGrant)
-    val navigationState = TopLevelNavigationState(
-        origin = validWatchlistOrigin(originLatitude, originLongitude, originGrant, currentGrant),
-    )
-    val hasInvalidOrigin = originLatitude != null && navigationState.origin == null
+    val origin = validWatchlistOrigin(originLatitude, originLongitude, originGrant, currentGrant)
+    val hasInvalidOrigin = originLatitude != null && origin == null
     val canShowSaved by rememberUpdatedState(!hasInvalidOrigin)
     val currentBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = currentBackStackEntry?.destination?.route
@@ -114,12 +112,11 @@ internal fun GasStationNavigationRoot(
             if (shouldShowBottomBar(currentRoute)) {
                 GasStationBottomNavigation(
                     selected = selectedTopLevelDestination(currentRoute),
-                    watchlistEnabled = navigationState.watchlistEnabled,
                     onNearby = {
                         navigateTopLevel(GasStationDestination.StationList.route)
                     },
                     onWatchlist = {
-                        navigateTopLevel(GasStationDestination.Watchlist.createRoute(navigationState.origin))
+                        navigateTopLevel(GasStationDestination.Watchlist.createRoute(origin))
                     },
                     onSettings = {
                         navigateTopLevel(GasStationDestination.Settings.route)

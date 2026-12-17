@@ -117,20 +117,15 @@ fun RowScope.GasStationNavigationBarItem(
     onClick: () -> Unit,
     icon: @Composable () -> Unit,
     modifier: Modifier = Modifier,
-    enabled: Boolean = true,
 ) {
     val selectionScale by animateFloatAsState(
         targetValue = if (selected) 1.06f else 1f,
         animationSpec = tween(durationMillis = 140),
         label = "urban-signal-navigation-selection",
     )
-    val color = when {
-        !enabled -> MaterialTheme.colorScheme.outline.copy(alpha = 0.4f)
-        selected -> ColorBlack
-        else -> MaterialTheme.colorScheme.outline
-    }
+    val color = if (selected) ColorBlack else MaterialTheme.colorScheme.outline
     Box(
-        modifier.weight(1f).height(60.dp).selectable(selected = selected, enabled = enabled, role = Role.Tab, onClick = onClick),
+        modifier.weight(1f).height(60.dp).selectable(selected = selected, role = Role.Tab, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         val indicator = if (selected) Modifier.background(ColorYellow, RoundedCornerShape(32.dp)) else Modifier

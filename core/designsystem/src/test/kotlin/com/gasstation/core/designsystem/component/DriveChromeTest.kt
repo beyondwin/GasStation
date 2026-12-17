@@ -54,8 +54,7 @@ class DriveChromeTest {
     val composeRule = createComposeRule()
 
     @Test
-    fun `a disabled tab ignores touches and becomes selectable once location is available`() {
-        var enabled by mutableStateOf(false)
+    fun `tabs expose their role and move the selection when tapped`() {
         var savedTab by mutableStateOf(false)
         composeRule.setContent {
             GasStationTheme(darkTheme = true) {
@@ -70,16 +69,14 @@ class DriveChromeTest {
                         onClick = { savedTab = true },
                         icon = { DriveBookmark(savedTab) },
                         modifier = Modifier.semantics { contentDescription = "관심" },
-                        enabled = enabled,
                     )
                 }
             }
         }
         val watch = composeRule.onNodeWithContentDescription("관심")
         watch.assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab))
-            .assertHeightIsAtLeast(48.dp).assertIsNotEnabled().performTouchInput { click() }
+            .assertHeightIsAtLeast(48.dp).assertIsNotSelected()
         composeRule.onNodeWithText("주변").assertIsSelected()
-        composeRule.runOnIdle { enabled = true }
         watch.performClick().assertIsSelected()
         composeRule.onNodeWithText("주변").assertIsNotSelected().performClick()
         watch.assertIsNotSelected()

@@ -199,12 +199,6 @@ class GasStationTopLevelNavigationTest {
     }
 
     @Test
-    fun `watchlist destination accepts missing coordinates`() {
-        assertTrue(TopLevelNavigationState(origin = null).watchlistEnabled)
-        assertTrue(TopLevelNavigationState(Coordinates(37.49, 127.02)).watchlistEnabled)
-    }
-
-    @Test
     fun `settings detail selects no top level item`() {
         assertNull(selectedTopLevelDestination(GasStationDestination.SettingsDetail.route))
     }

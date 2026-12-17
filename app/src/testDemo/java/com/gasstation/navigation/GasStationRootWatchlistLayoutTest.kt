@@ -103,7 +103,6 @@ class GasStationRootWatchlistLayoutTest {
                         bottomBar = {
                             GasStationBottomNavigation(
                                 selected = TopLevelDestination.Watchlist,
-                                watchlistEnabled = true,
                                 onNearby = {},
                                 onWatchlist = {},
                                 onSettings = {},
