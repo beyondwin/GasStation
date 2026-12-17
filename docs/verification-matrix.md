@@ -88,13 +88,15 @@ scripts/agent/check-contracts.sh
 | 검사 범위 | 확인하는 내용 |
 | --- | --- |
 | `docs` | 문서의 링크와 경로, 개발 도구 버전, 모듈 구성 |
+| `design` | 웹 데모와 오프라인 보고서의 링크·이미지, Android 데모 가격과의 일치 |
 | `tooling` | 개발 도구와 문서·품질 검사 스크립트, 로컬 훅의 테스트(`scripts/agent/test.sh`) |
 | `convention` | 구성 캐시를 끄고 Gradle 공통 설정의 TestKit 전체 실행 |
 | `seed` | 데모 생성 도구 단위 테스트와 저장소에 포함된 데이터의 오프라인 검사 |
 | `fast` | 주요 단위 테스트와 데모 빌드 |
-| `ui` | 디자인 시스템과 기능별 화면 테스트, Roborazzi 이미지 비교 |
-| `data` | 모델·도메인·데이터·인프라 테스트와 모듈 의존성 검사 |
-| `app` | 데모 및 운영 앱 테스트와 디버그 빌드, 벤치마크 빌드, 모듈과 테스트 환경 검사 |
+| `ui` | 디자인 시스템과 기능별 화면 테스트, Roborazzi 이미지 비교, 해당 모듈의 Lint, 포맷과 모듈 의존성 검사 |
+| `data` | 모델·도메인·데이터·인프라 테스트, 다섯 모듈의 공개 ABI, 포맷과 모듈 의존성 검사 |
+| `room` | Room 스키마 이력과 재생성 결과 비교, 마이그레이션 기기 테스트 컴파일 |
+| `app` | 데모 및 운영 앱 테스트와 디버그 빌드, 기기 테스트 컴파일, 벤치마크 빌드, 포맷과 모듈, 테스트 환경 검사 |
 | `release` | 머지 전 회귀 검사와 서명하지 않은 `prodRelease` 빌드 |
 | `auto` | 변경 파일에 해당하는 검사를 모두 선택 |
 
@@ -104,7 +106,8 @@ Codex와 Claude의 로컬 훅은 Gradle을 실행하지 않는다. 테스트와 
 
 - `scripts/agent/`, `scripts/docs/`, 로컬 훅 설정을 바꾸면 `tooling`을 실행한다. `scripts/quality/`, `config/quality/`, `.github/actions/setup-build-inputs/`를 바꾸면 `data app release`도 추가한다.
 - `build-logic/` 변경에는 `convention app`을, 변이 테스트용 플러그인 변경에는 `data release`까지 실행한다. TestKit은 구성 캐시를 끈 별도 프로세스에서 실행한다.
-- `tools/demo-seed/`를 바꾸면 `seed`를, 앱에 포함된 데모 데이터를 바꾸면 `seed app`을 실행한다. 오피넷에 접속하는 `generateDemoSeed`는 자동 검사에서 제외한다.
+- `tools/demo-seed/`를 바꾸면 `seed`를, 앱에 포함된 데모 데이터를 바꾸면 `seed app design`을 실행한다. 오피넷에 접속하는 `generateDemoSeed`는 자동 검사에서 제외한다.
+- `core/database/`를 바꾸면 `data room`을 실행한다. README, 디자인 자산, 화면 테스트의 기준 이미지를 바꾸면 `design`을 더한다. 앱 아이콘 원본 `mark.svg`를 바꾸면 `app`도 실행한다.
 
 `fast`에 포함되는 Gradle 작업은 다음과 같다.
 

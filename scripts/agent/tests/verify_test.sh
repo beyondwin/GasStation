@@ -9,6 +9,17 @@ docs=$($repo_root/scripts/agent/verify.sh auto --dry-run --changed-file docs/arc
 assert_contains "$docs" "scopes: docs"
 assert_not_contains "$docs" "verifyRoborazziDebug"
 
+for changed_path in README.md docs/design-assets/drive/screens.js docs/readme-assets/drive-preview-mobile.png; do
+  design=$($repo_root/scripts/agent/verify.sh auto --dry-run --changed-file "$changed_path")
+  assert_contains "$design" "scopes: docs design"
+  assert_contains "$design" "command: python3 -m unittest scripts.docs.tests.test_design_assets"
+  assert_not_contains "$design" "command: ./gradlew"
+done
+
+icon=$($repo_root/scripts/agent/verify.sh auto --dry-run --changed-file docs/design-assets/drive/assets/mark.svg)
+assert_contains "$icon" "scopes: docs design app"
+assert_contains "$icon" ":app:testDemoDebugUnitTest"
+
 for changed_path in scripts/agent/verify.sh scripts/docs/validate.py .codex/hooks.json .claude/settings.json; do
   tooling=$($repo_root/scripts/agent/verify.sh auto --dry-run --changed-file "$changed_path")
   assert_contains "$tooling" "scopes: tooling"
@@ -26,12 +37,31 @@ assert_contains "$tooling_and_data" ":core:database:testDebugUnitTest"
 ui=$($repo_root/scripts/agent/verify.sh auto --dry-run --changed-file feature/station-list/src/main/kotlin/Screen.kt)
 assert_contains "$ui" "scopes: ui"
 assert_contains "$ui" "verifyRoborazziDebug"
+assert_contains "$ui" ":feature:station-list:lint"
+assert_contains "$ui" "spotlessCheck verifyModuleBoundaries"
+
+snapshot=$($repo_root/scripts/agent/verify.sh auto --dry-run --changed-file feature/watchlist/src/test/snapshots/watchlist.png)
+assert_contains "$snapshot" "scopes: ui design"
+assert_contains "$snapshot" "command: python3 -m unittest scripts.docs.tests.test_design_assets"
 
 data=$($repo_root/scripts/agent/verify.sh auto --dry-run --changed-file core/database/src/main/kotlin/Db.kt)
 assert_contains "$data" "scopes: data"
+assert_contains "$data" "scopes: data room"
 assert_contains "$data" ":core:database:testDebugUnitTest"
+assert_contains "$data" "command: scripts/agent/verify-room-schemas.sh"
+assert_contains "$data" ":core:database:compileDebugAndroidTestKotlin"
 assert_not_contains "$data" "verifyPitestConfiguration"
 assert_not_contains "$data" "pitestVerified"
+
+for changed_path in domain/station/src/main/kotlin/Station.kt core/model/src/main/kotlin/Money.kt core/observability/src/main/kotlin/Event.kt; do
+  contract=$($repo_root/scripts/agent/verify.sh auto --dry-run --changed-file "$changed_path")
+  assert_contains "$contract" ":domain:station:checkKotlinAbi verifyPublicApiBoundaries"
+  assert_not_contains "$contract" "verify-room-schemas.sh"
+done
+
+navigation=$($repo_root/scripts/agent/verify.sh auto --dry-run --changed-file app/src/main/java/com/gasstation/navigation/GasStationNavHost.kt)
+assert_contains "$navigation" "scopes: app"
+assert_contains "$navigation" ":app:compileDemoDebugAndroidTestKotlin"
 
 app=$($repo_root/scripts/agent/verify.sh auto --dry-run --changed-file app/build.gradle.kts)
 assert_contains "$app" "scopes: app release"
@@ -104,7 +134,7 @@ for changed_path in tools/demo-seed/src/main/kotlin/Main.kt app/src/demo/assets/
   assert_contains "$seed" ":tools:demo-seed:test :tools:demo-seed:verifyDemoSeedAsset"
   assert_not_contains "$seed" "generateDemoSeed"
   if [[ "$changed_path" == app/* ]]; then
-    assert_contains "$seed" "scopes: seed app"
+    assert_contains "$seed" "scopes: seed app design"
     assert_contains "$seed" ":app:testDemoDebugUnitTest"
     assert_contains "$seed" ":app:assembleDemoDebug"
   else
@@ -177,7 +207,7 @@ printf 'unstaged database\n' > "$fixture/union/core/database/Contract.kt"
 mkdir -p "$fixture/union/feature/station-list"
 printf 'untracked UI\n' > "$fixture/union/feature/station-list/Screen.kt"
 union=$("$fixture/union/scripts/agent/verify.sh" auto --dry-run)
-assert_contains "$union" "scopes: app release data docs ui"
+assert_contains "$union" "scopes: app release data room docs ui"
 assert_not_contains "$union" "scopes: fast"
 
 if unknown_error=$("$repo_root/scripts/agent/verify.sh" unknown --dry-run 2>&1); then
@@ -196,7 +226,7 @@ fi
 [[ "$missing_value_status" -eq 64 ]] || fail "missing --changed-file value returned $missing_value_status instead of 64"
 assert_contains "$missing_value_error" "missing value for --changed-file"
 
-mkdir -p "$fixture/docs-scope/scripts/agent" "$fixture/docs-scope/scripts/quality/build_inputs"
+mkdir -p "$fixture/docs-scope/scripts/agent" "$fixture/docs-scope/scripts/docs/tests" "$fixture/docs-scope/scripts/quality/build_inputs"
 cp "$repo_root/scripts/agent/verify.sh" "$fixture/docs-scope/scripts/agent/verify.sh"
 cat > "$fixture/docs-scope/scripts/agent/check-contracts.sh" <<'EOF'
 #!/usr/bin/env bash
@@ -236,6 +266,16 @@ else
 fi
 [[ "$tooling_status" -eq 7 ]] || fail "tooling scope returned $tooling_status instead of 7"
 
+printf 'import unittest\nclass T(unittest.TestCase):\n    def test_fails(self): self.fail()\n' \
+  > "$fixture/docs-scope/scripts/docs/tests/test_design_assets.py"
+if "$fixture/docs-scope/scripts/agent/verify.sh" design >/dev/null 2>&1; then
+  fail "design asset failure was ignored"
+fi
+
+cat > "$fixture/docs-scope/scripts/agent/verify-room-schemas.sh" <<'EOF'
+#!/usr/bin/env bash
+exit 7
+EOF
 cat > "$fixture/docs-scope/scripts/agent/preflight.sh" <<'EOF'
 #!/usr/bin/env bash
 exit 0
@@ -245,7 +285,14 @@ cat > "$fixture/docs-scope/gradlew" <<'EOF'
 printf 'gradle:%s\n' "$*" >> "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/calls.log"
 exit "${CONVENTION_TEST_EXIT:-0}"
 EOF
+chmod +x "$fixture/docs-scope/scripts/agent/verify-room-schemas.sh"
 chmod +x "$fixture/docs-scope/scripts/agent/preflight.sh" "$fixture/docs-scope/gradlew"
+if "$fixture/docs-scope/scripts/agent/verify.sh" room; then
+  fail "Room schema failure was ignored"
+else
+  room_status=$?
+fi
+[[ "$room_status" -eq 7 ]] || fail "room scope returned $room_status instead of 7"
 "$fixture/docs-scope/scripts/agent/verify.sh" convention
 convention_calls=$(cat "$fixture/docs-scope/calls.log")
 assert_contains "$convention_calls" "gradle::build-logic:convention:test --no-configuration-cache --warning-mode fail"

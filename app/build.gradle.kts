@@ -100,6 +100,13 @@ android {
     sourceSets.getByName("androidTestDemo").kotlin.directories.add("src/demoAndroidTest/kotlin")
 }
 
+// AppIconSourceContractTest compares the launcher vectors with the approved SVG.
+tasks.withType<Test>().configureEach {
+    inputs.file(rootProject.layout.projectDirectory.file("docs/design-assets/drive/assets/mark.svg"))
+        .withPropertyName("approvedAppIcon")
+        .withPathSensitivity(PathSensitivity.RELATIVE)
+}
+
 dependencies {
     implementation(project(":core:database"))
     implementation(project(":core:location"))
