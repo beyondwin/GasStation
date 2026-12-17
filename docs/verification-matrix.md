@@ -156,8 +156,6 @@ done
 PYTHONDONTWRITEBYTECODE=1 scripts/agent/test.sh
 PYTHONDONTWRITEBYTECODE=1 scripts/agent/verify.sh docs
 python3 scripts/docs/validate.py
-# 전용 빌드 환경에서는 Gradle 작업 목록도 대조한다.
-# python3 scripts/quality/build_inputs/docs_gradle_validation_bridge.py --check-gradle-tasks
 git diff --check
 ```
 
@@ -728,17 +726,16 @@ python3 scripts/quality/verify_build_inputs.py configuration-cache \
   --policy config/quality/build-inputs.json
 ```
 
-로컬에서 문서와 링크를 검사할 때는 `python3 scripts/docs/validate.py`를 사용한다. Gradle 작업 목록까지 대조하려면 변경 사항이 없는 작업 트리와 전용 설치 절차로 준비한 JDK 17·21 및 Gradle 홈이 필요하다. 이 환경에서만 아래 명령을 실행한다.
+로컬에서 문서와 링크를 검사할 때는 `python3 scripts/docs/validate.py`를 사용한다. 문서의 명령이나 Gradle 작업 이름을 바꿨다면 실제 작업 목록과도 대조한다. Gradle을 두 번 실행하므로 기본 검사에는 포함하지 않는다.
 
 ```bash
-python3 scripts/quality/build_inputs/docs_gradle_validation_bridge.py \
-  --check-gradle-tasks
+python3 scripts/docs/validate.py --check-gradle-tasks
 ```
 
 `evidence-session`에는 아래 네 명령만 허용한다. 명령 뒤에 인자를 추가해도 실패한다.
 
 ```bash
-python3 scripts/quality/verify_build_inputs.py evidence-session --policy config/quality/build-inputs.json -- python3 scripts/quality/build_inputs/docs_gradle_validation_bridge.py --check-gradle-tasks
+python3 scripts/quality/verify_build_inputs.py evidence-session --policy config/quality/build-inputs.json -- python3 scripts/docs/validate.py --check-gradle-tasks
 python3 scripts/quality/verify_build_inputs.py evidence-session --policy config/quality/build-inputs.json -- scripts/agent/verify-room-schemas.sh
 python3 scripts/quality/verify_build_inputs.py evidence-session --policy config/quality/build-inputs.json -- scripts/agent/verify.sh auto
 python3 scripts/quality/verify_build_inputs.py evidence-session --policy config/quality/build-inputs.json -- scripts/agent/verify.sh docs
@@ -805,8 +802,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s scripts/quality/tests 
 scripts/agent/test.sh
 scripts/agent/check-contracts.sh --ci
 python3 scripts/docs/validate.py
-# 전용 빌드 환경에서는 Gradle 작업 목록도 대조한다.
-# python3 scripts/quality/build_inputs/docs_gradle_validation_bridge.py --check-gradle-tasks
 ./gradlew \
   :app:testDemoDebugUnitTest :app:testProdDebugUnitTest \
   :app:compileDemoDebugAndroidTestKotlin \
