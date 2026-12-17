@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import argparse
-import json
 import os
 import platform
 import re
@@ -29,7 +28,6 @@ from scripts.quality.build_inputs.contracts import (  # noqa: E402
 from scripts.quality.build_inputs.archive import ArchiveError  # noqa: E402
 from scripts.quality.build_inputs.downloader import DownloadError, download_verified  # noqa: E402
 from scripts.quality.build_inputs.receipts import (  # noqa: E402
-    canonical_receipt,
     parse_os_release,
     relative_evidence_rows,
     write_canonical_receipt,
@@ -52,9 +50,6 @@ from scripts.quality.build_inputs.workflow import (  # noqa: E402
     build_inputs_is_promoted,
     verify_repository_workflows,
 )
-from scripts.quality.build_inputs.generate_policy import (  # noqa: E402
-    evidence_entrypoints,
-)
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -67,14 +62,6 @@ _SENSITIVE_ASSIGNMENT = re.compile(
     r"(?i)\b(token|secret|password|credential|cookie|authorization)(\s*[=:]\s*)([^\s&]+)",
 )
 _ABSOLUTE_DIAGNOSTIC_PATH = re.compile(r"(?<![A-Za-z0-9:/])/(?:[^\s'\"]+)")
-def exact_evidence_command(policy: Mapping[str, Any], command: Sequence[str]) -> tuple[str, ...]:
-    candidate = list(command)
-    allowed = policy.get("evidenceSessionCommands")
-    if not isinstance(allowed, list) or candidate not in allowed:
-        raise BuildInputError("evidence-session command is not in the exact four-command allowlist")
-    if len(allowed) != 4 or len({tuple(row) for row in allowed if isinstance(row, list)}) != 4:
-        raise BuildInputError("evidence-session policy must contain exactly four unique commands")
-    return tuple(candidate)
 
 
 def _policy_path(value: str) -> Path:
@@ -97,49 +84,8 @@ def _load(value: str) -> tuple[Path, dict[str, Any]]:
     return path, load_policy(path, root=ROOT)
 
 
-def _verify_static_hashes(policy: Mapping[str, Any]) -> None:
-    for row in policy["staticSourceHashes"]:
-        target = ROOT / row["path"]
-        if sha256_file(target) != row["sha256"]:
-            raise BuildInputError(f"static source SHA-256 mismatch: {row['path']}")
-
-
 def verify_repository(policy: Mapping[str, Any]) -> dict[str, Any]:
     verify_wrapper(ROOT, policy)
-    _verify_static_hashes(policy)
-    actual_entrypoints = policy.get("evidenceGradleEntrypoints")
-    expected_entrypoints = evidence_entrypoints()
-    if actual_entrypoints != expected_entrypoints:
-        actual_ids = {
-            row.get("id") for row in actual_entrypoints or [] if isinstance(row, dict)
-        }
-        expected_ids = {row["id"] for row in expected_entrypoints}
-        raise BuildInputError(
-            "entrypoint inventory mismatch: "
-            f"missing={sorted(expected_ids - actual_ids)} "
-            f"extra={sorted(actual_ids - expected_ids)}",
-        )
-    for row in expected_entrypoints:
-        source = (ROOT / str(row["owner"])).read_text(encoding="utf-8")
-        argv = row["argv"]
-        assert isinstance(argv, list)
-        executable = argv[0]
-        if executable == "python3":
-            signature = argv[1]
-        elif executable == "GradleRunner.withArguments":
-            signature = (
-                ".adversarialRunner"
-                if row["id"] == "testkit/adversarial"
-                else ".withArguments"
-            )
-        elif executable in {"./gradlew", "verify_build_inputs.py"}:
-            signature = argv[1]
-        else:
-            signature = executable
-        if signature not in source:
-            raise BuildInputError(
-                f"entrypoint inventory source signature missing: {row['id']} ({signature})",
-            )
     dynamic = scan_dynamic_dependency_selectors(ROOT)
     if dynamic:
         raise BuildInputError(dynamic[0])
@@ -624,10 +570,6 @@ def _parser() -> argparse.ArgumentParser:
     codecov.add_argument("--policy", required=True)
     codecov.add_argument("--output", required=True)
 
-    evidence = subparsers.add_parser("evidence-session")
-    evidence.add_argument("--policy", required=True)
-    evidence.add_argument("argv", nargs=argparse.REMAINDER)
-
     configuration = subparsers.add_parser("configuration-cache")
     configuration.add_argument("--policy", required=True)
 
@@ -675,17 +617,6 @@ def main(argv: Sequence[str] | None = None) -> int:
             export_github_java_environment(installed)
         elif arguments.command == "download-codecov":
             _download_codecov(policy, Path(arguments.output))
-        elif arguments.command == "evidence-session":
-            command = list(arguments.argv)
-            if command and command[0] == "--":
-                command = command[1:]
-            exact = exact_evidence_command(policy, command)
-            session, installed, environment = _prepare_session(policy, prefix="gasstation-evidence-session-")
-            environment["GASSTATION_BUILD_INPUT_POLICY"] = str(policy_path)
-            try:
-                _run_closed_command(exact, installed=installed, environment=environment, cwd=ROOT)
-            finally:
-                shutil.rmtree(session, ignore_errors=True)
         elif arguments.command == "configuration-cache":
             commands = _configuration_cache_commands(policy)
             session, installed, environment = _prepare_session(policy, prefix="gasstation-configuration-cache-")

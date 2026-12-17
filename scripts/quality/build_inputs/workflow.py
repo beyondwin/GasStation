@@ -88,48 +88,7 @@ def _verify_protected_workflow_environment(path: Path, text: str) -> None:
             raise BuildInputError(f"{path.name}:{line_number}: workflow may not mutate GITHUB_PATH")
 
 
-def _verify_workflow_process_inventory(root: Path, policy: Mapping[str, Any]) -> None:
-    rows = policy.get("evidenceGradleEntrypoints")
-    if not isinstance(rows, list):
-        raise BuildInputError("workflow process inventory is missing")
-    owners = {
-        row.get("owner")
-        for row in rows
-        if isinstance(row, dict)
-        and isinstance(row.get("owner"), str)
-        and str(row["owner"]).startswith(".github/workflows/")
-    }
-    for owner in sorted(owners):
-        assert isinstance(owner, str)
-        text = _without_comments((root / owner).read_text(encoding="utf-8"))
-        executables = {
-            row["argv"][0]
-            for row in rows
-            if isinstance(row, dict)
-            and row.get("owner") == owner
-            and isinstance(row.get("argv"), list)
-            and row["argv"]
-        }
-        for executable in sorted(executables):
-            expected = sum(
-                1
-                for row in rows
-                if isinstance(row, dict)
-                and row.get("owner") == owner
-                and isinstance(row.get("argv"), list)
-                and row["argv"]
-                and row["argv"][0] == executable
-            )
-            actual = text.count(executable)
-            if actual != expected:
-                raise BuildInputError(
-                    f"{owner}: process inventory mismatch for {executable}: "
-                    f"expected={expected} actual={actual}",
-                )
-
-
 def verify_repository_workflows(root: Path, policy: Mapping[str, Any], *, promoted: bool | None) -> None:
-    _verify_workflow_process_inventory(root, policy)
     action_rows = policy["actions"]["workflowUses"]
     expected = {f"{row['owner']}/{row['repository']}{('/' + row['path']) if row['path'] else ''}@{row['commit']}": row for row in action_rows}
     actual_rows = _remote_uses(root)

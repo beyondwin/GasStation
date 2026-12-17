@@ -732,15 +732,6 @@ python3 scripts/quality/verify_build_inputs.py configuration-cache \
 python3 scripts/docs/validate.py --check-gradle-tasks
 ```
 
-`evidence-session`에는 아래 네 명령만 허용한다. 명령 뒤에 인자를 추가해도 실패한다.
-
-```bash
-python3 scripts/quality/verify_build_inputs.py evidence-session --policy config/quality/build-inputs.json -- python3 scripts/docs/validate.py --check-gradle-tasks
-python3 scripts/quality/verify_build_inputs.py evidence-session --policy config/quality/build-inputs.json -- scripts/agent/verify-room-schemas.sh
-python3 scripts/quality/verify_build_inputs.py evidence-session --policy config/quality/build-inputs.json -- scripts/agent/verify.sh auto
-python3 scripts/quality/verify_build_inputs.py evidence-session --policy config/quality/build-inputs.json -- scripts/agent/verify.sh docs
-```
-
 변경 사항이 없는 작업 트리에서 미서명 운영 APK를 두 번 빌드하고 결과를 기록한다.
 
 ```bash
@@ -769,29 +760,6 @@ python3 scripts/quality/verify_build_inputs.py release-bind \
 ```
 
 같은 호스트의 서로 다른 작업 디렉터리에서 생성한 미서명 운영 APK의 크기와 SHA-256이 모두 같아야 통과한다. 데모 디버그 APK와 서명된 APK, 다른 OS나 러너에서의 재현성은 별도 확인이 필요하다. GitHub 빌드 검사와 기기 검증을 실행하지 못했다면 각각 `NOT RUN`으로 기록한다.
-
-macOS arm64에서 Linux/amd64 검증 자료를 만들 때는 아래 명령 하나만 실행한다. 스크립트가 작업 트리, 기준 커밋과의 관계, 전용 VZ·Rosetta 환경, 마운트 없는 Git 번들 복제, Ubuntu·Android·JDK 버전과 `--data --force` 정리 순서를 확인한다.
-
-`main`이 바뀌어도 임시 저장소의 두 참조는 검사할 `HEAD`와 정책에서 지정한 과거 기준 커밋을 가리킨다. 원본 저장소의 참조는 유지한다. 하위 작업을 직접 실행하거나 프로필, 컨텍스트, 실행 ID를 임의로 지정한 결과는 정식 검증에 쓸 수 없다.
-
-프로필 생성 전 `sysctl`로 논리 CPU·물리 CPU·메모리가 각각 14개, 14개, 51,539,607,552바이트 이상인지 확인한다. 전용 프로필의 실행 인자와 저장 설정은 모두 14 vCPU와 32 GiB여야 한다. 기본 프로필은 사용하지 않는다. 과거 TestKit 시간 초과 자료에는 당시 프로세스 5개, 테스트 90건의 실행 시간과 실패 원인, 로그, 해시가 남아 있다. 이는 당시 문제를 조사할 때만 참고한다.
-
-Docker 이미지와 컨테이너는 다음 순서로 검사한다.
-
-1. Docker 29.2.1의 containerd 저장소에서 `image inspect` 결과의 `RepoDigests`가 `ubuntu@sha256:…` 하나인지 확인한다. 전체 레지스트리 이름으로 바꾸면 검사에 실패한다.
-2. `manifest inspect --verbose`로 `linux/amd64` 매니페스트와 설정, 단일 레이어를 각각 확인한다. 매니페스트의 설정 식별자는 여기서 확인한다.
-3. 인덱스 참조와 `--platform linux/amd64`로 컨테이너를 만든다. 시작 전에 `.Image`가 인덱스 다이제스트와 같은지, `.Config.Image`가 전체 인덱스 참조인지, `.Platform=linux`인지 확인한다.
-4. 컨테이너에는 실행을 식별하는 라벨 6개와 Ubuntu에서 상속한 버전 라벨 1개가 있어야 한다. 볼륨에는 실행 라벨 6개만 허용한다. 시작 뒤에는 `uname` 결과가 `x86_64`인지, `dpkg`가 보고하는 아키텍처가 `amd64`인지 각각 확인한다.
-
-```bash
-python3 scripts/quality/build_inputs/local_colima_evidence.py \
-  --policy config/quality/build-inputs.json \
-  --source-commit "$(git rev-parse HEAD)"
-```
-
-성공하면 `build/reports/build-inputs/local-linux-host.json`과 `build/reports/build-inputs/local-linux-evidence-package.json`의 소스, 정책, 실행 ID가 일치해야 한다. 결과는 `local-colima-vz-rosetta-emulated-linux-amd64`로 기록한다. GitHub 러너, 네이티브 x64, 다른 호스트, 완전 격리 환경 또는 Android 기기의 결과와 구분한다.
-
-과거 `4173dd05...` 실행은 상속된 `SSH_AUTH_SOCK` 때문에 시작 전에 종료 코드 2로 중단됐다. 당시 판정은 `INFRASTRUCTURE PREFLIGHT / NOT_MEASURED`이고 실행 횟수는 0회다. Linux 테스트 90건과 결과 묶음, 복구, 정리, 기본 Colima 환경에 미친 영향은 모두 미측정으로 남아 있다. 같은 코드로 재시도하지 않았다. [당시 소요 시간](build-velocity.md#convention-quality-gate-timing-snapshot)을 참고한다.
 
 ## Bounded Android device evidence
 

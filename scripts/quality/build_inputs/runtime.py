@@ -315,12 +315,6 @@ def sanitized_environment(
     return environment
 
 
-def new_session_root(parent: Path | None = None, *, prefix: str) -> Path:
-    if parent is not None:
-        parent.mkdir(parents=True, exist_ok=True)
-    return Path(tempfile.mkdtemp(prefix=prefix, dir=parent)).resolve()
-
-
 def write_evidence_arguments(path: Path, arguments: Sequence[str]) -> None:
     path.write_bytes(canonical_json_bytes(list(arguments)))
 
