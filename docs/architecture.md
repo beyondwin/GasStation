@@ -129,37 +129,14 @@ flowchart LR
 
 `domain:location`이 권한 상태(`LocationPermissionState`)와 조회 결과(`LocationLookupResult`)를 정의한다. `core:location`은 Android 위치 객체를 `Coordinates`로 변환해 전달한다.
 
-## 모듈 책임
-
-| 모듈 | 맡는 일 |
-| --- | --- |
-| `app` | 앱 시작, 화면 이동, 빌드별 구현 연결, 지도 앱 실행 |
-| `feature:station-list` | 위치 요청, 주변 검색과 새로고침, 가격 비교, 관심 저장 |
-| `feature:settings` | 설정 요약과 상세 화면, 저장 결과 표시 |
-| `feature:watchlist` | 저장한 주유소 비교와 관심 해제 |
-| `domain:location` | 위치 조회·권한·주소에 관한 계약 |
-| `domain:settings` | `UserPreferences`와 설정을 읽고 바꾸는 유스케이스 |
-| `domain:station` | 검색과 관심 비교에 관한 계약, `StationEvent` |
-| `data:settings` | 저장 형식과 도메인 모델 사이의 변환 |
-| `data:station` | 원격 조회, 캐시와 가격 이력 관리, 관심 목록 조합, 재시도 |
-| `core:model` | 좌표, 금액 등 값 객체와 공통 열거형 |
-| `core:observability` | 특정 SDK에 의존하지 않는 오류 보고 인터페이스 |
-| `core:designsystem` | 주간·야간 테마, 가격·선택·상태 컴포넌트, 브랜드 이미지 |
-| `core:location` | 기기 위치 조회, 좌표를 주소로 변환, 데모 위치 적용 |
-| `core:network` | 오피넷·프록시 통신과 좌표 변환 |
-| `core:database` | Room 데이터베이스, DAO, 마이그레이션 |
-| `core:datastore` | 사용자 설정 직렬화와 저장 |
-| `tools:demo-seed` | 데모용 JSON 생성과 검증 |
-| `benchmark` | 데모 앱 성능 측정과 Baseline Profile 생성 |
-
-허용된 의존성과 코드를 배치할 때 주의할 점은 [모듈 계약](module-contracts.md)에 정리했다.
+모듈별 책임과 허용된 의존성은 [모듈 계약](module-contracts.md#인벤토리)에 정리했다.
 
 ## UI
 
-[디자인 기준](design/DESIGN.md)에 맞춰 `core:designsystem`이 강조색 `#FFDC00`, 주간·야간 테마와 서체를 제공한다. 숫자에는 Manrope를, 본문에는 Pretendard를 사용한다. `DrivePrice`는 금액과 단위를 한 묶음으로 읽히게 하고, 주변 화면의 하단 선택 창과 설정 상세 화면은 `DriveChoice`를 함께 쓴다. `feature:*`가 각 화면의 상태 분기와 문구를 맡는다.
+색, 서체, 크기는 [디자인 기준](design/DESIGN.md#설계-원칙)이 정하고 `core:designsystem`이 주간·야간 테마로 제공한다. `DrivePrice`는 금액과 단위를 한 묶음으로 읽히게 하고, 주변 화면의 하단 선택 창과 설정 상세 화면은 `DriveChoice`를 함께 쓴다. `feature:*`가 각 화면의 상태 분기와 문구를 맡는다.
 
-- 주변은 현재 조건의 최저가를 49sp, 주유소별 가격을 29sp 기준으로 표시한다. 선택한 정렬은 행 순서에만 영향을 준다.
-- 관심은 저장한 주유소의 가격을 28sp 기준으로 표시한다. 좁은 화면과 큰 글자에서는 가격과 단위에 공간을 먼저 내주고 행 높이를 늘린다.
+- 주변은 현재 조건의 최저가를 요약에 크게 표시한다. 선택한 정렬은 행 순서에만 영향을 준다.
+- 관심은 저장한 주유소의 가격을 비교한다. 좁은 화면과 큰 글자에서는 가격과 단위에 공간을 먼저 내주고 행 높이를 늘린다.
 - 설정은 주변 검색·목록 표시·외부 지도 세 그룹으로 나뉜다. 각 항목을 누르면 해당 설정의 상세 화면이 열린다.
 - `app`은 주변·관심·설정 하단 탐색을 제공하고 설정 상세에서만 숨긴다.
 

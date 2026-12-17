@@ -1,6 +1,25 @@
 # 읽기 가이드
 
-처음 실행한다면 [시작하기](onboarding/getting-started.md)를, 문제를 재현했다면 [증상별 테스트](onboarding/change-playbook.md)를 참고한다. 아래 표의 이름을 누르면 해당 소스 파일이 열린다.
+처음 실행한다면 [시작하기](onboarding/getting-started.md)를, 문제를 재현했다면 [증상별 테스트](onboarding/developer-onboarding-guide.md#증상별로-찾는-테스트)를 참고한다. 아래 표의 이름을 누르면 해당 소스 파일이 열린다.
+
+## 바꾸려는 동작에서 찾기
+
+규칙은 `domain`, 조회와 저장은 `data`, 화면 상태는 `feature`에서 정한다. 새 코드를 둘 모듈은 [모듈 계약](module-contracts.md)에서 확인한다.
+
+| 바꾸려는 동작 | 정하는 곳 |
+| --- | --- |
+| 검색 조건과 결과 정렬 | `StationQuery`에 조건을 추가한다. 브랜드 필터와 정렬은 `StationSearchResultAssembler.kt`에서 적용한다. |
+| 캐시 만료와 재시도 | `StationCachePolicy`와 `StationRetryPolicy`에서 기준을 정하고 `DefaultStationRepository`에서 적용한다. |
+| 위치와 주소 표시 | 계약은 `domain:location`, 기기 주소 변환은 `core:location`, 표기 정리는 `AddressLabelNormalizer.kt`, 배치는 `feature:station-list`가 맡는다. 검색에는 좌표만 전달한다. |
+| 목록 상태 | [목록 런타임](state-model.md#목록-런타임)에서 담당 클래스를 찾는다. ViewModel에서 요청 순서나 명령 보관 규칙을 다시 구현하지 않는다. |
+| 설정 추가와 초기화 | `UserPreferences`, `StoredUserPreferences`, `DefaultSettingsRepository`의 양방향 변환과 [설정 유스케이스](../domain/settings/src/main/kotlin/com/gasstation/domain/settings/usecase)를 함께 바꾼다. |
+| 관심 목록의 가격과 이력 | `DefaultStationRepository`와 `WatchlistSummaryAssembler.kt`에서 조합하고 `feature:watchlist`에서 표시한다. |
+| 관심 저장·해제 순서 | `LatestWatchIntentGate`와 `WatchMutationResult`. `WatchedStationDao`는 중복 저장 시 기존 저장 시각을 보존한다. |
+| 브랜드 표시 | `Brand`와 `BrandFilter`를 구분한다. 공통 아이콘과 이름은 `BrandIcon.kt`, `BrandLabels.kt`에 둔다. |
+| 서버 선택 | `AppConfigModule`이 `NetworkRuntimeConfig`를 만들고 `NetworkModule`이 통신 구현을 제공한다. |
+| 외부 지도 실행 | `ExternalMapLauncher` |
+| 오류와 이벤트 기록 | `CrashReporter`, `StationEvent`. 실제 로거는 `app`에서 연결한다. |
+| 데모 데이터 | `tools:demo-seed`가 만든 `demo-station-seed.json`을 `app/src/demo`에서 읽는다. |
 
 ## 앱 시작과 화면 이동
 

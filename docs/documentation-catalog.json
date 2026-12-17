@@ -68,24 +68,6 @@
       "sources": ["gradle/libs.versions.toml", "gradle/wrapper/gradle-wrapper.properties", "app/build.gradle.kts", "scripts/agent/preflight.sh"]
     },
     {
-      "path": "docs/onboarding/architecture-tour.md",
-      "status": "live",
-      "owner": "새 기여자를 위한 제품 원칙, 레이어와 runtime 흐름 안내",
-      "sources": ["settings.gradle.kts", "docs/architecture.md", "docs/module-contracts.md", "docs/state-model.md", "docs/offline-strategy.md"]
-    },
-    {
-      "path": "docs/onboarding/change-playbook.md",
-      "status": "live",
-      "owner": "첫 버그·기능 변경의 ownership, test reading과 문서 영향 경로",
-      "sources": ["docs/agent-workflow.md", "docs/project-reading-guide.md", "docs/module-contracts.md", "docs/test-strategy.md"]
-    },
-    {
-      "path": "docs/onboarding/verification-and-delivery.md",
-      "status": "live",
-      "owner": "검증 선택, evidence, commit과 handoff 안내",
-      "sources": ["docs/verification-matrix.md", "docs/test-strategy.md", "docs/deployment.md", "scripts/agent/verify.sh"]
-    },
-    {
       "path": "docs/agent-workflow.md",
       "status": "live",
       "owner": "기능·수정 작업 순서",
@@ -164,6 +146,12 @@
       "sources": ["docs/verification-matrix.md", "docs/runbooks/device-verification.md", "docs/runbooks/build-input-provenance.md", "docs/deployment.md", "docs/performance.md"]
     },
     {
+      "path": "docs/runbooks/quality-baselines.md",
+      "status": "live",
+      "owner": "공개 ABI, 커버리지, 변이, 화면 이미지 기준의 확인과 갱신",
+      "sources": ["scripts/quality/verify_coverage.py", "scripts/quality/verify_mutations.py", "scripts/quality/run_pitest.sh", "config/quality/mutation-policy.json", "config/quality/coverage-policy.json"]
+    },
+    {
       "path": "docs/runbooks/web-demo.md",
       "status": "live",
       "owner": "웹 데모 조립과 배포",
@@ -222,6 +210,12 @@
       "status": "live",
       "owner": "Opinet backend proxy 승격 결정",
       "sources": ["core/network/src/main/kotlin/com/gasstation/core/network/di/NetworkRuntimeConfig.kt", "core/network/src/main/kotlin/com/gasstation/core/network/station/ProxyStationFetcher.kt", "app/build.gradle.kts"]
+    },
+    {
+      "path": "docs/adr/2026-12-17-quality-tooling-scope.md",
+      "status": "live",
+      "owner": "품질 도구를 줄인 결정",
+      "sources": ["scripts/quality", "config/quality", ".github/workflows/android.yml"]
     },
     {
       "path": "docs/history/",

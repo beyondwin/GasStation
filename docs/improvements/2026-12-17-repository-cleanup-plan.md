@@ -139,10 +139,10 @@ python3 scripts/quality/verify_build_inputs.py verify --policy config/quality/bu
 
 1. 삭제 작업을 모두 커밋한다.
 2. 그 커밋의 전체 SHA로 측정하고 모듈별 비율을 정리 전과 비교한다. 하한은 낮추지 않는다.
-3. [검증 매트릭스의 절차](../verification-matrix.md#코드-커버리지)로 새 기준을 만들어 **별도 커밋**으로 남긴다.
+3. [검증 매트릭스의 절차](../runbooks/quality-baselines.md#커버리지)로 새 기준을 만들어 **별도 커밋**으로 남긴다.
 4. `main`에 합칠 때 squash하지 않는다. 기준에 적힌 측정 커밋이 이력에서 사라지면 검사가 실패한다.
 
-**완료 기준:** `verify.sh ui`, `data`, `app`, `release`와 `:build-logic:convention:test`가 통과한다. app 컨벤션을 고치면 변이 검사의 입력도 바뀌므로 [`run_pitest.sh`의 `local-all`](../verification-matrix.md#봉인된-jvm-mutation-검증)까지 통과해야 한다. 지운 4장을 제외한 기준 이미지는 그대로다.
+**완료 기준:** `verify.sh ui`, `data`, `app`, `release`와 `:build-logic:convention:test`가 통과한다. app 컨벤션을 고치면 변이 검사의 입력도 바뀌므로 [`run_pitest.sh`의 `local-all`](../runbooks/quality-baselines.md#변이-테스트)까지 통과해야 한다. 지운 4장을 제외한 기준 이미지는 그대로다.
 
 ### 3. 품질 도구를 정리한다
 

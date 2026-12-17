@@ -33,7 +33,7 @@
 - [x] 첫 골든 갱신 전에 [주변](https://github.com/beyondwin/GasStation/blob/drive-design-archive/docs/design-assets/drive/originals/populated.png)·[관심](https://github.com/beyondwin/GasStation/blob/drive-design-archive/docs/design-assets/drive/originals/watchlist-five-rows.png)·[설정](https://github.com/beyondwin/GasStation/blob/drive-design-archive/docs/design-assets/drive/originals/settings-overview.png) 원본을 시안 폴더에 보존한다. [비교 화면](../../../web/demo/studio.js)의 `originals`가 이 사본을 가리키게 바꾼 뒤 세 화면의 좌우를 확인한다. 같은 빌드 조건으로 APK 크기와 성능 비교의 기준도 확보한다.
 - [x] [기본값](../../../domain/settings/src/main/kotlin/com/gasstation/domain/settings/model/UserPreferences.kt)과 [설정 계약](../../../domain/settings/src/main/kotlin/com/gasstation/domain/settings/SettingsRepository.kt)을 기준으로 `domain:settings`에 `ResetSearchFiltersUseCase`를 추가한다. 기존 `updateUserPreferences` 한 번으로 세 필드만 교체한다. 쓰기 3회로 중간 검색 조건이 노출되는 일을 막는다.
 - [x] `StationListAction`과 기존 설정 쓰기 경로를 연결한다. 중복 입력, 실패 시 기존 선택 유지, 지도·정렬 보존, 같은 조건에서 불필요한 재조회가 없는지 테스트한다. 이미 기본값인데 결과가 비었으면 ‘다시 시도’를 제공한다.
-- [x] 공개 use case 추가에 따른 `domain/settings/api/settings.api` 변경만 검토한다. [ABI 변경 절차](../../verification-matrix.md#abi-baseline-운영자-갱신-검증-명령-아님)를 따르고 검증과 기준 갱신을 분리한다.
+- [x] 공개 use case 추가에 따른 `domain/settings/api/settings.api` 변경만 검토한다. [ABI 변경 절차](../../runbooks/quality-baselines.md#공개-abi)를 따르고 검증과 기준 갱신을 분리한다.
 
 **완료 기준** · `UserPreferencesTest`, `UpdateSettingsUseCasesTest`, `StationListPreferencesTest`에서 초기화 전후 값과 저장 횟수를 확인한다. `scripts/agent/verify.sh data`, `./gradlew :domain:settings:checkKotlinAbi verifyPublicApiBoundaries :feature:station-list:testDebugUnitTest`가 통과한다.
 
@@ -52,7 +52,7 @@
 - [x] `MainActivity`, `SplashExitAnimator`, `StartupDrawReporter`에서 기존 180ms 종료와 애니메이션 꺼짐을 유지한다. 첫 사용 가능 콘텐츠를 알리는 시점을 앞당기지 않는다. 운영체제 시작 화면에서 자동으로 주변 탭으로 이어진다.
 - [x] [탐색](../../../app/src/main/java/com/gasstation/navigation)과 공통 하단 바에 주유기·북마크·설정 아이콘과 노란 선택 표시를 적용한다. 설정 상세에서만 탭을 숨긴다. 유효한 좌표가 없으면 관심은 비활성화한다. 상태 표시줄 대비, 제스처·3버튼 영역, 탭 복원과 기준 좌표 변경을 확인한다.
 
-**완료 기준** · `AppIconSourceContractTest`의 기존 색상·실루엣 검사와 `SystemBarPolicyTest`를 새 기준으로 갱신한다. `AppIconResourceTest`, `SplashThemeResourceTest`, `SplashExitAnimatorTest`, `GasStationBottomNavigationTest`와 [런처 기기 검증](../../verification-matrix.md#런처와-정적-splash-물방울)을 적용한다.
+**완료 기준** · `AppIconSourceContractTest`의 기존 색상·실루엣 검사와 `SystemBarPolicyTest`를 새 기준으로 갱신한다. `AppIconResourceTest`, `SplashThemeResourceTest`, `SplashExitAnimatorTest`, `GasStationBottomNavigationTest`와 [런처 기기 검증](../../runbooks/device-verification.md#런처와-시작-화면)을 적용한다.
 
 ### 4. 주변 화면에서 가격 비교부터 지도 실행까지 완성한다
 
@@ -61,7 +61,7 @@
 - [x] `StationListFilterRail`과 `StationListFilterMenu`의 드롭다운을 하단 선택 창으로 교체한다. 보통 글자에서는 조건을 스크롤 상단에 고정한다. 큰 글자에서는 목록 공간을 확보한다. 닫기·바깥 터치·시스템 뒤로가기는 저장 없이 원래 버튼으로 초점을 돌린다.
 - [x] 정렬을 옮기면서 `StationPortfolioFlowTest.assertNearbyFilters`의 기존 필터 내부 탐색도 고친다. 선택 창의 바깥 터치 검사는 실제 창 밖을 누르고 주변 탭과 값이 유지되는지 본다. 길찾기와 북마크는 각각 별도 터치·읽기 영역으로 만든다.
 
-**완료 기준** · 강남역 데모의 휘발유·3km·전체 브랜드에서 36곳, 최저 1,968원, 평균 2,070원, 차액 102원을 대조한다. 이 값은 2026-04-18 시드의 확인 예시다. `StationListDecisionSummaryTest`, `StationListScreenTest`, `StationListCommandIntegrationTest`, `StationListWatchMutationTest`와 [주변 집중 회귀](../../verification-matrix.md#nearby-고밀도-ui-집중-회귀)를 통과한다.
+**완료 기준** · 강남역 데모의 휘발유·3km·전체 브랜드에서 36곳, 최저 1,968원, 평균 2,070원, 차액 102원을 대조한다. 이 값은 2026-04-18 시드의 확인 예시다. `StationListDecisionSummaryTest`, `StationListScreenTest`, `StationListCommandIntegrationTest`, `StationListWatchMutationTest`와 [주변 집중 회귀](../../verification-matrix.md#변경-유형별-추가-확인)를 통과한다.
 
 ### 5. 위치·조회·저장 실패에서 다음 행동을 보장한다
 
@@ -69,7 +69,7 @@
 - [x] `StationListBannerModel`과 `StationListStateAssembler`를 따라 대략 위치, 주소 없음, 최초 로딩, 재조회, 응답 지연, 실패, 이전 가격을 표현한다. `StationSearchResult.hasCachedSnapshot`으로 성공한 빈 결과를 보존한다. 저장된 결과가 있으면 갱신 실패에도 유지하고 관찰 실패는 재시도 가능한 배너로 알린다.
 - [x] `StationListCommandQueue`의 처리 순서를 유지한다. 회전·백그라운드 복귀 시 지도와 알림이 중복되지 않고, 지도 실행 또는 관심 저장에 실패해도 목록과 기존 관심 상태가 남는다.
 
-**완료 기준** · `StationListObservationRecoveryTest`, `StationListRoutePolicyTest`, `StationListCommandEffectTest`, `DemoPermissionFlowTest`에서 복구 행동을 확인한다. [권한 검증](../../verification-matrix.md#permission-parity와-explicit-action-집중-회귀)과 상태 처리 변경 시 [동시성 회귀](../../verification-matrix.md#station-list-상태-동시성-집중-회귀)를 적용한다.
+**완료 기준** · `StationListObservationRecoveryTest`, `StationListRoutePolicyTest`, `StationListCommandEffectTest`, `DemoPermissionFlowTest`에서 복구 행동을 확인한다. [권한 검증](../../verification-matrix.md#변경-유형별-추가-확인)과 상태 처리 변경 시 [동시성 회귀](../../verification-matrix.md#station-list-상태-동시성-집중-회귀)를 적용한다.
 
 ### 6. 관심 탭에서 기록이 불완전한 주유소도 비교한다
 
@@ -85,11 +85,11 @@
 - [x] `SettingsUiState`와 `SettingsViewModel`의 읽기·저장·실패를 처리한다. 저장 중 누른 항목을 표시하려면 대기 중 선택과 저장된 값을 분리한다. 중복 입력과 뒤로가기를 막고 성공하면 해당 상세만 닫는다. 실패하면 이전 값을 복원하고 상세에서 다시 선택할 수 있게 한다.
 - [x] 유종 변경은 주변과 관심, 정렬·브랜드·반경은 주변, 지도 변경은 다음 길찾기에 반영한다. `ExternalMapLauncher`의 설치 앱 호출과 스토어 대체 경로를 보존한다.
 
-**완료 기준** · `SettingsViewModelTest`, `SettingsDetailRouteTest`, `SettingsScreenTest`, `ExternalMapLauncherTest`와 [설정 저장 회귀](../../verification-matrix.md#settings-readiness와-persistence-집중-회귀)를 통과한다. 화면 재생성과 탭 이동 후에도 선택이 일치한다.
+**완료 기준** · `SettingsViewModelTest`, `SettingsDetailRouteTest`, `SettingsScreenTest`, `ExternalMapLauncherTest`와 [설정 저장 회귀](../../verification-matrix.md#변경-유형별-추가-확인)를 통과한다. 화면 재생성과 탭 이동 후에도 선택이 일치한다.
 
 ### 8. 전체 앱을 검수하고 README를 실제 화면으로 교체한다
 
-- [x] 아래 44개 상태마다 **Compose 테스트 이름 또는 기기 재현 절차**, 확인한 이미지와 결과를 남긴다. 네 모듈의 Roborazzi 기준을 바꿀 때는 변경 이유와 전후 이미지를 먼저 확인하고 [기록과 검증 절차](../../verification-matrix.md#watchlist-유종과-외부-지도-설정-집중-회귀)를 따른다. 브라우저 이미지를 Android 골든으로 쓰지 않는다.
+- [x] 아래 44개 상태마다 **Compose 테스트 이름 또는 기기 재현 절차**, 확인한 이미지와 결과를 남긴다. 네 모듈의 Roborazzi 기준을 바꿀 때는 변경 이유와 전후 이미지를 먼저 확인하고 [기록과 검증 절차](../../verification-matrix.md#변경-유형별-추가-확인)를 따른다. 브라우저 이미지를 Android 골든으로 쓰지 않는다.
 - [x] `demo`의 실제 주간 주변·야간 관심·브랜드 선택·지도 설정과 큰 글자 화면을 캡처한다. README 표지와 상세 이미지를 새 캡처로 교체한 뒤 시안 표기를 정리한다. 디자인 원본과 비교 자료는 보존한다.
 - [x] 구현과 맞춰 [디자인 지침](../../../.impeccable.md), [작업 절차](../../agent-workflow.md), [상태 모델](../../state-model.md), [테스트 전략](../../test-strategy.md), [변경 기록](../../../CHANGELOG.md)의 해당 부분을 갱신한다. 버전 변경·외부 게시·릴리스는 별도 작업이다.
 
@@ -116,7 +116,7 @@
 
 1. **읽기와 조작** · 320dp에서는 선택 창 안의 마지막 항목까지 확인한다. 360×800dp와 390×844dp에서 세 탭·설정 상세·오류를 주야간과 100%·200%로 보고 430dp에서는 긴 역명과 여백을 확인한다. 한국어와 영어에서 단위·가격·선택이 잘리지 않아야 한다. 터치 영역은 48dp 이상이다. TalkBack으로 행과 북마크를 따로 읽고, 창을 닫은 뒤 초점이 돌아오는지 확인한다.
 2. **자동화** · `station-list-watch-toggle`, `bottom-nav-watchlist`, `watchlist-card`, `station-list-filter-menu`와 옵션 태그를 유지한다. [벤치마크](../../../benchmark/src/main/kotlin/com/gasstation/benchmark/GasStationBenchmarkActions.kt)가 읽는 ‘새로고침’과 ‘가격 갱신 중’을 보존한다. 문구를 바꿀 때는 같은 변경에서 대기 조건과 회귀 검사를 고친다.
-3. **로컬 검증** · `scripts/agent/verify.sh auto`로 실제 변경 범위를 확인한다. 분할 작업으로 누락된 범위는 `ui`, `data`, `app`으로 보충한다. `./gradlew :tools:demo-seed:verifyDemoSeedAsset :app:compileDemoDebugAndroidTestKotlin`과 [머지 전 회귀](../../verification-matrix.md#머지-전-권장-회귀-세트)를 적용한다. 동일 소스에서 이미 통과한 검사는 중복하지 않는다.
+3. **로컬 검증** · `scripts/agent/verify.sh auto`로 실제 변경 범위를 확인한다. 분할 작업으로 누락된 범위는 `ui`, `data`, `app`으로 보충한다. `./gradlew :tools:demo-seed:verifyDemoSeedAsset :app:compileDemoDebugAndroidTestKotlin`과 [머지 전 회귀](../../verification-matrix.md#머지-전-확인)를 적용한다. 동일 소스에서 이미 통과한 검사는 중복하지 않는다.
 4. **기기 검증** · [기기 런북](../../runbooks/device-verification.md)에 따라 권한 거부 → 허용 → 주변 → 필터 → 관심 저장 → 유종 변경 → 관심 확인 → 지도 선택 → 주변 행 실행을 검증한다. `StationPortfolioFlowTest`의 기록용 런처로 목적지 전달을 확인하고 실제 지도 앱 진입과 `prod` 실조회는 별도로 기록한다.
 5. **성능** · [성능 기준](../../performance.md)에 따라 시작·목록 스크롤·갱신·관심 진입과 APK 크기를 같은 조건에서 전후 비교한다. 아이콘 변경은 API 30·37의 애니메이션 기본·꺼짐과 API 37 전후 각 10회 시작 측정을 포함한다. 초기·전체 표시 시간 중앙값 중 하나라도 10%를 초과해 느려지면 원인을 고치고 재측정한다. 실기기 수치와 에뮬레이터 확인을 구분한다.
 

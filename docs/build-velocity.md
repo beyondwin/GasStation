@@ -17,7 +17,7 @@
 
 `4173dd05`에서 제한 시간을 35분으로 늘렸다. 이후 GitHub Actions의 `main` 빌드에서 기존 27분과 35분 모두 같은 테스트를 끝내기에 부족해 50분으로 조정했다. 개별 TestKit 빌드 안의 테스트에는 15분을 허용한다.
 
-같은 `4173dd05`의 Linux 검증은 사전 점검에서 상속된 `SSH_AUTH_SOCK`을 발견해 0.602362792초 만에 종료 코드 2로 멈췄다. 테스트를 시작하지 못해 실행 횟수는 0회, 시간은 `NOT_MEASURED`로 기록했다. 같은 코드로 재시도하지 않았다. 실행 조건은 [검증 매트릭스](verification-matrix.md#build-input-provenance와-unsigned-release-재현성)에 있다.
+같은 `4173dd05`의 Linux 검증은 사전 점검에서 상속된 `SSH_AUTH_SOCK`을 발견해 0.602362792초 만에 종료 코드 2로 멈췄다. 테스트를 시작하지 못해 실행 횟수는 0회, 시간은 `NOT_MEASURED`로 기록했다. 같은 코드로 재시도하지 않았다.
 
 ## 결정
 
@@ -28,15 +28,11 @@
 
 [Android CI](../.github/workflows/android.yml)의 `assemble`은 러너의 메모리 사용량이 한꺼번에 늘지 않도록 데모 디버그, 운영 디버그, 벤치마크 빌드를 따로 실행한다.
 
-PR에서도 `build-inputs`가 `:app:assembleProdRelease`를 두 번 실행한다. `main`과 `v*` 태그에서는 `release-assemble`이 검증된 APK를 받아 실행 기록과 대조한다. 작업별 범위는 [검증 매트릭스](verification-matrix.md#ci-연결), 원격 활성 여부는 [CI 운영 상태](deployment.md#ci-운영-상태)에서 확인한다.
+PR에서도 `build-inputs`가 `:app:assembleProdRelease`를 두 번 실행한다. `main`과 `v*` 태그에서는 `release-assemble`이 검증된 APK를 받아 실행 기록과 대조한다. 작업별 범위는 [배포](deployment.md#경계), 원격 활성 여부는 [CI 운영 상태](deployment.md#ci-운영-상태)에서 확인한다.
 
-## Mutation cost boundary
+## 변이 테스트 비용
 
-빠른 검사와 `auto`에는 변이 테스트가 포함되지 않는다. 별도 실행기인 `scripts/quality/run_pitest.sh`가 대상 모듈을 고르고 선택 근거를 기록한다. `verifyPitestConfiguration`을 거친 다음, 모듈은 하나씩, PIT는 프로세스당 두 스레드로 실행한다. CI의 제한 시간은 60분이다.
-
-실행기는 구성 캐시를 사용하고 빌드 캐시를 끈다. `--rerun-tasks`로 매번 새로 실행하며 이전 변이 기록 재사용, 작업 제외, 모의 실행, 자동 재시도는 허용하지 않는다. 구성 캐시를 따로 검증할 때는 첫 실행에서 저장하고 두 번째 실행에서 재사용해야 한다.
-
-Gradle 규칙을 검사하는 바깥쪽 TestKit 작업은 실행 기록에 따라 테스트를 다섯 그룹으로 나눈다. 리스너와 작업 배분 정보를 직렬화할 수 없어 구성 캐시를 끈다. GitHub의 `ubuntu-24.04` 이미지가 바뀌면 PIT를 시작하기 전에 중단될 수 있다. 이때는 [러너 이미지 검토 절차](deployment.md#merge-후-tag)를 따른다.
+`auto`에는 변이 테스트가 들어 있지 않다. [`run_pitest.sh`](runbooks/quality-baselines.md#변이-테스트)가 모듈을 하나씩, PIT는 스레드 두 개로 실행한다. 빌드 캐시를 끄고 매번 새로 실행한다. CI의 제한 시간은 60분이다.
 
 ## Build-input cost boundary
 

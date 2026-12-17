@@ -17,6 +17,7 @@
 ## 검증
 
 - 바꾸기 전에 `StationCacheDaoTest`와 `GasStationDatabaseMigrationTest`를 읽는다.
-- [검증 매트릭스의 station data correctness](../../docs/verification-matrix.md#station-data-correctness-집중-회귀)에서 database/schema 검증을 고른다.
+- `scripts/agent/verify.sh data`와 `scripts/agent/verify.sh room`을 실행한다. `room`은 스키마 1–5의 이력을 확인하고 버전 5를 다시 만들어 저장된 파일과 바이트 단위로 비교한다.
+- 마이그레이션 테스트에 들어가는 스키마까지 확인하려면 `./gradlew :core:database:mergeDebugAndroidTestAssets`를 실행하고 `build/intermediates/assets/debugAndroidTest/`의 사본을 원본과 비교한다.
 - repository나 watchlist fallback에 닿으면 [오프라인 전략](../../docs/offline-strategy.md)과 data 테스트도 본다.
 - 연결된 기기가 없으면 compile/asset 증거와 미실행 사유를 나눠 남긴다.

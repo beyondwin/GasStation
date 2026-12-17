@@ -18,4 +18,4 @@
 
 - 커밋할 증거에는 device, Android/API, variant, 날짜, scenario, JSON/trace 경로를 적는다.
 - connected 수집 전에 `./gradlew :app:assembleDemoBenchmark :benchmark:assembleBenchmark`를 실행한다.
-- 명령은 `docs/verification-matrix.md`와 `docs/performance.md`다.
+- 명령은 `docs/performance.md`에 있다.

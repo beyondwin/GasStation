@@ -1117,37 +1117,37 @@ def check_dependency_and_abi_repository_contracts(root: Path) -> list[str]:
                     f"forbidden public API family missing: {family}",
                 )
             )
-    verification_path = root / "docs" / "verification-matrix.md"
-    verification = verification_path.read_text(errors="replace") if verification_path.is_file() else ""
+    baselines_path = root / "docs" / "runbooks" / "quality-baselines.md"
+    baselines = baselines_path.read_text(errors="replace") if baselines_path.is_file() else ""
     verification_block = markdown_fenced_block(
-        verification,
+        baselines,
         "Production dependency and public ABI verification",
     )
     if verification_block != QUALITY_VERIFICATION_BLOCK:
         issues.append(
             issue(
-                "docs/verification-matrix.md",
+                "docs/runbooks/quality-baselines.md",
                 1,
                 "docs must contain the exact ordered verification block",
             )
         )
-    report_block = markdown_fenced_block(verification, "Quality report upload paths")
+    report_block = markdown_fenced_block(baselines, "Quality report upload paths")
     if report_block != QUALITY_REPORT_PATHS:
         issues.append(
             issue(
-                "docs/verification-matrix.md",
+                "docs/runbooks/quality-baselines.md",
                 1,
                 "docs must contain the exact ordered quality report block",
             )
         )
     operator_block = markdown_fenced_block(
-        verification,
+        baselines,
         "ABI baseline operator mutation, not verification",
     )
     if operator_block != ABI_UPDATE_OPERATOR_BLOCK:
         issues.append(
             issue(
-                "docs/verification-matrix.md",
+                "docs/runbooks/quality-baselines.md",
                 1,
                 "docs must contain the exact ordered ABI operator block",
             )

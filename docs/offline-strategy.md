@@ -126,7 +126,7 @@
 
 ## 마이그레이션 검증 기록
 
-2026-10-28에 API 37 / arm64-v8a 에뮬레이터에서 [로컬 기기 모드](verification-matrix.md#기기-기반-ui-확인)로 `:core:database:connectedDebugAndroidTest`를 실행했다. `GasStationDatabaseMigrationInstrumentedTest` 7개가 모두 통과했다. 결과 경로는 `core/database/build/outputs/androidTest-results/connected/debug/`다.
+2026-10-28에 API 37 / arm64-v8a 에뮬레이터에서 [로컬 기기 모드](runbooks/device-verification.md#로컬-연결-기기에서-개발-테스트)로 `:core:database:connectedDebugAndroidTest`를 실행했다. `GasStationDatabaseMigrationInstrumentedTest` 7개가 모두 통과했다. 결과 경로는 `core/database/build/outputs/androidTest-results/connected/debug/`다.
 
 Robolectric 마이그레이션 테스트 6개와 기기 테스트 코드 컴파일도 통과했고, 패키지에 포함된 스키마 1~5를 원본과 대조했다. 정규 API 24·28·36 환경과 실기기는 이 기록의 범위에서 제외한다.
 
