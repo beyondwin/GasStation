@@ -225,22 +225,22 @@
     },
     {
       "path": "docs/history/",
-      "status": "history",
+      "status": "record",
       "owner": "지난 분석 기록"
     },
     {
       "path": "docs/improvements/",
-      "status": "history",
+      "status": "active",
       "owner": "개선 작업별 계획과 결과"
     },
     {
       "path": "docs/release-notes/",
-      "status": "history",
+      "status": "record",
       "owner": "버전별 릴리스 노트"
     },
     {
-      "path": "docs/design-assets/app-icon/",
-      "status": "history",
+      "path": "docs/design/app-icon/",
+      "status": "record",
       "owner": "앱 아이콘 제작과 검토 기록"
     },
     {

@@ -46,9 +46,10 @@ STATION_LIST_STATE_CONTRACT_INLINE_LINK = re.compile(
     r"^\[(?P<label>[^\]\r\n]+)\]\((?:<[^>\r\n]+>|[^\s\r\n]+)\)$"
 )
 REQUIRED_FIELDS = ("path", "status", "owner")
-# live: checked and reachable from the hub. history: kept as written. excluded: not documentation.
+# live: checked and reachable from the hub. active: a plan in progress. record: kept as written.
+# excluded: not documentation.
 # A path that ends with "/" covers every document under it that has no entry of its own.
-ALLOWED_STATUSES = {"live", "history", "excluded"}
+ALLOWED_STATUSES = {"live", "active", "record", "excluded"}
 
 FENCE = re.compile(r"^\s*(```|~~~)")
 INLINE_CODE = re.compile(r"`[^`\n]*`")
