@@ -112,7 +112,7 @@ class StationCacheDaoTest {
     }
 
     @Test
-    fun `observeLatestStationsByIds returns one deterministic latest row per station when timestamps tie`() = runBlocking {
+    fun `latest watchlist cache query picks one deterministic row per station when timestamps tie`() = runBlocking {
         val fetchedAt = 1_744_947_200_000L
         val selectedBucket = CacheKey(
             latitudeBucket = 16649,
@@ -174,13 +174,13 @@ class StationCacheDaoTest {
             ),
         )
 
-        val rows = dao.observeLatestStationsByIds(listOf("station-1")).first()
+        val rows = dao.observeLatestStationsByIdsAndFuelType(listOf("station-1"), "DIESEL").first()
 
         assertEquals(listOf(1_620), rows.map { it.priceWon })
     }
 
     @Test
-    fun `observeLatestStationsByIds returns one latest row for each requested station`() = runBlocking {
+    fun `latest watchlist cache query returns one latest row for each requested station`() = runBlocking {
         val olderBucket = CacheKey(
             latitudeBucket = 16649,
             longitudeBucket = 50811,
@@ -220,7 +220,7 @@ class StationCacheDaoTest {
             ),
         )
 
-        val rows = dao.observeLatestStationsByIds(listOf("station-2", "station-1")).first()
+        val rows = dao.observeLatestStationsByIdsAndFuelType(listOf("station-2", "station-1"), "GASOLINE").first()
 
         assertEquals(listOf("station-1", "station-2"), rows.map { it.stationId })
         assertEquals(listOf(1_690, 1_670), rows.map { it.priceWon })

@@ -27,7 +27,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.flow.toList
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -792,7 +791,7 @@ class WatchlistRepositoryTest {
         watchedStationDao = watchedStationDao,
         remoteDataSource = NoOpStationRemoteDataSource,
         cachePolicy = StationCachePolicy(),
-        retryPolicy = StationRetryPolicy(RecordingStationEventLogger()),
+        retryPolicy = StationRetryPolicy(),
         stationEventLogger = RecordingStationEventLogger(),
         crashReporter = NoOpCrashReporter,
         transactionRunner = ImmediateDatabaseTransactionRunner(),
@@ -920,8 +919,6 @@ class WatchlistRepositoryTest {
             fuelType: String,
         ): StationCacheSnapshotEntity? = null
 
-        override fun observeLatestStationsByIds(stationIds: List<String>): Flow<List<StationCacheEntity>> = flowOf(emptyList())
-
         override fun observeLatestStationsByIdsAndFuelType(stationIds: List<String>, fuelType: String): Flow<List<StationCacheEntity>> =
             flowOf(emptyList())
 
@@ -937,10 +934,6 @@ class WatchlistRepositoryTest {
     }
 
     private class RecordingWatchlistStationCacheDao(private val cachedStations: List<StationCacheEntity>) : EmptyStationCacheDao() {
-        override fun observeLatestStationsByIds(stationIds: List<String>): Flow<List<StationCacheEntity>> = flowOf(
-            cachedStations.filter { it.stationId in stationIds },
-        )
-
         override fun observeLatestStationsByIdsAndFuelType(stationIds: List<String>, fuelType: String): Flow<List<StationCacheEntity>> =
             flowOf(
                 cachedStations

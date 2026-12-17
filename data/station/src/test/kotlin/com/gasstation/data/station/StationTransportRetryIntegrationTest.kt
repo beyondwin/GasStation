@@ -8,10 +8,8 @@ import com.gasstation.core.model.SortOrder
 import com.gasstation.core.network.di.NetworkModule
 import com.gasstation.core.network.station.NetworkStationFetcher
 import com.gasstation.core.network.station.ProxyStationFetcher
-import com.gasstation.domain.station.StationEventLogger
 import com.gasstation.domain.station.StationRefreshException
 import com.gasstation.domain.station.StationRefreshFailureReason
-import com.gasstation.domain.station.model.StationEvent
 import com.gasstation.domain.station.model.StationQuery
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.runTest
@@ -19,7 +17,7 @@ import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
 import org.junit.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
+import kotlin.test.assertIs
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class StationTransportRetryIntegrationTest {
@@ -36,14 +34,14 @@ class StationTransportRetryIntegrationTest {
             )
             val attemptTimes = mutableListOf<Long>()
 
-            val failure = assertFailsWith<StationRefreshException> {
-                StationRetryPolicy(NoOpStationEventLogger).withRetry {
-                    attemptTimes += testScheduler.currentTime
-                    dataSource.fetchStations(stationQuery()).getOrThrow()
-                }
+            val result = StationRetryPolicy().execute {
+                attemptTimes += testScheduler.currentTime
+                dataSource.fetchStations(stationQuery()).getOrThrow()
             }
 
-            assertEquals(StationRefreshFailureReason.Http(408), failure.reason)
+            val failure = assertIs<RetryExecutionResult.Failure>(result)
+            assertEquals(StationRefreshFailureReason.Http(408), failure.exception.reason)
+            assertEquals(StationRefreshFailureReason.Http(408), failure.retryReason)
             assertEquals(listOf(0L, 500L), attemptTimes)
             assertEquals(2, server.requestCount)
         } finally {
@@ -63,14 +61,14 @@ class StationTransportRetryIntegrationTest {
             )
             val attemptTimes = mutableListOf<Long>()
 
-            val failure = assertFailsWith<StationRefreshException> {
-                StationRetryPolicy(NoOpStationEventLogger).withRetry {
-                    attemptTimes += testScheduler.currentTime
-                    dataSource.fetchStations(stationQuery()).getOrThrow()
-                }
+            val result = StationRetryPolicy().execute {
+                attemptTimes += testScheduler.currentTime
+                dataSource.fetchStations(stationQuery()).getOrThrow()
             }
 
-            assertEquals(StationRefreshFailureReason.Http(408), failure.reason)
+            val failure = assertIs<RetryExecutionResult.Failure>(result)
+            assertEquals(StationRefreshFailureReason.Http(408), failure.exception.reason)
+            assertEquals(StationRefreshFailureReason.Http(408), failure.retryReason)
             assertEquals(listOf(0L, 500L), attemptTimes)
             assertEquals(2, server.requestCount)
         } finally {
@@ -101,9 +99,5 @@ class StationTransportRetryIntegrationTest {
     private fun RemoteStationFetchResult.getOrThrow(): List<RemoteStation> = when (this) {
         is RemoteStationFetchResult.Success -> stations
         is RemoteStationFetchResult.Failure -> throw StationRefreshException(reason, cause)
-    }
-
-    private data object NoOpStationEventLogger : StationEventLogger {
-        override fun log(event: StationEvent) = Unit
     }
 }

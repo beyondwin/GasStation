@@ -88,17 +88,6 @@ class NetworkRuntimeConfigTest {
     }
 
     @Test
-    fun `provideOpinetApiKey returns opinet api key from runtime config`() {
-        val config = NetworkRuntimeConfig(
-            opinetApiKey = "opinet-key",
-        )
-
-        val apiKey = NetworkModule.provideOpinetApiKey(config)
-
-        assertEquals("opinet-key", apiKey)
-    }
-
-    @Test
     fun `network module exposes only opinet runtime helpers`() {
         val methodNames = NetworkModule::class.java.declaredMethods
             .filterNot { it.isSynthetic }
@@ -108,7 +97,6 @@ class NetworkRuntimeConfigTest {
         assertEquals(
             listOf(
                 "defaultOkHttpClient",
-                "provideOpinetApiKey",
                 "provideOpinetBaseUrl",
                 "provideOpinetService",
                 "provideProxyStationService",

@@ -86,14 +86,6 @@ internal class RecordingStationCacheDao : StationCacheDao() {
         }
     }
 
-    override fun observeLatestStationsByIds(stationIds: List<String>): Flow<List<StationCacheEntity>> = entities.map { current ->
-        current
-            .filter { it.stationId in stationIds }
-            .groupBy { it.stationId }
-            .values
-            .map { rows -> rows.maxBy { it.fetchedAtEpochMillis } }
-    }
-
     override fun observeLatestStationsByIdsAndFuelType(stationIds: List<String>, fuelType: String): Flow<List<StationCacheEntity>> =
         entities.map { current ->
             current
