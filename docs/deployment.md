@@ -4,16 +4,17 @@ GitHub Release에는 설치 가능한 데모 APK와 서명 전 운영 APK를 올
 
 ## CI 운영 상태
 
-2026년 12월 13일 릴리스 작업 전 확인한 기본 상태다. 릴리스 검증과 발행을 위해 일시적으로 켠 Android CI는 작업 후 원래 상태로 돌린다. 공개된 버전과 파일은 [GitHub Releases](https://github.com/beyondwin/GasStation/releases)에서 확인한다.
+2026년 12월 18일에 확인한 기본 상태다. 릴리스 검증과 발행을 위해 일시적으로 켠 Android CI는 작업 후 원래 상태로 돌린다. 공개된 버전과 파일은 [GitHub Releases](https://github.com/beyondwin/GasStation/releases)에서 확인한다.
 
 | 워크플로 | 상태 |
 | --- | --- |
 | Android CI | 수동 중지 (`disabled_manually`) |
 | Android Device Evidence | 수동 중지 (`disabled_manually`) |
 | Scheduled mutation verification | 수동 중지 (`disabled_manually`) |
+| PR checks | 활성 (`active`) |
 | Dependabot Updates | 활성 (`active`) |
 
-**Android CI가 중지된 동안에는 PR을 열거나 `main`과 태그를 푸시해도 검증과 릴리스 발행이 시작되지 않는다.** 원격 설정은 바뀔 수 있으니 배포 전에 아래 명령으로 확인한다. 워크플로는 별도 요청이 있을 때만 다시 켠다.
+**Android CI가 중지된 동안에는 `main`과 태그를 푸시해도 검증과 릴리스 발행이 시작되지 않는다.** PR을 열면 [PR checks](../.github/workflows/pr-checks.yml)가 저장소 규칙, 포맷과 모듈 경계, 공개 ABI, 단위 테스트, 화면 이미지만 검사한다. 원격 설정은 바뀔 수 있으니 배포 전에 아래 명령으로 확인한다. 워크플로는 별도 요청이 있을 때만 다시 켠다.
 
 ```bash
 gh workflow list --all --json name,path,state

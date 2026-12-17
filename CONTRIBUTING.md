@@ -26,7 +26,7 @@ Java 21 이상과 Android SDK 37이 필요합니다. 앱의 JVM 타깃은 17입�
 
 - 커버리지는 보고서와 기존 기준 대비 하락 여부를 함께 확인합니다. 판정 결과는 `build/reports/coverage/verification-summary.json`에 있습니다.
 - [변이 테스트](docs/runbooks/quality-baselines.md#변이-테스트)는 `scripts/quality/run_pitest.sh`로 실행합니다. Gradle의 `pitest` 작업을 직접 부르면 실패합니다.
-- Gradle Wrapper, GitHub Actions, JDK, Android SDK, Maven 의존성이나 플러그인을 변경한다면 [빌드 입력 검증](docs/runbooks/build-input-provenance.md)과 검증 매트릭스의 `strict` 및 `cold-home` 절차를 따릅니다.
+- Gradle Wrapper, GitHub Actions, JDK, Android SDK, Maven 의존성이나 플러그인을 변경한다면 [빌드 입력 검증](docs/runbooks/build-input-provenance.md#고정-입력-갱신)의 갱신 절차를 따릅니다.
 - 에이전트 훅을 수정할 때는 [PreToolUse 정책](scripts/agent/pre_tool_policy.py)이 `tool_input`과 `toolInput`을 동일하게 처리하는지 확인합니다.
 
 ## 커밋과 PR
