@@ -2,7 +2,6 @@ package com.gasstation.core.designsystem.component
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -99,29 +98,23 @@ class DriveChromeTest {
                             navigationIcon = { TextButton(onClick = { actions += "back" }) { Text("뒤로") } },
                             actions = { TextButton(onClick = { actions += "retry" }) { Text("갱신") } },
                         )
-                        GasStationCard(Modifier.testTag("summary"), contentPadding = PaddingValues(12.dp)) {
-                            GasStationSectionHeading("저장한 곳", Modifier.testTag("heading"), subtitle = "휘발유 기준")
-                            GasStationRowDivider(Modifier.testTag("divider"), color = MaterialTheme.colorScheme.outline)
-                            GasStationRow(
-                                title = "역삼주유소",
-                                modifier = Modifier.testTag("row"),
-                                titleColor = MaterialTheme.colorScheme.onSurface,
-                                bodyColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                leadingContent = { Text("1") },
-                                trailingContent = {
-                                    IconButton(
-                                        modifier = Modifier.semantics { contentDescription = "관심 해제" },
-                                        onClick = { actions += "remove" },
-                                    ) { DriveBookmark(saved = true) }
-                                },
-                            )
-                        }
+                        GasStationRowDivider(Modifier.testTag("divider"), color = MaterialTheme.colorScheme.outline)
+                        GasStationComparisonRow(
+                            modifier = Modifier.testTag("row"),
+                            leading = { Text("1") },
+                            primary = { Text("역삼주유소") },
+                            trailing = {
+                                IconButton(
+                                    modifier = Modifier.semantics { contentDescription = "관심 해제" },
+                                    onClick = { actions += "remove" },
+                                ) { DriveBookmark(saved = true) }
+                            },
+                        )
                     }
                 }
             }
         }
         composeRule.onNodeWithText("관심").assertIsDisplayed()
-        composeRule.onNodeWithText("휘발유 기준").assertIsDisplayed()
         composeRule.onNodeWithText("역삼주유소").assertIsDisplayed()
         composeRule.onNodeWithText("1").assertIsDisplayed()
         composeRule.onNodeWithText("갱신").performClick()
@@ -132,41 +125,12 @@ class DriveChromeTest {
     }
 
     @Test
-    fun `comparison metrics keep units with their values and leave room for the trailing action`() {
-        var edited = false
-        composeRule.setContent {
-            GasStationTheme(darkTheme = true) {
-                Column {
-                    GasStationMetricBlock("1,698", "원/L", GasStationMetricEmphasis.Primary, label = "평균 가격")
-                    GasStationMetricBlock("0.7", "km", GasStationMetricEmphasis.Secondary)
-                    GasStationSupportingInfo(
-                        label = "검색 반경",
-                        value = "3 km",
-                        trailingContent = { TextButton(onClick = { edited = true }) { Text("변경") } },
-                    )
-                }
-            }
-        }
-
-        fun bounds(text: String) = composeRule.onNodeWithText(text).assertIsDisplayed().fetchSemanticsNode().boundsInRoot
-
-        assertTrue(bounds("평균 가격").bottom <= bounds("1,698").top)
-        assertTrue(bounds("1,698").right < bounds("원/L").left)
-        assertTrue(bounds("0.7").right < bounds("km").left)
-        assertTrue(bounds("검색 반경").bottom <= bounds("3 km").top)
-        assertTrue(bounds("3 km").right < bounds("변경").left)
-        composeRule.onNodeWithText("변경").performClick()
-        assertTrue(edited)
-    }
-
-    @Test
     fun `compact informational guidance has no action and does not invent secondary text`() {
         composeRule.setContent {
             GasStationTheme {
                 GasStationBackground {
                     Column {
                         GasStationTopBar(title = { Text("주변") })
-                        GasStationCard { GasStationSectionHeading("위치 확인") }
                         GasStationGuidanceCard(
                             title = "위치 확인 중",
                             body = "잠시만 기다려 주세요.",
@@ -176,7 +140,7 @@ class DriveChromeTest {
                 }
             }
         }
-        listOf("주변", "위치 확인", "위치 확인 중", "잠시만 기다려 주세요.").forEach {
+        listOf("주변", "위치 확인 중", "잠시만 기다려 주세요.").forEach {
             composeRule.onNodeWithText(it).assertIsDisplayed()
         }
         composeRule.onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.Role)).assertDoesNotExist()

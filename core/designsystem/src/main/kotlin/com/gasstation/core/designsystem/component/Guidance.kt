@@ -23,19 +23,7 @@ import com.gasstation.core.designsystem.ColorBlack
 import com.gasstation.core.designsystem.ColorYellow
 import com.gasstation.core.designsystem.GasStationTheme
 
-enum class GuidanceCardSlot {
-    Leading,
-    Title,
-    Body,
-    Action,
-}
-
-data class GuidanceCardContent(
-    val title: String,
-    val body: String,
-    val actionLabel: String? = null,
-    val hasLeadingContent: Boolean = false,
-) {
+data class GuidanceCardContent(val title: String, val body: String, val actionLabel: String? = null) {
     init {
         require(title.isNotBlank()) { "Guidance card title is required." }
         require(body.isNotBlank()) { "Guidance card body is required." }
@@ -43,24 +31,6 @@ data class GuidanceCardContent(
             "Guidance card action label must not be blank when provided."
         }
     }
-
-    fun orderedSlots(): List<GuidanceCardSlot> = buildList {
-        if (hasLeadingContent) add(GuidanceCardSlot.Leading)
-        add(GuidanceCardSlot.Title)
-        add(GuidanceCardSlot.Body)
-        if (actionLabel != null) add(GuidanceCardSlot.Action)
-    }
-
-    fun orderedTextSlots(): List<TextSlotRole> = listOf(
-        TextSlotRole(
-            slot = StructuredTextSlot.Title,
-            role = ChromeTextRole.SectionTitle,
-        ),
-        TextSlotRole(
-            slot = StructuredTextSlot.Body,
-            role = ChromeTextRole.Body,
-        ),
-    )
 }
 
 @Composable
@@ -81,7 +51,6 @@ fun GasStationGuidanceCard(
         title = title,
         body = body,
         actionLabel = actionLabel,
-        hasLeadingContent = leadingContent != null,
     )
     val spacing = GasStationTheme.spacing
 

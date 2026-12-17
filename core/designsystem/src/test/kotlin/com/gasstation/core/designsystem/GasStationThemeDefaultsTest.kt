@@ -1,12 +1,7 @@
 package com.gasstation.core.designsystem
 
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
-import com.gasstation.core.designsystem.component.GasStationCard
-import com.gasstation.core.designsystem.component.GasStationSectionHeading
-import com.gasstation.core.designsystem.component.GasStationTopBar
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
@@ -101,20 +96,4 @@ private fun contrastRatio(foreground: Color, background: Color): Float {
     val lighter = maxOf(foreground.luminance(), background.luminance())
     val darker = minOf(foreground.luminance(), background.luminance())
     return (lighter + 0.05f) / (darker + 0.05f)
-}
-
-@Composable
-private fun ChromeApisCompile() {
-    GasStationTopBar(
-        title = {
-            Text(text = "가격순")
-        },
-    )
-
-    GasStationCard {
-        GasStationSectionHeading(
-            title = "현재 조건",
-            subtitle = "가까운 순으로 정렬합니다.",
-        )
-    }
 }
