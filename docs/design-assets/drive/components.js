@@ -65,14 +65,17 @@ function average(items){
   const priced=items.filter(i=>i.value)
   return priced.length?Math.round(priced.reduce((sum,i)=>sum+i.value,0)/priced.length):null
 }
+// Sample timestamps demonstrate the production presentation without requesting live data.
+const demoAge=id=>({A0009861:'15분 전',A0009835:'어제'})[id]
 function stationRow(i,s,watch=false) {
   const saved=s.saved.includes(i.id)
   return `<div class="station ${watch?'watched':''}">
-    <button class="stationInfo" data-do="go:${i.id}" title="${choice(s,'map')}으로 길찾기">
+    <button class="stationInfo" data-do="go:${i.id}" title="${choice(s,'map')} 길찾기 미리보기">
       ${logo(i.brand)}
       <span class="metrics">
         <span class="priced">${i.value?price(i.value)+delta(i.change):'<strong>가격 정보 없음</strong>'}</span>
         <span class="stationName">${i.name}</span>
+        ${watch&&i.value&&demoAge(i.id)?`<small class="priceAge">${demoAge(i.id)} 확인</small>`:''}
       </span>
       ${s.located?`<span class="distance">${watch?'':icon('route',14,true)}${(i.meters/1000).toFixed(1)}km</span>`:''}
     </button>

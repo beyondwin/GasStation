@@ -24,7 +24,7 @@
 
 Android 17 에뮬레이터에서 촬영했습니다. 영상에서는 주유량을 60L로 바꾸고 최저가 주유소로 이동한 뒤, 관심 목록을 가격순으로 정렬하고 해제한 곳을 복구합니다.
 
-[Android 데모 영상 24초](https://gasstation-demo.vercel.app/reports/walkthrough.mp4) · [앱 화면 20장](https://gasstation-demo.vercel.app/reports) · [변경 전후 비교](https://gasstation-demo.vercel.app/reports/compare.html)
+[Android 데모 영상 24초](https://gasstation-demo.vercel.app/reports/walkthrough.mp4) · [앱 화면 20장](https://gasstation-demo.vercel.app/reports)
 
 <picture>
   <source media="(max-width: 600px)" srcset="docs/readme-assets/drive-preview-mobile.png">

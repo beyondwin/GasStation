@@ -209,7 +209,7 @@ button:disabled{opacity:.4;cursor:default}
   .watch:not(.large) .watched .stationInfo{padding-block:5px}
 }
 @media(max-width:760px){
-  .live .status,.live .gesture{display:none}
+  .try .live .status,.try .live .gesture{display:none}
 }
 
 /* Price comparison and saved station controls */
