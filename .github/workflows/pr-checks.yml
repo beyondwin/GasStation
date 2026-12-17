@@ -1,0 +1,90 @@
+name: PR checks
+
+# Lightweight gate. The full matrix stays in android.yml until its long jobs are split.
+on:
+  pull_request:
+
+concurrency:
+  group: pr-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Robolectric API 36 requires Java 21+, while production bytecode remains JVM 17.
+  CI_JAVA_TOOLCHAIN_VERSION: "17.0.20+8"
+  CI_JAVA_VERSION: "21.0.12.1+1"
+
+permissions:
+  contents: read
+
+jobs:
+  docs:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Documents, repository contracts and design assets
+        env:
+          GASSTATION_CI_BASE_REF: ${{ github.event.pull_request.base.sha }}
+        run: |
+          scripts/agent/check-contracts.sh --ci
+          python3 -m unittest scripts.docs.tests.test_design_assets
+
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-build-inputs
+      - name: Format, module boundaries and unit tests
+        run: |
+          scripts/quality/build_inputs/run_gradle.sh \
+            spotlessCheck \
+            verifyModuleBoundaries \
+            :core:model:checkKotlinAbi \
+            :core:observability:checkKotlinAbi \
+            :domain:location:checkKotlinAbi \
+            :domain:settings:checkKotlinAbi \
+            :domain:station:checkKotlinAbi \
+            verifyPublicApiBoundaries \
+            :core:model:test \
+            :core:network:test \
+            :core:observability:test \
+            :core:database:testDebugUnitTest \
+            :core:datastore:testDebugUnitTest \
+            :core:designsystem:testDebugUnitTest \
+            :core:location:testDebugUnitTest \
+            :domain:location:test \
+            :domain:settings:test \
+            :domain:station:test \
+            :data:settings:testDebugUnitTest \
+            :data:station:testDebugUnitTest \
+            :feature:settings:testDebugUnitTest \
+            :feature:station-list:testDebugUnitTest \
+            :feature:watchlist:testDebugUnitTest \
+            :app:testDemoDebugUnitTest \
+            :app:testProdDebugUnitTest \
+            :tools:demo-seed:test \
+            --warning-mode fail \
+            --continue
+
+  screenshots:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-build-inputs
+      - name: Compare screenshots
+        run: scripts/quality/build_inputs/run_gradle.sh verifyRoborazziDebug --warning-mode fail
+      - name: Upload screenshot diffs on failure
+        if: failure()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        with:
+          name: roborazzi-diffs
+          path: "**/build/outputs/roborazzi/**"
