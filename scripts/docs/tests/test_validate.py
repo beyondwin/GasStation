@@ -898,6 +898,19 @@ class ValidatorTest(unittest.TestCase):
             ),
         )
 
+    def test_gradle_check_reads_only_the_gradle_part_of_a_shell_block(self) -> None:
+        block = """<!-- command-owner: mixed -->
+```bash
+git diff --check
+for f in docs/*.md; do cmp "$f" copy; done
+./gradlew :app:assembleDemoDebug \\
+  --tests com.example.Test lint -Pkey=value > build/log.txt && python3 scripts/check.py
+JAVA_HOME=/jdk ./gradlew detekt # trailing words
+./gradlew --version
+```
+"""
+        self.assertEqual({":app:assembleDemoDebug", "lint", "detekt"}, VALIDATOR.canonical_gradle_tasks({"a.md": block}))
+
     def test_gradle_check_accepts_tasks_without_descriptions(self) -> None:
         validator = load_validator()
         owned_commands = (
