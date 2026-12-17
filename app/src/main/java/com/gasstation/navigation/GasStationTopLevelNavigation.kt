@@ -8,12 +8,10 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import com.gasstation.R
 import com.gasstation.core.designsystem.component.GasStationNavigationBar
 import com.gasstation.core.designsystem.component.GasStationNavigationBarItem
-import com.gasstation.core.model.Coordinates
 import com.gasstation.core.designsystem.R as DesignR
 
 internal const val BOTTOM_NAV_NEARBY_TAG = "bottom-nav-nearby"
@@ -24,11 +22,6 @@ internal enum class TopLevelDestination {
     Nearby,
     Watchlist,
     Settings,
-}
-
-internal data class TopLevelNavigationState(val origin: Coordinates?) {
-    val watchlistEnabled: Boolean
-        get() = true
 }
 
 internal data class TopLevelNavigationPolicy(val launchSingleTop: Boolean, val restoreState: Boolean, val saveState: Boolean)
@@ -55,7 +48,6 @@ internal fun selectedTopLevelDestination(route: String?): TopLevelDestination? =
 @Composable
 internal fun GasStationBottomNavigation(
     selected: TopLevelDestination?,
-    watchlistEnabled: Boolean,
     onNearby: () -> Unit,
     onWatchlist: () -> Unit,
     onSettings: () -> Unit,
@@ -63,7 +55,6 @@ internal fun GasStationBottomNavigation(
     val nearbyLabel = stringResource(R.string.nav_nearby)
     val watchlistLabel = stringResource(R.string.nav_watchlist)
     val settingsLabel = stringResource(R.string.nav_settings)
-    val watchlistDisabledDescription = stringResource(R.string.nav_watchlist_disabled)
     GasStationNavigationBar(
         modifier = Modifier.semantics { testTagsAsResourceId = true },
     ) {
@@ -105,15 +96,9 @@ internal fun GasStationBottomNavigation(
                     contentDescription = null,
                 )
             },
-            enabled = watchlistEnabled,
             modifier = Modifier
                 .testTag(BOTTOM_NAV_WATCHLIST_TAG)
-                .semantics {
-                    contentDescription = watchlistLabel
-                    if (!watchlistEnabled) {
-                        stateDescription = watchlistDisabledDescription
-                    }
-                },
+                .semantics { contentDescription = watchlistLabel },
         )
         GasStationNavigationBarItem(
             selected = selected == TopLevelDestination.Settings,

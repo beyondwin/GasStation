@@ -4,5 +4,4 @@
     <string name="nav_nearby">Nearby</string>
     <string name="nav_watchlist">Saved</string>
     <string name="nav_settings">Settings</string>
-    <string name="nav_watchlist_disabled">Available after locating you</string>
 </resources>
