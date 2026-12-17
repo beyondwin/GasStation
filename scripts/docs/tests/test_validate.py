@@ -627,7 +627,7 @@ class ValidatorTest(unittest.TestCase):
         self.repo.write("docs/history/old/report.md", "[gone](missing.md)\n")
         self.repo.track("docs/history/old/report.md")
         self.assert_rejected("tracked document missing from catalog: docs/history/old/report.md")
-        self.repo.documents.append({"path": "docs/history/", "status": "history", "owner": "old reports"})
+        self.repo.documents.append({"path": "docs/history/", "status": "record", "owner": "old reports"})
         self.repo.write_catalog()
         result = self.run_validator()
         self.assertEqual(0, result.returncode, result.stderr)

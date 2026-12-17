@@ -70,8 +70,8 @@ import com.gasstation.core.designsystem.component.DrivePrice
 import com.gasstation.core.designsystem.component.GasStationBrandLogoTile
 import com.gasstation.core.designsystem.component.GasStationRowDivider
 import com.gasstation.core.designsystem.component.UrbanSignalTokens
-import com.gasstation.core.designsystem.component.drivePriceChangeColor
 import com.gasstation.core.designsystem.component.driveEdge
+import com.gasstation.core.designsystem.component.drivePriceChangeColor
 import com.gasstation.core.designsystem.gasStationFuelTypeLabel
 import com.gasstation.core.designsystem.gasStationPriceDigits
 import com.gasstation.core.model.MoneyWon

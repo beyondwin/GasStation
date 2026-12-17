@@ -375,7 +375,7 @@ entries = [{
     "sources": ["settings.gradle.kts"],
 } for path in paths]
 for path in ("docs/guide.md", "docs/release-notes/"):
-    entries.append({"path": path, "status": "history", "owner": "fixture history"})
+    entries.append({"path": path, "status": "record", "owner": "fixture history"})
 offline = next(entry for entry in entries if entry["path"] == "docs/offline-strategy.md")
 offline["sources"].insert(0, "docs/station-data-policy.json")
 offline["sources"].insert(1, "docs/station-data-policy-consumers.json")
