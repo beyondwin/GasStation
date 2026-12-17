@@ -84,7 +84,7 @@ API 24는 전용 `ANDROID_AVD_HOME`을 만들고 `emulator-5554`의 부팅 상�
 
 - 2026년 8월 21일에는 macOS arm64에서 파서와 TestKit, 컴파일만 검사했다. Linux x86_64와 KVM이 필요한 네 가지 정규 검사 및 API 28 실패 파일 전송은 `NOT RUN`, GitHub 실행은 `HOSTED NOT RUN`이었다.
 - 2026년 10월 28일에는 격리한 API 37 에뮬레이터(arm64-v8a, 16 KiB)에서 앱 10건(`1d80239`), Room 이전 7건과 위치 1건(`213d4fa`)을 실행했다. 모두 실패·오류·건너뜀 없이 통과했다. 두 커밋 사이에는 테스트와 테스트 전략 문서만 바뀌었다.
-- [화면 개편 검증](../history/drive/PROGRESS.md)에서도 API 37에서 앱 10건, Room 7건, 위치 1건이 통과했다. 지도 실행은 테스트용 구현으로 목적지 전달을 확인했다. [개편 당시 기록](https://github.com/beyondwin/GasStation/tree/drive-design-archive/docs/design-assets/drive/evidence/walkthrough)에는 시스템 권한 창과 지도 앱이 없을 때의 동작도 포함한다. [최신 데모 촬영본](../../web/demo/reports/index.html)은 API 37에서 주유량 변경, 관심 정렬과 해제 취소 과정을 보여 준다.
+- [화면 개편 검증](../history/drive/PROGRESS.md)에서도 API 37에서 앱 10건, Room 7건, 위치 1건이 통과했다. 지도 실행은 테스트용 구현으로 목적지 전달을 확인했다. [개편 당시 기록](https://github.com/beyondwin/GasStation/tree/bd9a55d1925ad2a04847dcdd625920f8ba54f068/docs/design-assets/drive/evidence/walkthrough)에는 시스템 권한 창과 지도 앱이 없을 때의 동작도 포함한다. [최신 데모 촬영본](../../web/demo/reports/index.html)은 API 37에서 주유량 변경, 관심 정렬과 해제 취소 과정을 보여 준다.
 
 두 로컬 실행은 API 24·28·36 정규 검사와 별도로 기록한다. 에뮬레이터 이미지와 SDK는 바뀔 수 있다. 제조사별 권한 창, 운영 서버의 가격이나 실제 주소 품질, 실기기 성능은 각 환경에서 따로 확인해야 한다.
 
