@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the canonical Task-9 build-input policy from reviewed constants."""
+"""Generate the build-input policy from reviewed constants."""
 
 from __future__ import annotations
 
@@ -11,56 +11,10 @@ ROOT = Path(__file__).resolve().parents[3]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from scripts.quality.build_inputs.contracts import canonical_json_bytes, sha256_file  # noqa: E402
-from scripts.quality.build_inputs.local_colima_evidence import (  # noqa: E402
-    CLEANUP_PHASES,
-    CONFIG_DESCRIPTOR,
-    CONTAINER_INHERITED_LABELS,
-    CONTAINER,
-    CONTEXT,
-    DELETE_ARGV,
-    HOST_MINIMUM,
-    IMAGE,
-    INDEX_DESCRIPTOR,
-    LAYER_DESCRIPTORS,
-    MAIN_BASE_COMMIT,
-    MAIN_BASE_REF,
-    OWNED_LABEL_KEYS,
-    PROFILE,
-    REQUIRED_EVIDENCE_ROWS,
-    SELECTED_MANIFEST_DESCRIPTOR,
-    STORE_OBSERVATION,
-    START_ARGV,
-    STOP_ARGV,
-    VOLUMES,
-)
+from scripts.quality.build_inputs.contracts import canonical_json_bytes  # noqa: E402
 
 
 OUTPUT = ROOT / "config/quality/build-inputs.json"
-STATIC_SOURCES = (
-    ".github/actions/setup-build-inputs/action.yml",
-    "build-logic/convention/build.gradle.kts",
-    "build-logic/convention/src/test/kotlin/GradlePluginTestHarnessTest.kt",
-    "build-logic/convention/src/test/kotlin/fixtures/GradlePluginTestProject.kt",
-    "scripts/agent/verify-room-schemas.sh",
-    "scripts/agent/verify.sh",
-    "scripts/quality/build_inputs/android_repository.py",
-    "scripts/quality/build_inputs/archive.py",
-    "scripts/quality/build_inputs/contracts.py",
-    "scripts/quality/build_inputs/downloader.py",
-    "scripts/quality/build_inputs/generate_policy.py",
-    "scripts/quality/build_inputs/local_colima_evidence.py",
-    "scripts/quality/build_inputs/receipts.py",
-    "scripts/quality/build_inputs/reproducibility.py",
-    "scripts/quality/build_inputs/run_gradle.sh",
-    "scripts/quality/build_inputs/runtime.py",
-    "scripts/quality/build_inputs/workflow.py",
-    "scripts/quality/device/execute_gmd_task.sh",
-    "scripts/quality/device/run_api24_avd.sh",
-    "scripts/quality/device/run_gmd_lane.sh",
-    "scripts/quality/run_pitest.sh",
-    "scripts/quality/verify_build_inputs.py",
-)
 
 
 def action(
@@ -87,130 +41,6 @@ def action(
         "repository": repository,
         "sourceTag": source_tag,
     }
-
-
-def entrypoint(
-    identity: str,
-    owner: str,
-    relationship: str,
-    argv: list[str],
-    gradle_home_role: str,
-) -> dict[str, object]:
-    return {
-        "argv": argv,
-        "gradleHomeRole": gradle_home_role,
-        "id": identity,
-        "owner": owner,
-        "relationship": relationship,
-        "sourceSha256": sha256_file(ROOT / owner),
-    }
-
-
-def worker_property_conflict_grammar() -> dict[str, object]:
-    return {
-        "acceptedDirectConstructionCount": 3,
-        "acceptedPropertyConstructionCount": 16,
-        "acceptedUnsupportedDisjoint": True,
-        "acceptedWorkerControlConstructionCount": 19,
-        "caseSensitive": True,
-        "consumeOptionTokenAsPropertyPayload": False,
-        "consumeTerminatorAsPropertyPayload": False,
-        "directDoubleDashOption": "--max-workers",
-        "directForms": ["doubleDashEquals", "doubleDashSeparated", "singleDashSeparated"],
-        "directSingleDashOption": "-max-workers",
-        "doubleDashLongOptions": ["--system-prop", "--project-prop"],
-        "doubleDashShortOptions": ["--D", "--P"],
-        "equalsOptionCount": 6,
-        "failClosedPayload": ["emptyPayload", "emptyKey"],
-        "failClosedSeparated": ["missingToken", "emptyToken", "terminatorToken", "optionToken"],
-        "fixtureRejectTerminator": True,
-        "fixtureRejectedSeparatedStateCount": 4,
-        "joinedOptionCount": 2,
-        "key": "org.gradle.workers.max",
-        "loneDashConvertedValue": "",
-        "loneDashPayload": "-",
-        "optionTokenPattern": "(?s)-.+",
-        "preserveSeparatedStates": ["loneDashPayload", "payload"],
-        "preserveUnrelated": True,
-        "preservedSeparatedStateCount": 2,
-        "propertyForms": [
-            "shortJoined",
-            "shortSeparated",
-            "shortEquals",
-            "doubleDashShortEquals",
-            "doubleDashShortSeparated",
-            "doubleDashLongEquals",
-            "doubleDashLongSeparated",
-            "singleDashLongSeparated",
-        ],
-        "rejectTargetValueStates": ["absent", "empty", "nonempty"],
-        "separatedOptionCount": 8,
-        "separatedStateCount": 6,
-        "separatedStatePrecedence": [
-            "missingToken",
-            "emptyToken",
-            "loneDashPayload",
-            "terminatorToken",
-            "optionToken",
-            "payload",
-        ],
-        "separatedStates": [
-            "missingToken",
-            "emptyToken",
-            "loneDashPayload",
-            "terminatorToken",
-            "optionToken",
-            "payload",
-        ],
-        "shortEqualsBeforeJoined": True,
-        "shortOptions": ["-D", "-P"],
-        "singleDashLongOptions": ["-system-prop", "-project-prop"],
-        "split": "firstEquals",
-        "terminatorGradleTransition": "AfterOptions",
-        "terminatorPendingProperty": "absent",
-        "terminatorToken": "--",
-        "trim": False,
-        "unacceptedDirectForms": [
-            "singleDashEquals",
-            "doubleDashJoined",
-            "singleDashJoined",
-            "plainSeparated",
-        ],
-        "unacceptedDoubleDashShortJoined": ["--D<payload>", "--P<payload>"],
-        "unacceptedPropertyForms": [
-            "doubleDashShortJoined",
-            "doubleDashLongJoined",
-            "singleDashLongEquals",
-            "singleDashLongJoined",
-        ],
-        "unacceptedSingleDashLongEquals": [
-            "-max-workers=",
-            "-system-prop=",
-            "-project-prop=",
-        ],
-        "unsupportedConstructionCount": 12,
-    }
-
-
-def testkit_entrypoint(
-    identity: str,
-    owner: str,
-    argv: list[str],
-    gradle_home_role: str,
-) -> dict[str, object]:
-    row = entrypoint(identity, owner, "nested", argv, gradle_home_role)
-    row.update(
-        {
-            "maxWorkers": 2,
-            "maxWorkersArgument": "--max-workers=2",
-            "maxWorkersArgumentCount": 1,
-            "maxWorkersArgumentPosition": "final",
-            "rejectCallerWorkerControls": True,
-            "sanitizeWorkerEnvironment": True,
-            "workerPropertyConflictGrammar": worker_property_conflict_grammar(),
-        },
-    )
-    return row
 
 
 def github_release_redirect(
@@ -270,77 +100,6 @@ def github_release_redirect(
     }
 
 
-def android_repository_inventory() -> dict[str, object]:
-    return {
-        "absentCoordinates": ["platforms;android-37"],
-        "acceptedRecord": {
-            "archive": {
-                "relativeUrl": "platform-37.0_r02.zip",
-                "repositorySha1": "ed8ebf7f8822a4de5686d427f237d2fa30ff7410",
-                "resolvedUrl": "https://dl.google.com/android/repository/platform-37.0_r02.zip",
-                "size": 67281901,
-            },
-            "channel": "channel-0",
-            "coordinate": "platforms;android-37.0",
-            "displayName": "Android SDK Platform 37.0",
-            "layoutlibApi": 15,
-            "revisionMajor": 2,
-            "typeKind": "platformDetailsType",
-            "typeDetails": {
-                "apiLevel": "37.0",
-                "baseExtension": True,
-                "codename": "",
-                "extensionLevel": 22,
-            },
-        },
-        "repositorySha256": "386d7b5b908d9b0b2c297b6cd62a7e50e7426d0d7992cc4bac03493545e069b5",
-        "repositoryUrl": "https://dl.google.com/android/repository/repository2-3.xml",
-    }
-
-
-def evidence_entrypoints() -> list[dict[str, object]]:
-    """Return the finite governed direct/nested Gradle-process inventory."""
-
-    android = ".github/workflows/android.yml"
-    device = ".github/workflows/device-evidence.yml"
-    scheduled = ".github/workflows/mutation-schedule.yml"
-    cli = "scripts/quality/verify_build_inputs.py"
-    fixture = "build-logic/convention/src/test/kotlin/fixtures/GradlePluginTestProject.kt"
-    adversarial = "build-logic/convention/src/test/kotlin/GradlePluginTestHarnessTest.kt"
-    rows = [
-        entrypoint("android/agent-contracts/contracts", android, "direct", ["scripts/agent/check-contracts.sh", "--ci"], "job-fresh"),
-        entrypoint("android/static-analysis/quality", android, "direct", ["scripts/quality/build_inputs/run_gradle.sh", "spotlessCheck", ":app:lintDemoDebug", ":app:lintProdDebug", "lint", ":core:model:checkKotlinAbi", ":core:observability:checkKotlinAbi", ":domain:location:checkKotlinAbi", ":domain:settings:checkKotlinAbi", ":domain:station:checkKotlinAbi", "verifyPublicApiBoundaries", "verifyModuleBoundaries", "productionDependencyInventory", "verifyNoDeprecatedComposeTestApis", "verifyCiRobolectricRuntime", "-Pgasstation.lintTestSources=false", "--warning-mode", "fail", "--continue"], "job-fresh"),
-        entrypoint("android/static-analysis/convention-testkit", android, "direct", ["scripts/quality/build_inputs/run_gradle.sh", ":build-logic:convention:test", "--no-configuration-cache", "--warning-mode", "fail"], "job-fresh"),
-        entrypoint("android/lint-tests/test-sources", android, "direct", ["scripts/quality/build_inputs/run_gradle.sh", ":app:lintDemoDebug", ":app:lintProdDebug", "lint", "-Pgasstation.lintTestSources=true", "--warning-mode", "fail", "--continue"], "job-fresh"),
-        entrypoint("android/unit-tests/all", android, "direct", ["scripts/quality/build_inputs/run_gradle.sh", ":domain:location:test", ":core:model:test", ":domain:station:test", ":domain:settings:test", ":core:database:testDebugUnitTest", ":core:database:compileDebugAndroidTestKotlin", ":core:datastore:testDebugUnitTest", ":core:designsystem:testDebugUnitTest", ":core:location:testDebugUnitTest", ":core:network:test", ":core:observability:test", ":data:settings:testDebugUnitTest", ":data:station:testDebugUnitTest", ":feature:settings:testDebugUnitTest", ":feature:station-list:testDebugUnitTest", ":feature:watchlist:testDebugUnitTest", ":app:testDemoDebugUnitTest", ":app:testProdDebugUnitTest", ":app:compileDemoDebugAndroidTestKotlin", ":tools:demo-seed:test", "--warning-mode", "fail"], "job-fresh"),
-        entrypoint("android/unit-tests/room-schema-child", android, "nested", ["scripts/agent/verify-room-schemas.sh"], "job-fresh"),
-        entrypoint("android/screenshot-tests/roborazzi", android, "direct", ["scripts/quality/build_inputs/run_gradle.sh", "verifyRoborazziDebug", "--warning-mode", "fail"], "job-fresh"),
-        entrypoint("android/assemble/demo", android, "direct", ["scripts/quality/build_inputs/run_gradle.sh", ":app:assembleDemoDebug", "--warning-mode", "fail"], "job-fresh"),
-        entrypoint("android/assemble/prod", android, "direct", ["scripts/quality/build_inputs/run_gradle.sh", ":app:assembleProdDebug", "--warning-mode", "fail"], "job-fresh"),
-        entrypoint("android/assemble/benchmark", android, "direct", ["scripts/quality/build_inputs/run_gradle.sh", ":benchmark:assemble", "--warning-mode", "fail"], "job-fresh"),
-        entrypoint("android/coverage/report-and-gate", android, "direct", ["scripts/quality/build_inputs/run_gradle.sh", "coverageXmlReport", "verifyCoverageReport", "-Pgasstation.coverageSourceCommit={GITHUB_SHA}", "-Pgasstation.coverageEvent={GASSTATION_COVERAGE_EVENT}", "-Pgasstation.coverageBaseRef={GASSTATION_COVERAGE_BASE_REF}", "--warning-mode", "fail"], "job-fresh"),
-        entrypoint("android/mutation/pull-request", android, "nested", ["scripts/quality/run_pitest.sh", "--event", "pull-request", "--base", "{pull_request.base.sha}", "--java-home-file", "build/quality/pitest-runtime/bootstrap/java-home.selector"], "job-fresh"),
-        entrypoint("android/mutation/main", android, "nested", ["scripts/quality/run_pitest.sh", "--event", "main", "--java-home-file", "build/quality/pitest-runtime/bootstrap/java-home.selector"], "job-fresh"),
-        entrypoint("android/mutation/tag", android, "nested", ["scripts/quality/run_pitest.sh", "--event", "tag", "--java-home-file", "build/quality/pitest-runtime/bootstrap/java-home.selector"], "job-fresh"),
-        entrypoint("mutation-scheduled/mutation", scheduled, "nested", ["scripts/quality/run_pitest.sh", "--event", "schedule", "--java-home-file", "build/quality/pitest-runtime/bootstrap/java-home.selector"], "job-fresh"),
-        entrypoint("device-pr-api28/gmd", device, "nested", ["scripts/quality/device/run_gmd_lane.sh", "--lane", "api28-pr-smoke"], "job-fresh"),
-        entrypoint("device-scheduled-api24/connected", device, "nested", ["scripts/quality/device/run_api24_avd.sh", "--lane", "api24-scheduled"], "job-fresh"),
-        entrypoint("device-scheduled-api28/gmd", device, "nested", ["scripts/quality/device/run_gmd_lane.sh", "--lane", "api28-scheduled"], "job-fresh"),
-        entrypoint("device-scheduled-api36/gmd", device, "nested", ["scripts/quality/device/run_gmd_lane.sh", "--lane", "api36-scheduled"], "job-fresh"),
-        entrypoint("cli/configuration-cache", cli, "direct", ["verify_build_inputs.py", "configuration-cache", "--policy", "config/quality/build-inputs.json"], "command-fresh"),
-        entrypoint("cli/reproduce/copy-a", "scripts/quality/build_inputs/reproducibility.py", "nested", ["./gradlew", ":app:assembleProdRelease", "--no-build-cache", "--no-configuration-cache", "--rerun-tasks"], "reproduce-a"),
-        entrypoint("cli/reproduce/copy-b", "scripts/quality/build_inputs/reproducibility.py", "nested", ["./gradlew", ":app:assembleProdRelease", "--no-build-cache", "--no-configuration-cache", "--rerun-tasks"], "reproduce-b"),
-        entrypoint("cli/release-bind", cli, "receipt-consumer", ["verify_build_inputs.py", "release-bind", "--policy", "config/quality/build-inputs.json", "--receipt", "{receipt}", "--apk", "{apk}"], "none"),
-        entrypoint("cli/evidence-session", cli, "nested", ["verify_build_inputs.py", "evidence-session", "--policy", "config/quality/build-inputs.json", "--", "{allowlisted-command}"], "command-fresh"),
-        entrypoint("local-colima/aggregate", "scripts/quality/build_inputs/local_colima_evidence.py", "nested", ["python3", "scripts/quality/build_inputs/local_colima_evidence.py", "--policy", "config/quality/build-inputs.json", "--source-commit", "{sourceCommit}"], "command-fresh"),
-        entrypoint("local-colima/third-release", "scripts/quality/build_inputs/local_colima_evidence.py", "nested", ["./gradlew", ":app:assembleProdRelease", "--no-build-cache", "--no-configuration-cache", "--rerun-tasks", "--project-cache-dir", "{thirdProjectCache}", "-Dorg.gradle.java.installations.auto-detect=false", "-Dorg.gradle.java.installations.auto-download=false", "-Dorg.gradle.java.installations.paths={compileHome},{runtimeHome}"], "command-fresh"),
-        testkit_entrypoint("testkit/shared-normal", fixture, ["GradleRunner.withArguments", "{fixture-arguments}", "--max-workers=2"], "testkit-fresh"),
-        testkit_entrypoint("testkit/shared-configuration-cache", fixture, ["GradleRunner.withArguments", "{fixture-arguments}", "--configuration-cache", "--configuration-cache-problems=fail", "--max-workers=2"], "testkit-fresh"),
-        testkit_entrypoint("testkit/adversarial", adversarial, ["GradleRunner.withArguments", "help", "--max-workers=2"], "testkit-adversarial-fresh"),
-    ]
-    return sorted(rows, key=lambda row: row["id"])
-
-
 def policy() -> dict[str, object]:
     actions = [
         action("actions", "checkout", "", "3d3c42e5aac5ba805825da76410c181273ba90b1", "v7", "action.yml", "d59219cb79590abdb877deaa14e3b65a00c05318bf5a6f3b989b9162b5d08c35", "node24"),
@@ -363,21 +122,6 @@ def policy() -> dict[str, object]:
         "android": {
             "buildTools": "36.0.0",
             "compileSdk": 37,
-            "installedInventory": {
-                "packageXmlFiles": [
-                    {"coordinate": "build-tools;36.0.0", "mode": "0644", "ownerRole": "build-tools;36.0.0", "relativePath": "build-tools/36.0.0/package.xml"},
-                    {"coordinate": "platform-tools", "mode": "0644", "ownerRole": "platform-tools", "relativePath": "platform-tools/package.xml"},
-                    {"coordinate": "platforms;android-37.0", "mode": "0644", "ownerRole": "platforms;android-37.0", "relativePath": "platforms/android-37.0/package.xml"},
-                ],
-                "selectedBinaries": [
-                    {"mode": "0755", "ownerRole": "build-tools;36.0.0", "relativePath": "build-tools/36.0.0/aapt2"},
-                    {"mode": "0755", "ownerRole": "build-tools;36.0.0", "relativePath": "build-tools/36.0.0/apksigner"},
-                    {"mode": "0755", "ownerRole": "build-tools;36.0.0", "relativePath": "build-tools/36.0.0/zipalign"},
-                    {"mode": "0755", "ownerRole": "command-line-tools-archive", "relativePath": "cmdline-tools/latest/bin/avdmanager"},
-                    {"mode": "0755", "ownerRole": "command-line-tools-archive", "relativePath": "cmdline-tools/latest/bin/sdkmanager"},
-                    {"mode": "0755", "ownerRole": "platform-tools", "relativePath": "platform-tools/adb"},
-                ],
-            },
             "minSdk": 24,
             "packages": [
                 {"coordinate": "build-tools;36.0.0", "revision": "36.0.0", "runtimeEvidence": "NOT RUN"},
@@ -394,7 +138,6 @@ def policy() -> dict[str, object]:
                 {"coordinate": "platform-tools", "revision": "NOT RUN"},
                 {"coordinate": "platforms;android-37.0", "revision": "2"},
             ],
-            "repositoryInventory": android_repository_inventory(),
             "targetSdk": 36,
         },
         "codecovCli": {
@@ -418,13 +161,6 @@ def policy() -> dict[str, object]:
             "root": "build/reports/build-inputs",
             "schemaVersion": 1,
         },
-        "evidenceGradleEntrypoints": evidence_entrypoints(),
-        "evidenceSessionCommands": sorted([
-            ["scripts/agent/verify-room-schemas.sh"],
-            ["scripts/agent/verify.sh", "auto"],
-            ["scripts/agent/verify.sh", "docs"],
-            ["python3", "scripts/docs/validate.py", "--check-gradle-tasks"],
-        ]),
         "gradleWrapper": {
             "distributionSha256": "9c0f7faeeb306cb14e4279a3e084ca6b596894089a0638e68a07c945a32c9e14",
             "distributionUrl": "https://services.gradle.org/distributions/gradle-9.6.1-bin.zip",
@@ -480,128 +216,6 @@ def policy() -> dict[str, object]:
                 "vm": "HotSpot",
             },
         },
-        "localEvidenceHost": {
-            "aggregateReceiptPath": "build/reports/build-inputs/local-linux-evidence-package.json",
-            "allowedHostEnvironment": ["COLIMA_HOME", "DOCKER_CONFIG", "HOME", "LANG", "LC_ALL", "PATH", "TZ"],
-            "attemptPattern": "attempt-[0-9]{6}",
-            "bootstrapPackages": [
-                {"archiveSha256": "6bac2a01979e210d9eac1d4d56747ec709ea60654744d66705dc3c36e7629e50", "archiveSize": 139430, "name": "ca-certificates", "version": "20260601~24.04.1"},
-                {"archiveSha256": "dd809918a149964c9d248662a6937082ca46f8ed76bd6d875928566035e0342f", "archiveSize": 226504, "name": "curl", "version": "8.5.0-2ubuntu10.12"},
-                {"archiveSha256": "099bb129f543adc4c14203334b0fa0a909f8bf038c4d56bc9cc7c774ebf78f87", "archiveSize": 3679758, "name": "git", "version": "1:2.43.0-1ubuntu7.3"},
-                {"archiveSha256": "cdd2d347a357da6b9b1f2bd9e08c10a2a3a4686fad050791d30915d0ce0bb506", "archiveSize": 4231022, "name": "locales", "version": "2.39-0ubuntu8.8"},
-                {"archiveSha256": "e691b9cc40841c41bbdc50bd794c876cb1b1801306ea27b06e9a1458180df1e9", "archiveSize": 23004, "name": "python3", "version": "3.12.3-0ubuntu2.1"},
-                {"archiveSha256": "a505b9d491386167bd8e14e3383315a4a7d6539e4406745901ccf009a7988271", "archiveSize": 174454, "name": "unzip", "version": "6.0-28ubuntu4.1"},
-                {"archiveSha256": "778edae086bc8f34d80f36f301bc8fb3eff2d906c146dfb533ea6840b6d64e00", "archiveSize": 267424, "name": "xz-utils", "version": "5.6.1+really5.4.5-1ubuntu0.3"},
-            ],
-            "cleanupPhases": list(CLEANUP_PHASES),
-            "commandLineTools": {
-                "archiveMemberCount": 141,
-                "archiveMemberListingSha256": "b51105b72a8345fb59f33bbfeb72644d1ffc5f144349f95c501b667c68c56cb0",
-                "archiveSha256": "4e4c464f145a7512b57d088ac6c278c03c9eea610886b35a5e0804e74eedf583",
-                "archiveSize": 181833628,
-                "archiveUrl": "https://dl.google.com/android/repository/commandlinetools-linux-15859902_latest.zip",
-                "sourceProperties": {
-                    "coordinate": "cmdline-tools;22.0",
-                    "fields": [
-                        "Pkg.Revision=22.0",
-                        "Pkg.Path=cmdline-tools;22.0",
-                        "Pkg.Desc=Android SDK Command-line Tools",
-                    ],
-                    "mode": "0644",
-                    "relativePath": "cmdline-tools/latest/source.properties",
-                    "sha256": "166bcdfe54f73296b09e5e6aa6d96b9a752b78b418c56e9f3f3a13c15fac74e5",
-                    "size": 86,
-                    "storedMode": "100755",
-                },
-            },
-            "container": CONTAINER,
-            "context": CONTEXT,
-            "deleteArgv": list(DELETE_ARGV),
-            "dockerClient": {"path": "/opt/homebrew/bin/docker", "version": "29.4.0"},
-            "effectiveConfig": {
-                "arch": "aarch64",
-                "autoActivate": False,
-                "binfmt": False,
-                "cpu": 14,
-                "cpuType": "",
-                "disk": 120,
-                "diskImage": "",
-                "docker": {},
-                "env": {},
-                "forwardAgent": False,
-                "hostname": "",
-                "kubernetes": {
-                    "enabled": False,
-                    "k3sArgs": ["--disable=traefik"],
-                    "port": 0,
-                    "version": "v1.35.0+k3s1",
-                },
-                "memory": 32,
-                "modelRunner": "docker",
-                "mountInotify": True,
-                "mountType": "virtiofs",
-                "mounts": None,
-                "nestedVirtualization": False,
-                "network": {
-                    "address": False,
-                    "dns": None,
-                    "dnsHosts": {},
-                    "gatewayAddress": "192.168.5.2",
-                    "hostAddresses": False,
-                    "interface": "en0",
-                    "mode": "shared",
-                    "preferredRoute": False,
-                },
-                "portForwarder": "ssh",
-                "provision": None,
-                "rootDisk": 40,
-                "rosetta": True,
-                "runtime": "docker",
-                "sshConfig": False,
-                "sshPort": 0,
-                "vmType": "vz",
-            },
-            "hostMounts": [],
-            "hostMinimum": dict(HOST_MINIMUM),
-            "image": {
-                "configDescriptor": CONFIG_DESCRIPTOR,
-                "containerSelection": {
-                    "configImage": IMAGE,
-                    "image": INDEX_DESCRIPTOR["digest"],
-                    "inheritedLabels": CONTAINER_INHERITED_LABELS,
-                    "platform": "linux",
-                },
-                "indexDescriptor": INDEX_DESCRIPTOR,
-                "indexReference": IMAGE,
-                "layerDescriptors": list(LAYER_DESCRIPTORS),
-                "platform": "linux/amd64",
-                "selectedManifestDescriptor": SELECTED_MANIFEST_DESCRIPTOR,
-                "storeObservation": STORE_OBSERVATION,
-            },
-            "localHostReceiptPath": "build/reports/build-inputs/local-linux-host.json",
-            "mainBaseCommit": MAIN_BASE_COMMIT,
-            "mainBaseRef": MAIN_BASE_REF,
-            "ownedLabelKeys": list(OWNED_LABEL_KEYS),
-            "profile": PROFILE,
-            "requiredEvidenceRows": sorted(REQUIRED_EVIDENCE_ROWS),
-            "sourceBundleRefs": ["HEAD", MAIN_BASE_REF],
-            "startArgv": list(START_ARGV),
-            "stopArgv": list(STOP_ARGV),
-            "toolVersions": {
-                "colima": "0.10.1",
-                "dockerClient": "29.4.0",
-                "dockerServer": "29.2.1",
-                "lima": "2.1.1",
-            },
-            "transport": {
-                "guestArchitecture": "aarch64",
-                "innerArchitecture": "amd64",
-                "qemuBinfmt": False,
-                "rosetta": True,
-                "vmType": "vz",
-            },
-            "volumes": list(VOLUMES),
-        },
         "reproducibleArtifact": {
             "artifactName": "reproducible-prod-release-receipt-{sourceSha}",
             "buildCache": False,
@@ -619,9 +233,6 @@ def policy() -> dict[str, object]:
         },
         "runner": {"architecture": "x64", "label": "ubuntu-24.04", "mutableHostedImage": True, "os": "Linux"},
         "schemaVersion": 1,
-        "staticSourceHashes": [
-            {"path": path, "sha256": sha256_file(ROOT / path)} for path in STATIC_SOURCES
-        ],
     }
 
 

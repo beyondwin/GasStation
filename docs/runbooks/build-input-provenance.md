@@ -8,7 +8,7 @@ SHA-256을 대조하면 내려받은 파일이 이전에 검토한 파일과 같
 
 ## 고정 입력 갱신
 
-한 번에 Gradle 래퍼, GitHub Actions, JDK, Android SDK, Maven 의존성 중 한 종류만 바꾼다. 정책 파일을 다시 만들고 바뀐 항목의 공식 출처, 크기, SHA-256과 실행 파일을 대조한다.
+한 번에 Gradle 래퍼, GitHub Actions, JDK, Android SDK, Maven 의존성 중 한 종류만 바꾼다. [생성기](../../scripts/quality/build_inputs/generate_policy.py)의 값을 고쳐 `python3 scripts/quality/build_inputs/generate_policy.py`로 정책 파일을 다시 만들고 바뀐 항목의 공식 출처, 크기, SHA-256과 실행 파일을 대조한다.
 
 - **Gradle**에서 제공하는 체크섬으로 9.6.1 배포 파일과 래퍼 JAR을 확인한다. 배포 URL과 래퍼 설정도 함께 확인한 후 빌드, 테스트, 린트와 구성 캐시 검사를 다시 실행한다.
 - **GitHub Actions**는 공식 API로 릴리스 태그의 종류와 최종 커밋을 확인한다. 외부 액션의 `uses`에는 전체 커밋 SHA를 쓴다. 복합 액션은 하위 액션의 `uses`, 매니페스트 해시, 실행 환경까지 확인한다.
@@ -32,29 +32,9 @@ IDE가 내려받는 소스와 Javadoc의 체크섬까지 관리하는 부담을 
 
 기기용 시스템 이미지와 빌드용 SDK를 구분한다. API 24와 36은 `google_apis`, API 28 AOSP는 `default`를 쓴다. 설치한 패키지의 리비전과 해시는 실제 설치 정보를 읽었을 때만 기록한다. 기기 검사를 실행하기 전에는 `runtimeEvidence: NOT RUN`으로 둔다.
 
-### API 37 플랫폼
+### 플랫폼 버전
 
-정책을 갱신하기 직전에 [Google SDK 목록](https://dl.google.com/android/repository/repository2-3.xml)을 다시 받아 본문 SHA-256과 패키지 목록을 대조한다. `compileSdk=37`이라도 설치 경로에는 소수점이 붙는다. `platforms;android-37`이 목록에 없고 다음 항목이 일치해야 한다.
-
-| 항목 | 검토한 값 |
-| --- | --- |
-| 패키지 | `platforms;android-37.0`, `Android SDK Platform 37.0`, `channel-0` |
-| 버전 | API 37.0, 확장 22, layoutlib 15, 리비전 2 |
-| 파일 | `platform-37.0_r02.zip`, 67,281,901바이트 |
-
-Google XML의 SHA-1 값은 출처 기록에만 남긴다. 목록이나 본문이 바뀌면 정책을 다시 검토한다.
-
-### 로컬 Linux SDK
-
-`commandlinetools-linux-15859902_latest.zip`의 크기와 SHA-256, 압축 항목 141개의 목록 해시를 확인한다. 원본에는 `cmdline-tools/source.properties`가 하나 있고 `package.xml`은 없다. 압축을 푼 후에는 아래 조건을 확인한다.
-
-| 파일 | 확인 사항 |
-| --- | --- |
-| `cmdline-tools/latest/source.properties` | 86바이트, SHA-256, 권한 `0644`, LF 줄바꿈. `Pkg.Revision=22.0`, `Pkg.Path=cmdline-tools;22.0`, `Pkg.Desc=Android SDK Command-line Tools` |
-| `package.xml` | `build-tools;36.0.0`, `platforms;android-37.0`, `platform-tools`에만 존재. 상대 경로, 패키지, 용도, 크기, SHA-256, 권한 `0644` |
-| 실행 파일 | 명령줄 도구의 `sdkmanager`·`avdmanager`, 빌드 도구의 `aapt2`·`apksigner`·`zipalign`, 플랫폼 도구의 `adb`. 경로, 용도, 크기, SHA-256, 권한 `0755` |
-
-원본 ZIP의 권한 `100755`와 설치 후 권한은 다르다. `cmdline-tools/latest/package.xml`을 임의로 만들거나 복사하지 않는다. 파일이 빠지거나 추가된 경우, 용도가 뒤바뀐 경우, 빌드용 SDK에 에뮬레이터나 시스템 이미지를 설치한 경우에는 실패한다.
+`compileSdk=37`이라도 설치 경로에는 소수점이 붙어 `platforms;android-37.0`이 된다. 빌드에 필요한 패키지와 리비전은 정책의 `requiredPackages`에 있다. 검증기는 실행한 환경에 설치된 리비전과 실행 파일의 해시를 기록하고 리비전이 정책과 다르면 실패한다.
 
 ### Codecov
 
@@ -66,47 +46,11 @@ Google XML의 SHA-1 값은 출처 기록에만 남긴다. 목록이나 본문이
 
 `build-inputs`는 정적 검사, 구성 캐시 재사용, 두 번의 독립 빌드와 검증 기록 저장이 모두 성공해야 통과한다. `release-assemble`과 `release-publish`는 동일한 커밋 SHA가 이름에 포함된 기록만 사용한다. 최신 파일로 대신하거나 실패를 무시할 수 없다.
 
-정책에서 허용한 검증 세션의 명령은 다음 네 개다. 인수를 덧붙이거나 다른 명령을 추가하지 않는다.
-
-1. `python3 scripts/docs/validate.py --check-gradle-tasks`
-2. `scripts/agent/verify-room-schemas.sh`
-3. `scripts/agent/verify.sh auto`
-4. `scripts/agent/verify.sh docs`
-
 실행 순서와 전체 명령은 [검증 매트릭스](../verification-matrix.md)에 있다.
-
-## 전용 로컬 Linux evidence host
-
-macOS arm64에서 Linux x64 검증을 실행할 때는 전용 Colima 프로필 `gasstation-task9-linux-amd64`를 사용한다. VZ aarch64 가상 머신 안에서 Rosetta로 `linux/amd64` Ubuntu 컨테이너를 실행한다. 기본 프로필과 공유 Docker 자원은 건드리지 않는다.
-
-### 자원과 이미지
-
-- 실행 전 `/usr/sbin/sysctl -n hw.logicalcpu hw.physicalcpu hw.memsize`로 논리·물리 CPU가 각각 14개 이상이고 메모리가 51,539,607,552바이트 이상인지 확인한다. 관측값과 최소 사양은 따로 기록한다. 전용 가상 머신에 `--cpus 14 --memory 32`를 지정하고 저장된 값도 대조한다. 데이터 디스크는 120 GiB, 루트 디스크는 40 GiB다.
-- Ubuntu OCI 인덱스, `linux/amd64` 매니페스트, 매니페스트의 설정과 압축 루트 파일 시스템 레이어 하나에 대해 각각 다이제스트, 미디어 유형, 크기를 기록한다. 설정은 `OCIManifest.config`에서 읽는다.
-- Docker 29.2.1의 containerd 저장소에서 관측한 인덱스 `Id`, 빈 `Architecture`·`Os`·`Config`·`RootFS`, `Size=7112`, `RepoDigests=ubuntu@sha256:…`만으로는 아키텍처를 확인할 수 없다. 전체 인덱스 참조와 `--platform linux/amd64`로 컨테이너를 만들고 `.Image`, `.Config.Image`, `.Platform=linux`를 대조한다. 내부에서 `uname=x86_64`, `dpkg=amd64`, JDK와 SDK의 x64 여부도 확인한다.
-- 컨테이너에는 실행 전용 레이블 6개와 상속된 `org.opencontainers.image.version=24.04`만 허용한다. 전용 볼륨은 `gasstation-task9-evidence-work`와 `gasstation-task9-linux-sdk` 두 개다.
-
-### 소스와 실행 기록
-
-실행기에는 변경 사항이 없는 전체 커밋 SHA와 정책만 전달한다. 실행 번호, 경로, 프로필, 컨텍스트, 이미지, 명령과 복구 방식은 실행기가 정한다. 상속한 `GIT_*` 설정을 거부하고 고정한 실행 파일과 최소 환경으로 Git을 실행한다. 전역 설정과 시스템 설정은 읽지 않는다.
-
-현재 `HEAD`가 기준 커밋 `7b8c149c9f792aaf43cc00a94ba671929008979e`의 후손인지 확인한다. 임시 저장소에서 `HEAD`와 해당 기준을 가리키는 `refs/heads/main`만 Git 번들로 내보내 `docker cp`로 전달한다. 호스트 디렉터리를 마운트하거나 원본 브랜치를 바꾸지 않는다. 번들을 만든 뒤 임시 저장소를 제거한다.
-
-각 Docker·Gradle 단계는 실행 직전에 명령 이름과 셸 SHA-256을 `STARTED`로 기록한다. 종료 후에는 종료 코드, 민감한 내용을 가린 통합 로그 크기와 해시, 잘림 여부를 기록한다. 로그는 끝에서 최대 64 KiB까지 보관하고 절대 경로와 비밀 값, 서명된 쿼리는 제외한다. 실패 원인이 사라졌거나 로그가 누락된 경우, 해시·크기·실행 기록이 어긋난 경우, 종료 코드가 0이 아닌 경우 모두 실패한다. 중간에 멈춰도 `failure-package/`에 그때까지의 기록, `FAIL` 판정과 파일 목록을 보존한다.
-
-### 완료 조건
-
-같은 커밋, 정책, 실행 번호로 정적 검사, 구성 캐시 재사용, 검증 세션 네 가지, 독립된 두 APK 비교, 세 번째 배포용 APK 대조, 잘못된 입력 거부 테스트, 정리를 모두 마쳐야 `PASS`다.
-
-Docker 데몬이 실행 중일 때 전용 컨테이너와 볼륨 두 개가 모두 사라졌는지 확인한다. 이어서 실행기가 `colima delete gasstation-task9-linux-amd64 --data --force`로 전용 프로필을 정리하고 프로필, 컨텍스트와 실행 데이터가 남았는지 검사한다. 데몬에 연결할 수 없거나 자원 소유자가 불분명하면 통과할 수 없다.
-
-Gradle 규칙 테스트는 `maxParallelForks=5`로 총 90건을 실행한다. 테스트를 별도 실행으로 나누거나 건너뛰거나 재시도하지 않는다. 전체 제한 시간은 50분이고 일반 테스트와 내부 TestKit 테스트는 15분이다. TestKit 환경은 필요한 의존성 캐시만 공유한다.
-
-`build/reports/build-inputs/local-linux-host.json`과 `local-linux-evidence-package.json`은 이 로컬 에뮬레이션 환경에서 얻은 결과다. GitHub와 기기 검사는 별도로 실행하기 전까지 `NOT RUN`이다.
 
 ## 문서의 Gradle 작업 대조
 
-`python3 scripts/docs/validate.py --check-gradle-tasks`는 `./gradlew tasks --all`의 결과와 문서의 명령을 대조한다. 루트 작업 목록에 나오지 않는 `build-logic/convention`은 따로 조회한다. 존재하지 않는 작업이 문서에 있거나 작업 목록을 읽지 못하면 실패한다. 검증 세션에서는 `scripts/quality/build_inputs/run_gradle.sh`로 실행해 고정한 JDK를 사용한다.
+`python3 scripts/docs/validate.py --check-gradle-tasks`는 `./gradlew tasks --all`의 결과와 문서의 명령을 대조한다. 루트 작업 목록에 나오지 않는 `build-logic/convention`은 따로 조회한다. 존재하지 않는 작업이 문서에 있거나 작업 목록을 읽지 못하면 실패한다. CI에서는 `scripts/quality/build_inputs/run_gradle.sh`로 실행해 고정한 JDK를 사용한다.
 
 ## Unsigned prod release 재현성과 release binding
 
