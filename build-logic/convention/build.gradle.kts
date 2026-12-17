@@ -13,6 +13,9 @@ plugins {
 }
 
 val testKitAapt2Version = "9.3.2-15703166"
+
+// 159 MB. Without this seed every run downloads it again, and Maven Central answers 429.
+val testKitRobolectricRuntime = "org.robolectric/nativeruntime-dist-compat/1.0.18"
 val testKitAapt2Artifacts =
     mapOf(
         "aapt2-$testKitAapt2Version-linux.jar" to
@@ -162,6 +165,7 @@ val testKitDependencySeeds =
         "com.android.tools.build:aapt2:$testKitAapt2Version:linux",
         "com.android.tools.build:aapt2:$testKitAapt2Version:osx",
         "com.android.tools.build:aapt2:$testKitAapt2Version@pom",
+        testKitRobolectricRuntime.replace('/', ':'),
     ).mapIndexed { index, coordinate ->
         configurations.create("testKitVerificationSeed$index") {
             isCanBeConsumed = false
@@ -175,7 +179,7 @@ val testKitReadOnlyDependencyCache =
 val prepareTestKitReadOnlyDependencyCache =
     tasks.register("prepareTestKitReadOnlyDependencyCache") {
         group = "verification"
-        description = "Copies the exact AAPT2 cache into a TestKit-safe shared read-only dependency seed."
+        description = "Copies AAPT2 and the Robolectric runtime into a TestKit-safe shared read-only dependency seed."
         notCompatibleWithConfigurationCache("TestKit read-only dependency-cache preparation is a fresh seed")
         outputs.dir(testKitReadOnlyDependencyCache)
         outputs.upToDateWhen { false }
@@ -218,6 +222,10 @@ val prepareTestKitReadOnlyDependencyCache =
                 destinationModules.resolve(
                     "files-2.1/com.android.tools.build/aapt2/$testKitAapt2Version",
                 ),
+            )
+            copyClosedCacheTree(
+                sourceModules.resolve("files-2.1/$testKitRobolectricRuntime"),
+                destinationModules.resolve("files-2.1/$testKitRobolectricRuntime"),
             )
             val manifest = seedInventory(destinationModules)
             Files.writeString(seedRoot.resolve("seed-manifest.tsv"), manifest, Charsets.UTF_8)
