@@ -92,6 +92,24 @@ RELEASE_JOB_PREREQUISITES = {
     "release-assemble",
     "coverage",
 }
+TAG_CONDITION = "${{ startsWith(github.ref, 'refs/tags/v') }}"
+RELEASE_JOB_CONDITIONS = {
+    "build-inputs": "${{ needs.scope.outputs.build == 'true' }}",
+    "convention-tests": "${{ needs.scope.outputs.build == 'true' }}",
+    "release-assemble": "${{ github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')) }}",
+    "release-publish": TAG_CONDITION,
+}
+# The verifier decides coverage. Codecov only draws the graph.
+OPTIONAL_STEPS = {"Download verified Codecov CLI", "Upload to Codecov"}
+ASSEMBLE_COMMANDS = {
+    ":app:assembleDemoDebug",
+    ":app:assembleProdDebug",
+    ":benchmark:assemble",
+    ":app:compileDemoDebugAndroidTestKotlin",
+    ":core:database:compileDebugAndroidTestKotlin",
+    ":core:location:compileDebugAndroidTestKotlin",
+    "scripts/agent/verify-room-schemas.sh",
+}
 WORKFLOW_JOB_TEMPLATE = (
     r"(?ms)^  {job}:\s*\n(?P<body>.*?)(?=^  [A-Za-z0-9_-]+:\s*$|\Z)"
 )
@@ -189,7 +207,7 @@ BUILD_SCOPE_SCRIPT = r"""
 build=false
 if [[ -z $BASE ]] || ! git diff --quiet "$BASE...HEAD" -- \
   .github build-logic config/quality config/robolectric gradle gradle.properties gradlew \
-  '*.gradle.kts' scripts/quality; then
+  '*.gradle.kts' '*.pro' scripts/quality; then
   build=true
 fi
 echo "build=$build" >> "$GITHUB_OUTPUT"
@@ -739,6 +757,38 @@ def normalize_gradle_arguments(arguments: list[str]) -> list[str]:
     return normalized
 
 
+def check_release_gate_contracts(workflow: str) -> list[str]:
+    """A failed or skipped job must stop a release, and no step may be skipped or ignored on the way."""
+    path = ".github/workflows/android.yml"
+    issues: list[str] = []
+    for name in sorted(RELEASE_JOB_PREREQUISITES | {"scope", "mutation", "release-publish"}):
+        match = re.search(WORKFLOW_JOB_TEMPLATE.format(job=name), workflow)
+        if match is None:
+            continue
+        body, line = match.group("body"), source_line(workflow, match.start())
+        condition = workflow_job_fields(body).get("if")
+        expected = RELEASE_JOB_CONDITIONS.get(name)
+        if condition != (yaml_scalar(expected) if expected else None):
+            issues.append(issue(path, line, f"{name} job condition is not reviewed"))
+        if workflow_job_raw_fields(body).get("continue-on-error", "false") != "false":
+            issues.append(issue(path, line, f"{name} must be blocking"))
+        for step in workflow_steps(body):
+            fields = step["fields"]
+            label = fields.get("name") or fields.get("uses") or fields.get("run", "")
+            if fields.get("continue-on-error", "false") != "false" and label not in OPTIONAL_STEPS:
+                issues.append(issue(path, line, f"{name} step must be blocking: {label}"))
+            allowed = {yaml_scalar(TAG_CONDITION)} if name in {"assemble", "release-assemble"} else set()
+            if fields.get("uses", "").startswith("actions/upload-artifact@"):
+                allowed |= {"always()", "failure()", "success()"}
+            if "if" in fields and (fields["if"] not in allowed or "release-bind" in fields.get("run", "")):
+                issues.append(issue(path, line, f"{name} step condition is not reviewed: {label}"))
+        if name == "assemble":
+            words = {word for step in workflow_steps(body) for word in step["fields"].get("run", "").split()}
+            for command in sorted(ASSEMBLE_COMMANDS - words):
+                issues.append(issue(path, line, f"assemble command missing: {command}"))
+    return issues
+
+
 def check_mutation_workflow_contracts(root: Path) -> list[str]:
     """Pull requests check changed modules, everything else checks all, and a failure blocks a release."""
     policy = "config/quality/mutation-policy.json"
@@ -762,6 +812,9 @@ def check_mutation_workflow_contracts(root: Path) -> list[str]:
         fields, steps = workflow_job_fields(body), workflow_steps(body)
         if "if" in fields or "continue-on-error" in fields or any("continue-on-error" in step["fields"] for step in steps):
             issues.append(issue(path, line, "mutation job must always run and must be blocking"))
+        # An ordinary pull request skips the build jobs, and a job that needs a skipped job is skipped too.
+        if fields.get("needs") != ("scope" if name == "mutation" else None):
+            issues.append(issue(path, line, "mutation may only depend on the build scope"))
         if not steps or steps[0]["nested"].get("with", {}).get("fetch-depth") != "0":
             issues.append(issue(path, line, "mutation checkout must fetch full history"))
         if not any(step["fields"].get("uses") == "./.github/actions/setup-build-inputs" for step in steps):
@@ -1419,6 +1472,7 @@ def check_ci_contracts(root: Path) -> list[str]:
         workflow = workflow_path.read_text(errors="replace")
         issues += check_lint_workflow_contracts(workflow)
         issues += check_build_gate_contracts(workflow)
+        issues += check_release_gate_contracts(workflow)
         issues += check_forbidden_abi_automation(root, workflow)
         issues += check_coverage_workflow_contract(workflow)
         release_job = RELEASE_JOB.search(workflow)

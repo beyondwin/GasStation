@@ -824,7 +824,6 @@ class ValidatorTest(unittest.TestCase):
             "docs/verification-matrix.md",
             "<!-- command-owner: verification.fast -->\n"
             "```bash\n./gradlew :app:test\n```\n"
-            "Unowned example: `./gradlew :app:notARealTask`.\n",
         )
         self.repo.write(
             "gradlew",
@@ -910,6 +909,10 @@ JAVA_HOME=/jdk ./gradlew detekt # trailing words
 ```
 """
         self.assertEqual({":app:assembleDemoDebug", "lint", "detekt"}, VALIDATOR.canonical_gradle_tasks({"a.md": block}))
+
+    def test_gradle_check_reads_blocks_without_an_owner_and_inline_commands(self) -> None:
+        text = "```bash\n./gradlew :app:installGhost\n```\nRun `./gradlew spotlessGhost` with `./gradlew`.\n```text\n./gradlew notACommand\n```\n"
+        self.assertEqual({":app:installGhost", "spotlessGhost"}, VALIDATOR.canonical_gradle_tasks({"docs/a.md": text}))
 
     def test_gradle_check_accepts_tasks_without_descriptions(self) -> None:
         validator = load_validator()

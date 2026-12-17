@@ -212,7 +212,7 @@ jobs:
           build=false
           if [[ -z $BASE ]] || ! git diff --quiet "$BASE...HEAD" -- \
             .github build-logic config/quality config/robolectric gradle gradle.properties gradlew \
-            '*.gradle.kts' scripts/quality; then
+            '*.gradle.kts' '*.pro' scripts/quality; then
             build=true
           fi
           echo "build=$build" >> "$GITHUB_OUTPUT"
@@ -991,26 +991,6 @@ import sys
 workflow = Path(sys.argv[1])
 workflow.write_text(
     workflow.read_text().replace(
-        "      - name: Convention plugin tests\n",
-        "      - name: Conditional unrelated step\n"
-        "        continue-on-error: ${{ github.event_name == 'pull_request' }}\n"
-        "        if: ${{ github.event_name == 'push' }}\n"
-        "        run: echo decoy\n"
-        "      - name: Convention plugin tests\n",
-        1,
-    )
-)
-PY
-GASSTATION_CI_BASE_REF="$ci_base" "$repo_root/scripts/agent/check-contracts.sh" --root "$fixture/repo" --ci
-git -C "$fixture/repo" restore .github/workflows/android.yml
-
-python3 - "$fixture/repo/.github/workflows/android.yml" <<'PY'
-from pathlib import Path
-import sys
-
-workflow = Path(sys.argv[1])
-workflow.write_text(
-    workflow.read_text().replace(
         "        run: ./gradlew :build-logic:convention:test --no-configuration-cache --warning-mode fail",
         "        run: ./gradlew help --warning-mode fail\n"
         "        # ./gradlew :build-logic:convention:test --no-configuration-cache --warning-mode fail",
@@ -1723,7 +1703,7 @@ from pathlib import Path
 
 repo = Path(sys.argv[1])
 sys.path.insert(0, str(repo / "scripts/agent"))
-from check_contracts import check_mutation_workflow_contracts
+from check_contracts import check_mutation_workflow_contracts, check_release_gate_contracts
 
 
 def copy_contract() -> Path:
@@ -1749,6 +1729,8 @@ job = "  mutation:\n"
 mutations = (
     (".github/workflows/android.yml", job, job + "    continue-on-error: true\n"),
     (".github/workflows/android.yml", job, job + "    if: false\n"),
+    (".github/workflows/android.yml", job + "    needs: scope\n", job),
+    (".github/workflows/android.yml", job + "    needs: scope\n", job + "    needs: build-inputs\n"),
     (".github/workflows/android.yml", "fetch-depth: 0", "fetch-depth: 1"),
     (".github/workflows/android.yml", "- uses: ./.github/actions/setup-build-inputs", "- uses: actions/setup-java@v5"),
     (".github/workflows/android.yml", 'run_pitest.sh --base "$BASE"', "run_pitest.sh"),
@@ -1767,6 +1749,22 @@ for relative, old, new in mutations:
     assert old in text, (relative, old)
     path.write_text(text.replace(old, new))
     assert check_mutation_workflow_contracts(target), (relative, old, new)
+
+workflow = (repo / ".github/workflows/android.yml").read_text()
+issues = check_release_gate_contracts(workflow)
+assert not issues, "\n".join(issues)
+tag = "    if: ${{ startsWith(github.ref, 'refs/tags/v') }}\n"
+bind = "      - name: Bind published prod APK to reproducibility receipt\n"
+for old, new, expected in (
+    (tag + "    needs: [", "    if: ${{ always() && startsWith(github.ref, 'refs/tags/v') }}\n    needs: [", "release-publish job condition"),
+    (bind, bind + "        if: false\n", "release-publish step condition"),
+    (bind, bind + "        continue-on-error: true\n", "release-publish step must be blocking"),
+    ("      - name: Bind verified reproducible prod APK\n", "      - name: Bind verified reproducible prod APK\n" + "    " + tag, "release-assemble step condition"),
+    ("  screenshot-tests:\n", "  screenshot-tests:\n    continue-on-error: true\n", "screenshot-tests must be blocking"),
+    (":core:location:compileDebugAndroidTestKotlin", "", "assemble command missing"),
+):
+    assert workflow.count(old) == 1, (workflow.count(old), old)
+    assert any(expected in issue for issue in check_release_gate_contracts(workflow.replace(old, new))), expected
 PY
 
 echo "check_contracts_test: PASS"

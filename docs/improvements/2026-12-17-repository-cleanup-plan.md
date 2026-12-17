@@ -75,7 +75,7 @@ flowchart LR
 
 3단계를 4단계보다 먼저 하는 이유는 문서 이름과 문구가 Python 검사에 고정돼 있기 때문이다. 3B를 건너뛰더라도 4단계에 필요한 문서 검사는 4단계에서 함께 바꾼다. 각 항목은 따로 되돌릴 수 있게 커밋을 나눈다.
 
-해시로 고정된 파일(`verify.sh`, 컨벤션 빌드 파일과 테스트, `build_inputs/*` 등 25개)을 고치면 같은 커밋에서 `build-inputs.json`을 갱신하고 아래 검사를 실행한다.
+3B에서 자체 해시를 없애기 전까지는 해시로 고정된 파일(`verify.sh`, 컨벤션 빌드 파일과 테스트, `build_inputs/*` 등 25개)을 고치면 같은 커밋에서 `build-inputs.json`을 갱신하고 아래 검사를 실행한다.
 
 ```bash
 python3 scripts/quality/verify_build_inputs.py verify --policy config/quality/build-inputs.json
@@ -92,7 +92,7 @@ python3 scripts/quality/verify_build_inputs.py verify --policy config/quality/bu
 | [.impeccable.md](../../.impeccable.md) 13행 | 완료된 `PLAN.md`를 "따른다"고 안내한다. 이 계획은 좌표가 없으면 관심 탭을 끄고 지도 실행은 주변에서만 맡는다고 적어 현재 앱과 반대다. `DESIGN.md`만 남긴다. |
 | `.impeccable.md` 28행 | 공개 사이트의 비교 화면으로 연결한다. 작업 중인 `build_site.py`를 배포하면 이 주소가 현재 화면 안내로 넘어간다. |
 | [test-strategy.md](../test-strategy.md) 42행 | 상태 대조표의 기준을 `PLAN.md`에서 `EVIDENCE.md`로 바꾼다. |
-| [DESIGN.md](../design-assets/drive/DESIGN.md) 34행 | 선택 창 230ms는 웹의 값이다. 앱은 `ModalBottomSheet`의 기본 동작을 쓴다. |
+| [DESIGN.md](../design/DESIGN.md) 34행(당시 `docs/design-assets/drive/`) | 선택 창 230ms는 웹의 값이다. 앱은 `ModalBottomSheet`의 기본 동작을 쓴다. |
 | `DESIGN.md` 29행 | 관심 행은 340dp 이하에서 24sp다. |
 
 **완료 기준:** 작업 트리가 깨끗하고 새로 받은 저장소에서 `scripts/agent/verify.sh docs`와 `python3 -m unittest scripts.docs.tests.test_design_assets`가 통과한다.
@@ -142,7 +142,7 @@ python3 scripts/quality/verify_build_inputs.py verify --policy config/quality/bu
 3. [검증 매트릭스의 절차](../runbooks/quality-baselines.md#커버리지)로 새 기준을 만들어 **별도 커밋**으로 남긴다.
 4. `main`에 합칠 때 squash하지 않는다. 기준에 적힌 측정 커밋이 이력에서 사라지면 검사가 실패한다.
 
-**완료 기준:** `verify.sh ui`, `data`, `app`, `release`와 `:build-logic:convention:test`가 통과한다. app 컨벤션을 고치면 변이 검사의 입력도 바뀌므로 [`run_pitest.sh`의 `local-all`](../runbooks/quality-baselines.md#변이-테스트)까지 통과해야 한다. 지운 4장을 제외한 기준 이미지는 그대로다.
+**완료 기준:** `verify.sh ui`, `data`, `app`, `release`와 `:build-logic:convention:test`가 통과한다. app 컨벤션을 고치면 변이 검사의 입력도 바뀌므로 [`run_pitest.sh`](../runbooks/quality-baselines.md#변이-테스트)까지 통과해야 한다. 지운 4장을 제외한 기준 이미지는 그대로다.
 
 ### 3. 품질 도구를 정리한다
 
@@ -236,7 +236,8 @@ Git 이력은 다시 쓰지 않는다. 공개 저장소의 태그와 링크가 �
 | 변이 테스트 | 도메인 변경 시 | ✓ | ✓ | ✓ |
 | 컨벤션 플러그인 테스트 | | ✓ | ✓ | ✓ |
 | 재현 빌드 | | ✓ | ✓ | ✓ |
-| 커버리지(전체 기준·하한, 변경 줄 80%·분기 70%) | ✓ | ✓ | ✓ | ✓ |
+| 커버리지 전체 기준·하한 | ✓ | ✓ | ✓ | ✓ |
+| 커버리지 변경 줄 80%·분기 70% | ✓ | ✓ | ✓ | |
 | 기기 테스트 | 수동 | 수동 | 수동 | 성공 기록이 쌓인 뒤 결정 |
 
 - [x] 작업을 나누는 커밋에서 `check_contracts.py`, `build_inputs/workflow.py`, `generate_policy.py`, 릴리스의 선행 작업 목록을 함께 바꾼다. 새 작업을 선행 목록에 넣지 않으면 컨벤션 테스트가 실패해도 릴리스될 수 있다.
@@ -322,7 +323,7 @@ Git 이력은 다시 쓰지 않는다. 공개 저장소의 태그와 링크가 �
 
 ## Codex 리뷰 반영
 
-2026-12-17에 Codex CLI 0.177.4가 읽기 전용으로 두 번 검토했다. 지적은 저장소에서 확인한 뒤 반영했다.
+Codex CLI 0.177.4가 읽기 전용으로 계획을 두 번, 구현을 한 번 검토했다. 지적은 저장소에서 확인한 뒤 반영했다.
 
 ### 1차 · 반려
 
@@ -355,3 +356,21 @@ Git 이력은 다시 쓰지 않는다. 공개 저장소의 태그와 링크가 �
 | 기기 테스트를 수동으로 바꾸면 기존 검사가 실패한다. | 6단계에 함께 고칠 파일을 적었다. |
 | 비교 화면의 이미지를 모두 지우면 현재 화면도 사라진다. | 비교 전용 이미지만 지우고 상태 44종의 대조 기준을 바꾼다. |
 | 변이 결과의 변화를 비교하는 검사가 빠졌다. | 현재 기준 한 벌과 비교 검사를 남긴다. |
+
+### 3차 · 구현 조건부 승인
+
+전체 변경을 검토했다. 앱 동작에서는 의도하지 않은 변경을 찾지 못했고, 지적은 검사 도구와 문서에 관한 것이었다.
+
+| 지적 | 반영 |
+| --- | --- |
+| 변이 검사가 대상 목록을 그대로 믿어 빠진 모듈도 통과시킨다. | 판정할 때 대상을 다시 계산한다. 커밋하지 않은 변경도 포함한다. |
+| 앞뒤가 맞지 않거나 컴파일되지 않은 클래스가 적힌 보고서도 통과한다. | 기준을 새로 만들 때까지 포함해 실패하게 했다. |
+| 릴리스 조건, APK 대조, 필수 작업의 실패 처리를 바꿔도 계약 검사가 통과한다. | 릴리스로 이어지는 작업의 조건과 실패 무시 설정을 검사한다. |
+| 변이 작업이 건너뛰는 작업에 의존해도 통과한다. | `scope`에만 의존하게 했다. |
+| ProGuard 규칙만 바꾼 PR이 릴리스 빌드를 하지 않는다. | `*.pro`를 빌드 변경으로 본다. |
+| 태그에서는 변경 줄 커버리지를 검사하지 않는다. | 계획과 배포 문서를 실제 동작에 맞췄다. |
+| 문서의 Gradle 명령 일부를 검사하지 않는다. | 현재 문서의 모든 셸 명령을 검사한다. |
+| 데이터 정책 검사가 읽지 못한 Kotlin 표현을 통과시킨다. | 읽지 못하면 실패하게 했다. |
+| 로컬 검사 선택, 기기 테스트 컴파일, 문서 설명에 빠진 것이 있다. | 여섯 건 모두 고쳤다. |
+
+한 가지는 반영하지 않았다. 코드가 바뀐 모듈에서 한 클래스의 변이 수가 줄어도 실패하지 않는다. 정상적인 수정에서도 줄어들며, 클래스 전체가 빠지거나 입력이 같은데 줄어드는 경우는 이미 실패한다. 기준을 바꿀 때 리뷰에서 확인한다.

@@ -69,6 +69,7 @@ class DataCorrectnessContractDocsTest(unittest.TestCase):
             (("retry", "nonRetryableReasons"), ["InvalidPayload"]),
             (("retry", "retryableHttpStatuses"), [404, 408, 429]),
             (("retry", "retryableHttpRanges"), [{"minInclusive": 500, "maxInclusive": 503}]),
+            (("retry", "unlistedHttpRetryable"), True),
             (("freshness", "fresh", "operator"), "<"),
             (("freshness", "stale", "ageMs"), 600000),
             (("freshness", "firstStaleAgeMs"), 300000),
@@ -89,6 +90,8 @@ class DataCorrectnessContractDocsTest(unittest.TestCase):
             (CACHE_POLICY_SOURCE, "Duration.ofMinutes(5)", "Duration.ofMinutes(10)", "freshness.stale"),
             (CACHE_POLICY_SOURCE, "now) > staleAfter", "now) >= staleAfter", "freshness.fresh"),
             (DATABASE_SOURCE, "version = 5", "version = 6", "schema.currentVersion"),
+            (CACHE_POLICY_SOURCE, "Duration.ofMinutes(5)", "Duration.ofDays(5)", "value not readable: Duration.ofDays"),
+            (RETRY_POLICY_SOURCE, "408 ||", "408 &&", "value not readable: retryable HTTP statuses"),
             (CACHE_POLICY_SOURCE, "staleAfter: Duration = ", "staleAfter: Duration? = ", "value not found: stale age"),
         )
         for source, old, new, expected in changes:
