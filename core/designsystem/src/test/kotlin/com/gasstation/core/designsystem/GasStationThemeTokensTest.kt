@@ -24,11 +24,9 @@ class GasStationThemeTokensTest {
     fun `large number typography stays isolated to approved numeric roles`() {
         val typography = getDefaultToken("Typography")
         val priceHero = typography.textStyle("getPriceHero")
-        val compactPriceHero = typography.textStyle("getCompactPriceHero")
         val metricValue = typography.textStyle("getMetricValue")
 
         assertEquals("tnum", priceHero.fontFeatureSettings)
-        assertEquals("tnum", compactPriceHero.fontFeatureSettings)
         assertEquals("tnum", metricValue.fontFeatureSettings)
         assertTrue(
             "Expected PriceHero to remain the strongest number style in the system.",
@@ -65,12 +63,9 @@ class GasStationThemeTokensTest {
     fun `typography hierarchy keeps price and metric above supporting copy`() {
         val typography = getDefaultToken("Typography")
         val priceHero = typography.textStyle("getPriceHero")
-        val compactPriceHero = typography.textStyle("getCompactPriceHero")
         val metricValue = typography.textStyle("getMetricValue")
         val cardTitle = typography.textStyle("getCardTitle")
 
-        assertTrue(priceHero.fontSize > compactPriceHero.fontSize)
-        assertTrue(compactPriceHero.fontSize > metricValue.fontSize)
         assertTrue(priceHero.fontSize > metricValue.fontSize)
         assertTrue(metricValue.fontSize > cardTitle.fontSize)
 
@@ -102,7 +97,7 @@ class GasStationThemeTokensTest {
     }
 
     @Test
-    fun `theme defaults expose approved spacing corner stroke and icon tokens`() {
+    fun `theme defaults expose approved spacing and corner tokens`() {
         val spacing = getDefaultToken("Spacing")
         assertEquals(4.dp.value, spacing.dpValue("getSpace4"), 0f)
         assertEquals(8.dp.value, spacing.dpValue("getSpace8"), 0f)
@@ -114,15 +109,6 @@ class GasStationThemeTokensTest {
         assertEquals(12.dp.value, corner.dpValue("getSmall"), 0f)
         assertEquals(18.dp.value, corner.dpValue("getMedium"), 0f)
         assertEquals(20.dp.value, corner.dpValue("getLarge"), 0f)
-
-        val stroke = getDefaultToken("Stroke")
-        assertEquals(2.dp.value, stroke.dpValue("getDefault"), 0f)
-        assertEquals(3.dp.value, stroke.dpValue("getEmphasis"), 0f)
-
-        val iconSize = getDefaultToken("IconSize")
-        assertEquals(24.dp.value, iconSize.dpValue("getTopBarAction"), 0f)
-        assertEquals(20.dp.value, iconSize.dpValue("getTrailingAction"), 0f)
-        assertEquals(16.dp.value, iconSize.dpValue("getStatus"), 0f)
     }
 
     @Test
@@ -164,7 +150,6 @@ class GasStationThemeTokensTest {
             "getSectionTitle",
             "getCardTitle",
             "getPriceHero",
-            "getCompactPriceHero",
             "getMetricValue",
             "getBody",
             "getMeta",
@@ -175,7 +160,6 @@ class GasStationThemeTokensTest {
 
         private val largeNumberRoleGetterNames = setOf(
             "getPriceHero",
-            "getCompactPriceHero",
             "getMetricValue",
         )
 

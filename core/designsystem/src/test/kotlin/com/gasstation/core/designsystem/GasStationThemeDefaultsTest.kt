@@ -3,36 +3,14 @@ package com.gasstation.core.designsystem
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class GasStationThemeDefaultsTest {
     @Test
-    fun `dynamic color is disabled by default`() {
-        assertFalse(GasStationThemeDefaults.dynamicColor)
-    }
-
-    @Test
-    fun `legacy brand anchors stay yellow and black`() {
+    fun `brand anchors stay yellow and black`() {
         assertEquals(Color(0xFFFFDC00), ColorYellow)
         assertEquals(Color(0xFF17191C), ColorBlack)
-        assertEquals(Color(0xFFFFDC00), GasStationThemeDefaults.legacyYellow)
-        assertEquals(Color(0xFF17191C), GasStationThemeDefaults.legacyBlack)
-    }
-
-    @Test
-    fun `legacy neutral names remain aliases for tinted semantic tokens`() {
-        assertEquals(ColorSurface, ColorWhite)
-        assertEquals(ColorNeutralLine, ColorGray)
-        assertEquals(ColorNeutralMuted, ColorGray2)
-        assertEquals(ColorNeutralSubtle, ColorGray3)
-        assertEquals(ColorNeutralWash, ColorGray4)
-        assertEquals(ColorGray4, ColorGrayLight)
-
-        assertEquals(Color(0xFFFFFFFF), ColorSurface)
-        assertNotEquals(Color(0xFFF2F2F2), ColorNeutralWash)
     }
 
     @Test
@@ -67,28 +45,6 @@ class GasStationThemeDefaultsTest {
         assertEquals(Color(0xFFCED1D7), scheme.onSurfaceVariant)
         assertTrue(contrastRatio(ColorSupportInfoOnDark, scheme.background) >= 4.5f)
         assertTrue(contrastRatio(scheme.onErrorContainer, scheme.background) >= 4.5f)
-    }
-
-    @Test
-    fun `dynamic color can be explicitly enabled on supported sdk`() {
-        assertTrue(
-            GasStationThemeDefaults.shouldUseDynamicColor(
-                dynamicColor = true,
-                sdkInt = 31,
-            ),
-        )
-        assertFalse(
-            GasStationThemeDefaults.shouldUseDynamicColor(
-                dynamicColor = true,
-                sdkInt = 30,
-            ),
-        )
-        assertFalse(
-            GasStationThemeDefaults.shouldUseDynamicColor(
-                dynamicColor = false,
-                sdkInt = 31,
-            ),
-        )
     }
 }
 

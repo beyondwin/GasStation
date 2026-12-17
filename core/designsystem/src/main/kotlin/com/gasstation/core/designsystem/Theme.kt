@@ -1,15 +1,11 @@
 package com.gasstation.core.designsystem
 
-import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
-import androidx.compose.ui.platform.LocalContext
 
 private val LocalGasStationTypography = staticCompositionLocalOf {
     GasStationThemeDefaults.typography
@@ -19,12 +15,6 @@ private val LocalGasStationSpacing = staticCompositionLocalOf {
 }
 private val LocalGasStationCorner = staticCompositionLocalOf {
     GasStationThemeDefaults.corner
-}
-private val LocalGasStationStroke = staticCompositionLocalOf {
-    GasStationThemeDefaults.stroke
-}
-private val LocalGasStationIconSize = staticCompositionLocalOf {
-    GasStationThemeDefaults.iconSize
 }
 
 object GasStationTheme {
@@ -42,47 +32,17 @@ object GasStationTheme {
         @Composable
         @ReadOnlyComposable
         get() = LocalGasStationCorner.current
-
-    val stroke: GasStationStroke
-        @Composable
-        @ReadOnlyComposable
-        get() = LocalGasStationStroke.current
-
-    val iconSize: GasStationIconSize
-        @Composable
-        @ReadOnlyComposable
-        get() = LocalGasStationIconSize.current
 }
 
 @Composable
-fun GasStationTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
-    dynamicColor: Boolean = GasStationThemeDefaults.dynamicColor,
-    content: @Composable () -> Unit,
-) {
-    val context = LocalContext.current
-    val colorScheme = when {
-        GasStationThemeDefaults.shouldUseDynamicColor(
-            dynamicColor = dynamicColor,
-            sdkInt = Build.VERSION.SDK_INT,
-        ) -> {
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
-
-        darkTheme -> GasStationThemeDefaults.darkColorScheme
-
-        else -> GasStationThemeDefaults.lightColorScheme
-    }
-
+fun GasStationTheme(darkTheme: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
     CompositionLocalProvider(
         LocalGasStationTypography provides GasStationThemeDefaults.typography,
         LocalGasStationSpacing provides GasStationThemeDefaults.spacing,
         LocalGasStationCorner provides GasStationThemeDefaults.corner,
-        LocalGasStationStroke provides GasStationThemeDefaults.stroke,
-        LocalGasStationIconSize provides GasStationThemeDefaults.iconSize,
     ) {
         MaterialTheme(
-            colorScheme = colorScheme,
+            colorScheme = if (darkTheme) GasStationThemeDefaults.darkColorScheme else GasStationThemeDefaults.lightColorScheme,
             typography = GasStationThemeDefaults.materialTypography,
             content = content,
         )
