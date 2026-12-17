@@ -6,7 +6,7 @@ scope=${1:-auto}
 shift || true
 
 case "$scope" in
-  docs|tooling|convention|seed|fast|ui|data|app|release|auto) ;;
+  docs|design|tooling|convention|seed|fast|ui|data|room|app|release|auto) ;;
   *) echo "unknown scope: $scope" >&2; exit 64 ;;
 esac
 
@@ -27,7 +27,7 @@ while (($#)); do
       shift 2
       ;;
     *)
-      echo "usage: $0 [docs|tooling|convention|seed|fast|ui|data|app|release|auto] [--dry-run] [--changed-file PATH]" >&2
+      echo "usage: $0 [docs|design|tooling|convention|seed|fast|ui|data|room|app|release|auto] [--dry-run] [--changed-file PATH]" >&2
       exit 64
       ;;
   esac
@@ -77,7 +77,16 @@ else
         add_scope docs
         add_scope release
         ;;
-      docs/*|README.md|CONTRIBUTING.md|AGENTS.md|.impeccable.md)
+      docs/design-assets/drive/assets/mark.svg)
+        add_scope docs
+        add_scope design
+        add_scope app
+        ;;
+      docs/design-assets/*|docs/readme-assets/*|README.md)
+        add_scope docs
+        add_scope design
+        ;;
+      docs/*|CONTRIBUTING.md|AGENTS.md|.impeccable.md)
         add_scope docs
         ;;
       scripts/agent/*|scripts/docs/*|.codex/*|.claude/*)
@@ -95,10 +104,18 @@ else
         add_scope app
         add_scope release
         ;;
+      feature/*/src/test/snapshots/*|feature/*/src/test/*Test.kt)
+        add_scope ui
+        add_scope design
+        ;;
       core/designsystem/*|feature/settings/*|feature/station-list/*|feature/watchlist/*)
         add_scope ui
         ;;
-      core/model/*|core/network/*|core/observability/*|core/database/*|core/datastore/*|core/location/*|domain/*|data/*)
+      core/database/*)
+        add_scope data
+        add_scope room
+        ;;
+      core/model/*|core/network/*|core/observability/*|core/datastore/*|core/location/*|domain/*|data/*)
         add_scope data
         ;;
       app/build.gradle.kts|app/src/release/*|app/src/prodRelease/*|app/*release*|app/*signing*|app/*version*)
@@ -119,6 +136,7 @@ else
       app/src/demo/assets/demo-station-seed.json)
         add_scope seed
         add_scope app
+        add_scope design
         ;;
       app/*|benchmark/*|gradle/*|build.gradle.kts|settings.gradle.kts|gradle.properties|.github/workflows/*)
         add_scope app
@@ -145,9 +163,14 @@ add_task() {
 
 run_tooling_tests=false
 run_convention_tests=false
+run_design_tests=false
+run_room_schemas=false
 for selected in "${scopes[@]}"; do
   case "$selected" in
     docs)
+      ;;
+    design)
+      run_design_tests=true
       ;;
     tooling)
       run_tooling_tests=true
@@ -162,13 +185,17 @@ for selected in "${scopes[@]}"; do
       for task in :core:model:test :core:network:test :domain:location:test :core:observability:test :core:designsystem:testDebugUnitTest :feature:station-list:testDebugUnitTest :feature:watchlist:testDebugUnitTest :feature:settings:testDebugUnitTest :app:assembleDemoDebug :app:testDemoDebugUnitTest :app:testProdDebugUnitTest :benchmark:assemble; do add_task "$task"; done
       ;;
     ui)
-      for task in :core:designsystem:testDebugUnitTest :feature:station-list:testDebugUnitTest :feature:watchlist:testDebugUnitTest :feature:settings:testDebugUnitTest verifyRoborazziDebug; do add_task "$task"; done
+      for task in :core:designsystem:testDebugUnitTest :feature:station-list:testDebugUnitTest :feature:watchlist:testDebugUnitTest :feature:settings:testDebugUnitTest verifyRoborazziDebug :core:designsystem:lint :feature:station-list:lint :feature:watchlist:lint :feature:settings:lint spotlessCheck verifyModuleBoundaries; do add_task "$task"; done
       ;;
     data)
-      for task in :core:model:test :core:network:test :core:observability:test :domain:location:test :domain:settings:test :domain:station:test :core:database:testDebugUnitTest :core:datastore:testDebugUnitTest :core:location:testDebugUnitTest :data:settings:testDebugUnitTest :data:station:testDebugUnitTest verifyModuleBoundaries; do add_task "$task"; done
+      for task in :core:model:test :core:network:test :core:observability:test :domain:location:test :domain:settings:test :domain:station:test :core:database:testDebugUnitTest :core:datastore:testDebugUnitTest :core:location:testDebugUnitTest :data:settings:testDebugUnitTest :data:station:testDebugUnitTest :core:location:compileDebugAndroidTestKotlin :core:model:checkKotlinAbi :core:observability:checkKotlinAbi :domain:location:checkKotlinAbi :domain:settings:checkKotlinAbi :domain:station:checkKotlinAbi verifyPublicApiBoundaries spotlessCheck verifyModuleBoundaries; do add_task "$task"; done
+      ;;
+    room)
+      run_room_schemas=true
+      add_task :core:database:compileDebugAndroidTestKotlin
       ;;
     app)
-      for task in :app:testDemoDebugUnitTest :app:testProdDebugUnitTest :app:assembleDemoDebug :app:assembleProdDebug :benchmark:assemble verifyModuleBoundaries verifyNoDeprecatedComposeTestApis verifyCiRobolectricRuntime; do add_task "$task"; done
+      for task in :app:testDemoDebugUnitTest :app:testProdDebugUnitTest :app:assembleDemoDebug :app:assembleProdDebug :app:compileDemoDebugAndroidTestKotlin :benchmark:assemble spotlessCheck verifyModuleBoundaries verifyNoDeprecatedComposeTestApis verifyCiRobolectricRuntime; do add_task "$task"; done
       ;;
     release)
       for task in spotlessCheck lint :core:model:test :core:network:test :domain:location:test :core:observability:test :app:testDemoDebugUnitTest :app:testProdDebugUnitTest :feature:station-list:testDebugUnitTest :feature:watchlist:testDebugUnitTest :feature:settings:testDebugUnitTest verifyRoborazziDebug coverageXmlReport verifyCoverageReport :app:assembleProdRelease; do add_task "$task"; done
@@ -180,11 +207,21 @@ run_contracts_and_tooling_tests() {
   "$repo_root/scripts/agent/check-contracts.sh"
   if $run_tooling_tests; then
     "$repo_root/scripts/agent/test.sh"
+  elif $run_design_tests; then
+    (cd "$repo_root" && python3 -m unittest scripts.docs.tests.test_design_assets)
   fi
 }
 
 if $run_tooling_tests; then
   echo "command: scripts/agent/test.sh"
+fi
+
+if $run_design_tests && ! $run_tooling_tests; then
+  echo "command: python3 -m unittest scripts.docs.tests.test_design_assets"
+fi
+
+if $run_room_schemas; then
+  echo "command: scripts/agent/verify-room-schemas.sh"
 fi
 
 if $run_convention_tests; then
@@ -243,6 +280,9 @@ run_gradle() {
     ./gradlew "$@"
   fi
 }
+if $run_room_schemas; then
+  scripts/agent/verify-room-schemas.sh
+fi
 if $run_convention_tests; then
   run_gradle :build-logic:convention:test --no-configuration-cache --warning-mode fail
 fi
