@@ -37,7 +37,7 @@
 ### 문서
 
 - [개발 문서](docs/README.md)에서 앱 실행 방법, 기능별 코드 위치, 검증 명령을 찾을 수 있습니다.
-- [웹 체험판](https://gasstation-demo.vercel.app/), [화면 비교](https://gasstation-demo.vercel.app/reports/compare.html), [Android 데모 영상과 화면 20장](https://gasstation-demo.vercel.app/reports), [PDF 안내서](docs/design-assets/drive/GasStation-Guide.pdf)를 갱신했습니다.
+- [웹 체험판](https://gasstation-demo.vercel.app/), [화면 비교](https://gasstation-demo.vercel.app/reports/compare.html), [Android 데모 영상과 화면 20장](https://gasstation-demo.vercel.app/reports), [PDF 안내서](web/demo/GasStation-Guide.pdf)를 갱신했습니다.
 
 ## 1.5.0 - 2026-08-29
 
@@ -124,7 +124,7 @@
 ### 문서와 검증
 
 - Build velocity evidence: `docs/build-velocity.md` records timing and current decisions for Gradle parallel/cache/configuration-cache and release assemble gate placement.
-- Clean-code round 2 evidence: `docs/improvements/clean-code-improvements-round2-spec.md`와 `docs/improvements/clean-code-improvements-round2-implementation.md`에 DB→domain 읽기 경계, Opinet 가격 검증, watchlist 조립 분리, `StationPriceDelta` 다형성 전환의 근거와 TDD 검증 경로를 기록했습니다.
+- Clean-code round 2 evidence: `docs/history/improvements/clean-code-improvements-round2-spec.md`와 `docs/history/improvements/clean-code-improvements-round2-implementation.md`에 DB→domain 읽기 경계, Opinet 가격 검증, watchlist 조립 분리, `StationPriceDelta` 다형성 전환의 근거와 TDD 검증 경로를 기록했습니다.
 - Verification depth measurement: `docs/test-strategy.md`에 변이 테스트 섹션을, `docs/verification-matrix.md`에 온디맨드/report-only 검증 깊이 측정 섹션을 추가해 pitest와 dependency 스캔 실행법, Track 1 보류 배경을 단일 출처로 기록합니다.
 - Module boundary + mutation gate docs: `docs/module-contracts.md`에 `verifyModuleBoundaries` 강제 규칙을, `docs/test-strategy.md`에 `domain:station`(floor 40)/`domain:settings`/`domain:location` 변이 점수와 SURVIVED 분석을, `docs/verification-matrix.md`에 모듈 경계 가드 명령과 세 모듈 pitest 명령, CI static-analysis 범위를 갱신했습니다.
 - 상세 릴리즈 노트는 [docs/release-notes/2026-06-07-v1.2.0.md](docs/release-notes/2026-06-07-v1.2.0.md)를 봅니다.

@@ -4,10 +4,9 @@
 
 ## 화면과 디자인
 
-- [웹에서 체험하기](https://gasstation-demo.vercel.app/) · [디자인 기준](design-assets/drive/DESIGN.md) · [화면 작업 지침](../.impeccable.md)
-- [Android 데모 영상](https://gasstation-demo.vercel.app/reports/walkthrough.mp4) · [Android 17 화면 20장](https://gasstation-demo.vercel.app/reports) · [화면 안내서 PDF](design-assets/drive/GasStation-Guide.pdf)
-- [변경 전후 6쌍과 승인 시안 44종](design-assets/drive/reports/compare.html) · [상태별 재현 방법과 테스트](design-assets/drive/EVIDENCE.md) · [화면 폭과 글자 크기별 비교](design-assets/drive/LAYOUT.md)
-- [구현 계획](design-assets/drive/PLAN.md) · [단계별 변경 사항과 검증 결과](design-assets/drive/PROGRESS.md)
+- [웹에서 체험하기](https://gasstation-demo.vercel.app/) · [디자인 기준](design/DESIGN.md) · [화면 작업 지침](../.impeccable.md)
+- [Android 데모 영상](https://gasstation-demo.vercel.app/reports/walkthrough.mp4) · [Android 17 화면 20장](https://gasstation-demo.vercel.app/reports) · [화면 안내서 PDF](../web/demo/GasStation-Guide.pdf)
+- [화면 상태 44종과 테스트](design/STATES.md) · [12월 화면 개편 기록](history/README.md)
 
 ## 코드와 동작
 
@@ -26,6 +25,7 @@
 | 기능 수정 | [작업 순서](agent-workflow.md) · [변경 사례](onboarding/change-playbook.md) · [Room 작업 지침](../core/database/AGENTS.md) |
 | 테스트 선택 | [테스트 전략](test-strategy.md) · [검증 명령](verification-matrix.md) · [결과 정리](onboarding/verification-and-delivery.md) |
 | 기기와 빌드 환경 확인 | [운영 절차](runbooks/README.md) · [기기 검증](runbooks/device-verification.md) · [빌드 환경 재현](runbooks/build-input-provenance.md) |
+| 웹 데모 수정과 배포 | [웹 데모](runbooks/web-demo.md) |
 | 성능 측정 | [앱 성능](performance.md) · [벤치마크 지침](../benchmark/AGENTS.md) · [빌드 시간](build-velocity.md) |
 | 버전 관리 | [배포](deployment.md) · [변경 내역](../CHANGELOG.md) · [릴리스 노트](release-notes/README.md) |
 
@@ -33,4 +33,4 @@
 
 [문서 목록](documentation-catalog.json)에서 각 문서의 상태와 근거를 확인할 수 있습니다. 자동화 작업에는 [저장소 지침](../AGENTS.md)과 [문서 작성 지침](AGENTS.md)이 적용됩니다.
 
-[설계 결정](adr/README.md) · [분석 보고서](history/README.md) · [개선 작업](improvements/README.md) · [Compose 컴파일러 보고서](compose-metrics/README.md)
+[설계 결정](adr/README.md) · [분석 보고서](history/README.md) · [개선 작업](improvements/README.md)

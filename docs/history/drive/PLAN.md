@@ -1,13 +1,13 @@
 # 주유주유소 Android 리디자인 실행 계획
 
-> 2026년 12월 12일 승인한 계획이다. 이후 [주변과 관심의 동작](DESIGN.md)이 바뀌었다. 지금은 위치 없이도 관심 탭을 열 수 있고 관심에서도 길찾기와 가격순 정렬을 지원한다. [변경 전후 비교](reports/compare.html#original)에서 확인할 수 있다.
+> 2026년 12월 12일 승인한 계획이다. 이후 [주변과 관심의 동작](../../design/DESIGN.md)이 바뀌었다. 지금은 위치 없이도 관심 탭을 열 수 있고 관심에서도 길찾기와 가격순 정렬을 지원한다. [변경 전후 비교](https://github.com/beyondwin/GasStation/blob/drive-design-archive/docs/design-assets/drive/reports/compare.html#original)에서 확인할 수 있다.
 
 **한눈에 가격, 한 번에 길찾기.** 첫 화면에서 운전자가 가장 싼 곳과 가장 가까운 곳을 비교하고, 원하는 주유소를 한 번 눌러 지도로 보낼 수 있게 한다.
 
-[디자인 기준](DESIGN.md) · [19쪽 시안](GasStation-Design.pdf) · [시안 체험](https://gasstation-demo.vercel.app/) · [README](../../../README.md) · [검증 매트릭스](../../verification-matrix.md)
+[디자인 기준](../../design/DESIGN.md) · [19쪽 시안](https://github.com/beyondwin/GasStation/blob/drive-design-archive/docs/design-assets/drive/GasStation-Design.pdf) · [시안 체험](https://gasstation-demo.vercel.app/) · [README](../../../README.md) · [검증 매트릭스](../../verification-matrix.md)
 
 - **결정됨** · 2026-12-12 승인한 디자인을 `demo`와 `prod`의 공통 Compose 화면에 적용한다. 이름은 주유주유소로 유지한다.
-- **구현 기록** · 기준 코드는 `5c37a85`다. [8단계 작업 일지](PROGRESS.md), [시안과 구현 44쌍](https://gasstation-demo.vercel.app/reports/compare.html#original), [화면 크기와 접근성](LAYOUT.md)에서 결과와 검증 범위를 확인한다.
+- **구현 기록** · 기준 코드는 `5c37a85`다. [8단계 작업 일지](PROGRESS.md), [시안과 구현 44쌍](https://github.com/beyondwin/GasStation/blob/drive-design-archive/docs/design-assets/drive/reports/compare.html), [화면 크기와 접근성](LAYOUT.md)에서 결과와 검증 범위를 확인한다.
 - **체크 표시** · 구현 항목 기준이다. 운영 API 통신과 외부 지도 실행 등 기기에서 확인할 수 없었던 범위는 일지에 따로 기록했다.
 
 [1. 동작과 기본값](#1-현재-화면과-동작을-기록하고-조건-초기화를-준비한다) · [2. 디자인 시스템](#2-공통-디자인과-자산을-만든다) · [3. 시작과 탐색](#3-아이콘부터-첫-화면-탭까지-연결한다) · [4. 주변](#4-주변-화면에서-가격-비교부터-지도-실행까지-완성한다) · [5. 실패 복구](#5-위치조회저장-실패에서-다음-행동을-보장한다) · [6. 관심](#6-관심-탭에서-기록이-불완전한-주유소도-비교한다) · [7. 설정](#7-설정-요약과-상세-다섯-곳의-선택을-연결한다) · [8. 최종 검수](#8-전체-앱을-검수하고-readme를-실제-화면으로-교체한다)
@@ -30,7 +30,7 @@
 ### 1. 현재 화면과 동작을 기록하고 조건 초기화를 준비한다
 
 - [x] `git status --short`, `git worktree list`, `scripts/agent/preflight.sh`로 시작한다. [모듈 계약](../../module-contracts.md)과 [상태 모델](../../state-model.md)을 확인한다. 기존 테스트와 골든 이미지를 먼저 읽고 변경 전 주변·관심·설정, 권한 안내, 시작 화면을 같은 기기 조건으로 남긴다.
-- [x] 첫 골든 갱신 전에 [주변](originals/populated.png)·[관심](originals/watchlist-five-rows.png)·[설정](originals/settings-overview.png) 원본을 시안 폴더에 보존한다. [비교 화면](studio.js)의 `originals`가 이 사본을 가리키게 바꾼 뒤 세 화면의 좌우를 확인한다. 같은 빌드 조건으로 APK 크기와 성능 비교의 기준도 확보한다.
+- [x] 첫 골든 갱신 전에 [주변](https://github.com/beyondwin/GasStation/blob/drive-design-archive/docs/design-assets/drive/originals/populated.png)·[관심](https://github.com/beyondwin/GasStation/blob/drive-design-archive/docs/design-assets/drive/originals/watchlist-five-rows.png)·[설정](https://github.com/beyondwin/GasStation/blob/drive-design-archive/docs/design-assets/drive/originals/settings-overview.png) 원본을 시안 폴더에 보존한다. [비교 화면](../../../web/demo/studio.js)의 `originals`가 이 사본을 가리키게 바꾼 뒤 세 화면의 좌우를 확인한다. 같은 빌드 조건으로 APK 크기와 성능 비교의 기준도 확보한다.
 - [x] [기본값](../../../domain/settings/src/main/kotlin/com/gasstation/domain/settings/model/UserPreferences.kt)과 [설정 계약](../../../domain/settings/src/main/kotlin/com/gasstation/domain/settings/SettingsRepository.kt)을 기준으로 `domain:settings`에 `ResetSearchFiltersUseCase`를 추가한다. 기존 `updateUserPreferences` 한 번으로 세 필드만 교체한다. 쓰기 3회로 중간 검색 조건이 노출되는 일을 막는다.
 - [x] `StationListAction`과 기존 설정 쓰기 경로를 연결한다. 중복 입력, 실패 시 기존 선택 유지, 지도·정렬 보존, 같은 조건에서 불필요한 재조회가 없는지 테스트한다. 이미 기본값인데 결과가 비었으면 ‘다시 시도’를 제공한다.
 - [x] 공개 use case 추가에 따른 `domain/settings/api/settings.api` 변경만 검토한다. [ABI 변경 절차](../../verification-matrix.md#abi-baseline-운영자-갱신-검증-명령-아님)를 따르고 검증과 기준 갱신을 분리한다.
@@ -39,7 +39,7 @@
 
 ### 2. 공통 디자인과 자산을 만든다
 
-- [x] [core:designsystem](../../../core/designsystem/src/main/kotlin/com/gasstation/core/designsystem)에서 `Color.kt`, `Typo.kt`, `GasStationThemeDefaults.kt`, `Theme.kt`, `component/UrbanSignal.kt`를 먼저 수정한다. [색·글자·간격 표](DESIGN.md#설계-원칙)에 맞춰 밝은 화면과 어두운 화면의 배경, 선택, 비활성, 오류, 상승·하락 색을 분리한다. 동적 색상은 계속 끈다.
+- [x] [core:designsystem](../../../core/designsystem/src/main/kotlin/com/gasstation/core/designsystem)에서 `Color.kt`, `Typo.kt`, `GasStationThemeDefaults.kt`, `Theme.kt`, `component/UrbanSignal.kt`를 먼저 수정한다. [색·글자·간격 표](../../design/DESIGN.md#설계-원칙)에 맞춰 밝은 화면과 어두운 화면의 배경, 선택, 비활성, 오류, 상승·하락 색을 분리한다. 동적 색상은 계속 끈다.
 - [x] Manrope 숫자와 Pretendard 한글의 Android용 글꼴 파일과 라이선스를 준비한다. 웹용 WOFF2는 앱에 복사하지 않는다. API 24에서 숫자·쉼표·원/L·한글 베이스라인과 대체 글꼴을 확인하고 앱 크기 차이를 기록한다.
 - [x] `Chrome.kt`, `Rows.kt`, `Metric.kt`, `Guidance.kt`, `BrandIcon.kt`에 가격과 단위, 거리, 변동, 로고, 선택 행, 안내, 재시도, 배너, 하단 탐색을 맞춘다. 공통 컴포넌트는 문구와 동작을 인자로 받는다. 세 입체 삽화는 요약과 빈 화면에만 쓰고 설명이 중복되면 접근성 읽기에서 뺀다.
 - [x] 기본 글자에서 주변 행 98dp, 관심 행 108~116dp를 목표로 한다. 높이는 내용에 맞춰 늘어난다. 원본 정유사 로고와 알뜰 그룹을 유지하고 로고 이름은 선택 목록과 접근성 설명에 제공한다.
@@ -48,7 +48,7 @@
 
 ### 3. 아이콘부터 첫 화면, 탭까지 연결한다
 
-- [x] [마크](assets/mark.svg)의 화살표가 비치는 물방울을 `app/src/main/res`의 컬러·단색 벡터, adaptive 아이콘, 5개 밀도의 레거시 PNG와 정적 splash에 일관되게 적용한다. 운영체제가 마스크를 붙일 수 있게 모서리를 중복으로 그리지 않는다.
+- [x] [마크](../../../web/demo/assets/mark.svg)의 화살표가 비치는 물방울을 `app/src/main/res`의 컬러·단색 벡터, adaptive 아이콘, 5개 밀도의 레거시 PNG와 정적 splash에 일관되게 적용한다. 운영체제가 마스크를 붙일 수 있게 모서리를 중복으로 그리지 않는다.
 - [x] `MainActivity`, `SplashExitAnimator`, `StartupDrawReporter`에서 기존 180ms 종료와 애니메이션 꺼짐을 유지한다. 첫 사용 가능 콘텐츠를 알리는 시점을 앞당기지 않는다. 운영체제 시작 화면에서 자동으로 주변 탭으로 이어진다.
 - [x] [탐색](../../../app/src/main/java/com/gasstation/navigation)과 공통 하단 바에 주유기·북마크·설정 아이콘과 노란 선택 표시를 적용한다. 설정 상세에서만 탭을 숨긴다. 유효한 좌표가 없으면 관심은 비활성화한다. 상태 표시줄 대비, 제스처·3버튼 영역, 탭 복원과 기준 좌표 변경을 확인한다.
 
@@ -95,7 +95,7 @@
 
 ## 화면 44종 대조표
 
-[화면 모음](screens.js)의 키로 [주변](https://gasstation-demo.vercel.app/#try/near)이나 [야간 관심](https://gasstation-demo.vercel.app/#try/watch/night) 같은 시안을 바로 열 수 있다. 각 상태의 기기 조작 순서와 테스트 함수는 [재현 기록](EVIDENCE.md)에 있다.
+[화면 모음](../../../web/demo/screens.js)의 키로 [주변](https://gasstation-demo.vercel.app/#try/near)이나 [야간 관심](https://gasstation-demo.vercel.app/#try/watch/night) 같은 시안을 바로 열 수 있다. 각 상태의 기기 조작 순서와 테스트 함수는 [재현 기록](EVIDENCE.md)에 있다.
 
 | 단계 | 사용자에게 보이는 상황 | 시안 키 | 수 |
 | --- | --- | --- | ---: |

@@ -44,40 +44,16 @@
       "sources": ["scripts/agent/check_contracts.py", "scripts/agent/verify.sh", "settings.gradle.kts", ".github/workflows/android.yml"]
     },
     {
-      "path": "docs/design-assets/drive/PRODUCT.md",
+      "path": "docs/design/DESIGN.md",
       "status": "live",
-      "owner": "시안의 사용자와 제품 요구사항",
-      "sources": [".impeccable.md", "README.md"]
+      "owner": "Android 디자인과 제품 기준",
+      "sources": ["web/demo/index.html", "core/designsystem/src/main/kotlin/com/gasstation/core/designsystem"]
     },
     {
-      "path": "docs/design-assets/drive/DESIGN.md",
-      "status": "live",
-      "owner": "Android 디자인 기준과 브라우저 시안",
-      "sources": ["docs/design-assets/drive/PRODUCT.md", "docs/design-assets/drive/index.html", "core/designsystem/src/main"]
-    },
-    {
-      "path": "docs/design-assets/drive/PLAN.md",
-      "status": "live",
-      "owner": "화면 개편 계획과 인수 조건",
-      "sources": ["docs/design-assets/drive/DESIGN.md", "docs/design-assets/drive/screens.js", "docs/verification-matrix.md"]
-    },
-    {
-      "path": "docs/design-assets/drive/PROGRESS.md",
-      "status": "live",
-      "owner": "화면 개편 이력과 실행 환경",
-      "sources": ["docs/design-assets/drive/PLAN.md", "docs/design-assets/drive/reports/index.html", "docs/design-assets/drive/evidence/walkthrough"]
-    },
-    {
-      "path": "docs/design-assets/drive/EVIDENCE.md",
+      "path": "docs/design/STATES.md",
       "status": "live",
       "owner": "화면 상태별 재현 방법과 테스트",
-      "sources": ["docs/design-assets/drive/PLAN.md", "docs/design-assets/drive/reports/compare.html", "docs/design-assets/drive/evidence/reference"]
-    },
-    {
-      "path": "docs/design-assets/drive/LAYOUT.md",
-      "status": "live",
-      "owner": "화면 폭과 글자 크기별 검수",
-      "sources": ["docs/design-assets/drive/evidence/layout", "docs/design-assets/drive/PROGRESS.md"]
+      "sources": ["web/demo/screens.js", "scripts/docs/tests/test_design_assets.py"]
     },
     {
       "path": "docs/onboarding/developer-onboarding-guide.md",
@@ -188,6 +164,12 @@
       "sources": ["docs/verification-matrix.md", "docs/runbooks/device-verification.md", "docs/runbooks/build-input-provenance.md", "docs/deployment.md", "docs/performance.md"]
     },
     {
+      "path": "docs/runbooks/web-demo.md",
+      "status": "live",
+      "owner": "웹 데모 조립과 배포",
+      "sources": ["web/demo/build_site.py", "scripts/docs/tests/test_design_assets.py"]
+    },
+    {
       "path": "core/database/AGENTS.md",
       "status": "live",
       "owner": "core:database schema·snapshot·migration 변경 운영 계약",
@@ -230,12 +212,6 @@
       "sources": ["docs/improvements", "docs/architecture.md", "docs/module-contracts.md", "docs/agent-workflow.md"]
     },
     {
-      "path": "docs/compose-metrics/README.md",
-      "status": "live",
-      "owner": "Compose compiler metrics snapshot 탐색과 성능 근거 분리",
-      "sources": ["docs/compose-metrics", "docs/performance.md", "docs/test-strategy.md", "core/designsystem/src/main/kotlin/com/gasstation/core/designsystem"]
-    },
-    {
       "path": "docs/release-notes/README.md",
       "status": "live",
       "owner": "버전별 release note 이력 탐색과 현재 release truth 분리",
@@ -246,11 +222,6 @@
       "status": "live",
       "owner": "Opinet backend proxy 승격 결정",
       "sources": ["core/network/src/main/kotlin/com/gasstation/core/network/di/NetworkRuntimeConfig.kt", "core/network/src/main/kotlin/com/gasstation/core/network/station/ProxyStationFetcher.kt", "app/build.gradle.kts"]
-    },
-    {
-      "path": "docs/compose-metrics/",
-      "status": "history",
-      "owner": "Compose 측정 당시 기록"
     },
     {
       "path": "docs/history/",

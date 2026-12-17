@@ -2,19 +2,19 @@
 
 ## 2026년 12월 13일 · 화면 갱신
 
-[Android 17 촬영본 20장](reports/index.html)과 [24초 영상](evidence/current/demo.mp4), [화면 안내서](GasStation-Guide.pdf), README의 모바일·데스크톱 미리보기를 갱신했다. [비교 페이지](reports/compare.html#original) 상단에는 변경 전후 여섯 쌍을 실었다. 개편 당시와 달라진 테스트 이미지 16장은 이전 버전을 별도 보존했다. 가격 변동과 실행 취소를 정렬하고 관심 요약과 설정·권한·오류 안내를 줄인 화면으로 교체했다. 데모의 관심 목록에서 불러온 시각을 뺐다. [운영 화면 테스트](../../../feature/watchlist/src/test/snapshots/watchlist-check-ages.png)에서는 3분 전부터 3일 전까지의 가격을 비교할 수 있다. 촬영 조건과 재현 순서는 [재현 기록](EVIDENCE.md)에 있다.
+[Android 17 촬영본 20장](../../../web/demo/reports/index.html)과 [24초 영상](../../../web/demo/evidence/current/demo.mp4), [화면 안내서](../../../web/demo/GasStation-Guide.pdf), README의 모바일·데스크톱 미리보기를 갱신했다. [비교 페이지](https://github.com/beyondwin/GasStation/blob/drive-design-archive/docs/design-assets/drive/reports/compare.html#original) 상단에는 변경 전후 여섯 쌍을 실었다. 개편 당시와 달라진 테스트 이미지 16장은 이전 버전을 별도 보존했다. 가격 변동과 실행 취소를 정렬하고 관심 요약과 설정·권한·오류 안내를 줄인 화면으로 교체했다. 데모의 관심 목록에서 불러온 시각을 뺐다. [운영 화면 테스트](../../../feature/watchlist/src/test/snapshots/watchlist-check-ages.png)에서는 3분 전부터 3일 전까지의 가격을 비교할 수 있다. 촬영 조건과 재현 순서는 [재현 기록](EVIDENCE.md)에 있다.
 
 ## 2026년 12월 12일 · 승인과 구현
 
 기준은 main 5c37a85, 전용 브랜치는 redesign/drive. 승인 원본은 4716bbd에 보존했다. 각 단계의 구현과 검증 결과는 구분해 기록한다.
 
-[에뮬레이터 조작 기록 96장](https://gasstation-demo.vercel.app/reports#history) · [시안과 Android 화면 44쌍](https://gasstation-demo.vercel.app/reports/compare.html#original) · [상태별 재현 방법](EVIDENCE.md)
+[에뮬레이터 조작 기록 96장](https://github.com/beyondwin/GasStation/tree/drive-design-archive/docs/design-assets/drive/evidence/walkthrough) · [시안과 Android 화면 44쌍](https://github.com/beyondwin/GasStation/blob/drive-design-archive/docs/design-assets/drive/reports/compare.html) · [상태별 재현 방법](EVIDENCE.md)
 
-오프라인에서는 저장소를 내려받아 [조작 기록](reports/index.html)이나 [비교 화면](reports/compare.html#original)을 브라우저에서 연다. [39초 데모 영상](evidence/walkthrough/demo.mp4)은 가격순 상위 세 곳을 저장하는 과정을 별도로 녹화했다.
+오프라인에서는 저장소를 내려받아 [조작 기록](../../../web/demo/reports/index.html)이나 [비교 화면](https://github.com/beyondwin/GasStation/blob/drive-design-archive/docs/design-assets/drive/reports/compare.html#original)을 브라우저에서 연다. [39초 데모 영상](https://github.com/beyondwin/GasStation/blob/drive-design-archive/docs/design-assets/drive/evidence/walkthrough/demo.mp4)은 가격순 상위 세 곳을 저장하는 과정을 별도로 녹화했다.
 
 ## 1. 기준과 조건 초기화
 
-- preflight, 18개 모듈, 상태·영속 계약 확인. 기존 골든 3장 사본은 [originals](originals/), API 37 에뮬레이터 화면은 [before](evidence/before/).
+- preflight, 18개 모듈, 상태·영속 계약 확인. 기존 골든 3장 사본은 [originals](https://github.com/beyondwin/GasStation/tree/drive-design-archive/docs/design-assets/drive/originals), API 37 에뮬레이터 화면은 [before](https://github.com/beyondwin/GasStation/tree/drive-design-archive/docs/design-assets/drive/evidence/before).
 - `./gradlew :app:assembleDemoDebug :app:assembleDemoBenchmark :benchmark:assembleBenchmark` 성공. 변경 전 각각 22,907,573 B와 2,222,558 B (앱 APK).
 - 초기화는 저장된 선호값 중 반경·유종·브랜드만 한 번에 쓴다. 이미 기본이면 다시 시도한다. 설정이 준비되지 않았거나 쓰기가 진행 중이면 중복 저장을 차단한다.
 - f283709 기준 `scripts/agent/verify.sh data`, `./gradlew :domain:settings:checkKotlinAbi verifyPublicApiBoundaries :feature:station-list:testDebugUnitTest` 통과. 주변 254개. ABI 변경은 domain/settings/api/settings.api 한 곳이다.
@@ -58,31 +58,31 @@
 - 독립 디자인 검수에서 위치 동기화 전 권한 안내 노출, 3버튼 대비, 다섯 번째 관심 행 잘림, 빈 캐시 재시도 중복, 오류 안내 모양, 영문 단위, 야간 텍스트 대비를 수정했다. 단위와 가격의 영어 표기 및 전체 브랜드 선택 항목을 보완했다. 빈 결과에서 조건 초기화와 재시도가 서로 다른 동작이면 둘 다 유지한다.
 - 독립 코드 검수에서 설정 화면이 멈춘 동안 도착하는 저장 결과를 보존했다. 위치 접근이 바뀌면 전환 애니메이션에서 이전 주소를 제거한다. 48a3082에서 저장된 관심 원점과 외부 지도 명령의 출발점을 다시 검증한다. 목적지는 유지한다.
 - API 37에서 고정 여백이 있는 스플래시가 배경색만 남기는 현상을 재현했다. 승인 벡터 두 개를 하나의 뷰포트에 배치해 크기가 줄어도 함께 표시한다. 위치 전환 테스트에서 스냅샷 변경을 전달한 뒤 종료 애니메이션이 끝나기 전인 32ms에 기존 주소가 사라졌는지 확인한다.
-- Lint가 지적한 창 크기 계산을 실제 Compose 창 기준으로 고쳤고 가격 상승·하락은 Android 수량 리소스를 쓴다. 골든 기록은 모듈별로 분리했다. 변경 전 기준은 5c37a85와 1단계 원본에 보존했다. [교체 전 오류 화면](originals/obsolete-error.png)도 별도로 보관했다.
+- Lint가 지적한 창 크기 계산을 실제 Compose 창 기준으로 고쳤고 가격 상승·하락은 Android 수량 리소스를 쓴다. 골든 기록은 모듈별로 분리했다. 변경 전 기준은 5c37a85와 1단계 원본에 보존했다. [교체 전 오류 화면](https://github.com/beyondwin/GasStation/blob/drive-design-archive/docs/design-assets/drive/originals/obsolete-error.png)도 별도로 보관했다.
 
 ### 구현 이력
 
 | 단계 | 로컬 커밋 | 확인할 위치 |
 | --- | --- | --- |
-| 승인 자료 보존 | 4716bbd | [시안](index.html)과 [PDF](GasStation-Design.pdf) |
-| 1 | f283709 | [변경 전 기기 화면](evidence/before/), [골든 원본](originals/), domain/settings |
+| 승인 자료 보존 | 4716bbd | [시안](../../../web/demo/index.html)과 [PDF](https://github.com/beyondwin/GasStation/blob/drive-design-archive/docs/design-assets/drive/GasStation-Design.pdf) |
+| 1 | f283709 | [변경 전 기기 화면](https://github.com/beyondwin/GasStation/tree/drive-design-archive/docs/design-assets/drive/evidence/before), [골든 원본](https://github.com/beyondwin/GasStation/tree/drive-design-archive/docs/design-assets/drive/originals), domain/settings |
 | 2 | 3db97a5 | core/designsystem의 테마, Drive 컴포넌트, 라이선스, drawable·font 리소스 |
 | 3 | 484d65c | app 리소스·탐색과 benchmark 진입 준비 |
-| 4 | 1d58c62 | [주변과 필터](evidence/pairs/01.webp) |
-| 5 | d6a9bfa | [위치](evidence/pairs/03.webp)와 [조회](evidence/pairs/04.webp) |
-| 6 | 9a82e2b | [관심](evidence/pairs/06.webp) |
-| 7 | b7aa8be | [설정](evidence/pairs/07.webp)과 [저장](evidence/pairs/08.webp) |
+| 4 | 1d58c62 | [주변과 필터](https://github.com/beyondwin/GasStation/blob/drive-design-archive/docs/design-assets/drive/evidence/pairs/01.webp) |
+| 5 | d6a9bfa | [위치](https://github.com/beyondwin/GasStation/blob/drive-design-archive/docs/design-assets/drive/evidence/pairs/03.webp)와 [조회](https://github.com/beyondwin/GasStation/blob/drive-design-archive/docs/design-assets/drive/evidence/pairs/04.webp) |
+| 6 | 9a82e2b | [관심](https://github.com/beyondwin/GasStation/blob/drive-design-archive/docs/design-assets/drive/evidence/pairs/06.webp) |
+| 7 | b7aa8be | [설정](https://github.com/beyondwin/GasStation/blob/drive-design-archive/docs/design-assets/drive/evidence/pairs/07.webp)과 [저장](https://github.com/beyondwin/GasStation/blob/drive-design-archive/docs/design-assets/drive/evidence/pairs/08.webp) |
 | 8 | 48a3082, 5064e16 및 이후 검증 커밋 | [전체 대조표](EVIDENCE.md), [화면별 검수](LAYOUT.md), [README](../../../README.md) |
 
 기존 테마와 정유사 로고를 연결하는 코드는 유지했다. 공통 가격 표시는 `DrivePrice`가 맡고 `DriveChoice`는 필터와 설정의 선택 행을 그린다. 시안의 상태 표시줄은 앱에서 시스템 표시줄로 대체했다. 승인본의 5개 관심 데이터와 가격 이력은 앱에 삽입하지 않았다.
 
 ### Android 기기 재현
 
-- API 24·30·37 모두 arm64 에뮬레이터에서 실행했다. [API 24 런처, 스플래시, 100%와 200%](evidence/platform/legacy.webp), [API 30·37 런처와 API 37 단색 테마](evidence/platform/launcher.webp)를 대조했다.
-- [API 30](evidence/platform/startup-30.webp)과 [API 37](evidence/platform/startup-37.webp)의 시작 연속 캡처는 왼쪽이 애니메이션 기본, 오른쪽이 0배다. 각 기기에서 프로세스를 종료하고 MAIN·LAUNCHER로 실행했다. 녹화 원본은 로컬 `app/build/reports/app-icon-refinement/`의 MP4에 있다.
-- [320dp 영어와 360dp 3버튼](evidence/platform/small.webp)에서 글자 200%의 마지막 브랜드와 기본 글자의 관심 다섯 번째 행을 확인했다. API 30의 1080×2400px 화면에서 다섯 행은 각각 324px이며 마지막 행 하단 2061px이 탭 시작 2072px 위에 있다.
-- [TalkBack 초점 이동](evidence/platform/talkback.webp)에서 가격을 누르면 행 전체, 북마크를 누르면 별도 버튼이 선택된다. 브랜드 버튼에서 선택 창 제목으로 이동한 뒤 시스템 뒤로가기로 같은 버튼에 초점이 돌아온다. 처음에는 가격에 별도 초점이 잡혀 행 안에서만 가격과 단위의 독립 읽기를 해제했다. API 37에서 TalkBack 서비스를 켜고 확인 후 원복했다. 오디오를 끈 에뮬레이터이므로 실제 발화 품질은 확인하지 못했다.
-- `prodDebug` 기본 direct 구성은 키가 없어 설치 후 `ProdSecretsStartupHook`에서 중단됐다. 이 검사는 유지했다. 별도로 `./gradlew :app:assembleProdDebug -Pgasstation.stationEndpointMode=proxy -Pgasstation.proxyBaseUrl=https://127.0.0.1:18443/`로 빌드한 뒤 같은 에뮬레이터에서 권한 안내, [위치 서비스 꺼짐](evidence/device/gps.png), [조회 실패와 재시도](evidence/device/failure.png)를 확인했다. 로컬 주소에 서버를 두지 않아 외부 전송 없이 실패 경로를 재현했다. 발급 키와 운영 프록시 주소가 없어 실가격 응답은 확인하지 못했다.
+- API 24·30·37 모두 arm64 에뮬레이터에서 실행했다. [API 24 런처, 스플래시, 100%와 200%](../../design/images/launcher-api24.webp), [API 30·37 런처와 API 37 단색 테마](../../design/images/launcher-api30-37.webp)를 대조했다.
+- [API 30](https://github.com/beyondwin/GasStation/blob/drive-design-archive/docs/design-assets/drive/evidence/platform/startup-30.webp)과 [API 37](https://github.com/beyondwin/GasStation/blob/drive-design-archive/docs/design-assets/drive/evidence/platform/startup-37.webp)의 시작 연속 캡처는 왼쪽이 애니메이션 기본, 오른쪽이 0배다. 각 기기에서 프로세스를 종료하고 MAIN·LAUNCHER로 실행했다. 녹화 원본은 로컬 `app/build/reports/app-icon-refinement/`의 MP4에 있다.
+- [320dp 영어와 360dp 3버튼](https://github.com/beyondwin/GasStation/blob/drive-design-archive/docs/design-assets/drive/evidence/platform/small.webp)에서 글자 200%의 마지막 브랜드와 기본 글자의 관심 다섯 번째 행을 확인했다. API 30의 1080×2400px 화면에서 다섯 행은 각각 324px이며 마지막 행 하단 2061px이 탭 시작 2072px 위에 있다.
+- [TalkBack 초점 이동](https://github.com/beyondwin/GasStation/blob/drive-design-archive/docs/design-assets/drive/evidence/platform/talkback.webp)에서 가격을 누르면 행 전체, 북마크를 누르면 별도 버튼이 선택된다. 브랜드 버튼에서 선택 창 제목으로 이동한 뒤 시스템 뒤로가기로 같은 버튼에 초점이 돌아온다. 처음에는 가격에 별도 초점이 잡혀 행 안에서만 가격과 단위의 독립 읽기를 해제했다. API 37에서 TalkBack 서비스를 켜고 확인 후 원복했다. 오디오를 끈 에뮬레이터이므로 실제 발화 품질은 확인하지 못했다.
+- `prodDebug` 기본 direct 구성은 키가 없어 설치 후 `ProdSecretsStartupHook`에서 중단됐다. 이 검사는 유지했다. 별도로 `./gradlew :app:assembleProdDebug -Pgasstation.stationEndpointMode=proxy -Pgasstation.proxyBaseUrl=https://127.0.0.1:18443/`로 빌드한 뒤 같은 에뮬레이터에서 권한 안내, [위치 서비스 꺼짐](https://github.com/beyondwin/GasStation/blob/drive-design-archive/docs/design-assets/drive/evidence/device/gps.png), [조회 실패와 재시도](https://github.com/beyondwin/GasStation/blob/drive-design-archive/docs/design-assets/drive/evidence/device/failure.png)를 확인했다. 로컬 주소에 서버를 두지 않아 외부 전송 없이 실패 경로를 재현했다. 발급 키와 운영 프록시 주소가 없어 실가격 응답은 확인하지 못했다.
 - 지도 앱 미설치 대상이므로 실제 목적지 화면은 확인하지 못했다. 기기 테스트는 기록용 런처를 사용하며 외부 지도 단위 테스트에서 패키지, 목적지, 스토어 대체 경로를 검증한다. macOS arm64에서는 Linux KVM 전용 API 24·28·36 정규 CI 경로를 실행하지 않았다.
 
 ### 최종 검증
@@ -102,14 +102,14 @@
 
 ## 추가 실사용 검수 · 2026년 12월 12일
 
-[03번 위치 권한 창](evidence/walkthrough/03.webp)은 같은 데모 APK로 Android 14(API 34) 에뮬레이터에서 다시 촬영했다. 화면 폭은 411dp이고 노란색 시스템 테마를 적용했다. [65번](evidence/walkthrough/65.webp)은 Android 17에서 촬영한 원본이다.
+[03번 위치 권한 창](../../design/images/permission-dialog.webp)은 같은 데모 APK로 Android 14(API 34) 에뮬레이터에서 다시 촬영했다. 화면 폭은 411dp이고 노란색 시스템 테마를 적용했다. [65번](https://github.com/beyondwin/GasStation/blob/drive-design-archive/docs/design-assets/drive/evidence/walkthrough/65.webp)은 Android 17에서 촬영한 원본이다.
 
-커밋 `2d9b72e`를 Android 17(API 37) 에뮬레이터에서 실행했다. 기본 조건은 한국어·360×800dp·글자 100%다. [53–62번](https://gasstation-demo.vercel.app/reports#s5)은 한국어 320dp·글자 200%, [94–96번](https://gasstation-demo.vercel.app/reports#s9)은 영어 430dp에서 촬영했다. [64–81번](https://gasstation-demo.vercel.app/reports#s7)은 `prodDebug` 로컬 프록시를 사용했고 나머지는 강남역 고정 좌표와 [데모 가격](../../../app/src/demo/assets/demo-station-seed.json)을 쓰는 `demoDebug`다.
+커밋 `2d9b72e`를 Android 17(API 37) 에뮬레이터에서 실행했다. 기본 조건은 한국어·360×800dp·글자 100%다. [53–62번](https://github.com/beyondwin/GasStation/tree/drive-design-archive/docs/design-assets/drive/evidence/walkthrough)은 한국어 320dp·글자 200%, [94–96번](https://github.com/beyondwin/GasStation/tree/drive-design-archive/docs/design-assets/drive/evidence/walkthrough)은 영어 430dp에서 촬영했다. [64–81번](https://github.com/beyondwin/GasStation/tree/drive-design-archive/docs/design-assets/drive/evidence/walkthrough)은 `prodDebug` 로컬 프록시를 사용했고 나머지는 강남역 고정 좌표와 [데모 가격](../../../app/src/demo/assets/demo-station-seed.json)을 쓰는 `demoDebug`다.
 
 - `scripts/agent/verify.sh auto`가 통과했고 이 세션의 Android 충돌 로그는 비어 있었다.
-- [위치 권한 요청](https://gasstation-demo.vercel.app/reports#s0)에서 시안의 `permission`에 대응하는 화면은 앱 안내(02번)다. [앱 코드](../../../feature/station-list/src/main/kotlin/com/gasstation/feature/stationlist/StationListRoute.kt)가 정확한 위치와 대략적인 위치 권한을 함께 요청하면 [Android 권한 창](https://developer.android.com/develop/sensors-and-location/location/permissions/runtime?hl=ko)이 열린다(03·65번). 두 번 거부한 뒤 앱 설정에서 다시 허용했다.
+- [위치 권한 요청](https://github.com/beyondwin/GasStation/tree/drive-design-archive/docs/design-assets/drive/evidence/walkthrough)에서 시안의 `permission`에 대응하는 화면은 앱 안내(02번)다. [앱 코드](../../../feature/station-list/src/main/kotlin/com/gasstation/feature/stationlist/StationListRoute.kt)가 정확한 위치와 대략적인 위치 권한을 함께 요청하면 [Android 권한 창](https://developer.android.com/develop/sensors-and-location/location/permissions/runtime?hl=ko)이 열린다(03·65번). 두 번 거부한 뒤 앱 설정에서 다시 허용했다.
 - 첫 검수에서 테스트로 비교했던 7개 상태를 기기에서 더 확인했다. [44종 대조](EVIDENCE.md)는 demo 24개, prod 로컬 프록시 2개, Roborazzi 18개로 구성된다. Android의 위치 권한 창과 Google Play 화면은 앱 디자인 상태 수에서 제외했다.
-- [관심 목록](https://gasstation-demo.vercel.app/reports#s1)에는 가격순 1·2·3·5·6번째 주유소를 저장했다. 경유 가격이 한 곳에 없고 LPG 가격이 다섯 곳 모두 없어도 목록에는 다섯 곳이 남았다.
-- demo에서 유종 5개, 반경 3개, 브랜드 전체와 개별 항목 8개를 선택했다. 91–93번에서 조건 초기화 후 가격순·네이버지도·관심 3곳이 유지됐다. [데모 프로세스를 다시 시작](https://gasstation-demo.vercel.app/reports#s3)하면 [시작 코드](../../../app/src/demo/kotlin/com/gasstation/startup/DemoSeedStartupHook.kt)가 기본 설정과 빈 관심 목록을 복원한다. 새로고침 버튼을 누르거나 목록을 아래로 당기면 같은 진행 화면이 나타났다.
-- prod에서는 위치 서비스를 다시 켜고 조회 실패 후 재시도를 눌렀다. 강제 종료 [전](evidence/walkthrough/73.webp)과 [후](evidence/walkthrough/74.webp)에 반경 5km·경유·네이버지도가 같았다. 운영 API 응답과 prod 관심 목록의 재시작 후 복원은 이 세션에서 확인하지 못했다.
-- 네이버지도 미설치 시 [Google Play로 이동](evidence/walkthrough/36.webp)했다. 실제 길안내는 확인하지 못했다. 지도 연결 실패 안내(`mapFail`)는 [Compose 테스트](EVIDENCE.md#저장과-지도-연결)에서 확인했다.
+- [관심 목록](https://github.com/beyondwin/GasStation/tree/drive-design-archive/docs/design-assets/drive/evidence/walkthrough)에는 가격순 1·2·3·5·6번째 주유소를 저장했다. 경유 가격이 한 곳에 없고 LPG 가격이 다섯 곳 모두 없어도 목록에는 다섯 곳이 남았다.
+- demo에서 유종 5개, 반경 3개, 브랜드 전체와 개별 항목 8개를 선택했다. 91–93번에서 조건 초기화 후 가격순·네이버지도·관심 3곳이 유지됐다. [데모 프로세스를 다시 시작](https://github.com/beyondwin/GasStation/tree/drive-design-archive/docs/design-assets/drive/evidence/walkthrough)하면 [시작 코드](../../../app/src/demo/kotlin/com/gasstation/startup/DemoSeedStartupHook.kt)가 기본 설정과 빈 관심 목록을 복원한다. 새로고침 버튼을 누르거나 목록을 아래로 당기면 같은 진행 화면이 나타났다.
+- prod에서는 위치 서비스를 다시 켜고 조회 실패 후 재시도를 눌렀다. 강제 종료 [전](https://github.com/beyondwin/GasStation/blob/drive-design-archive/docs/design-assets/drive/evidence/walkthrough/73.webp)과 [후](https://github.com/beyondwin/GasStation/blob/drive-design-archive/docs/design-assets/drive/evidence/walkthrough/74.webp)에 반경 5km·경유·네이버지도가 같았다. 운영 API 응답과 prod 관심 목록의 재시작 후 복원은 이 세션에서 확인하지 못했다.
+- 네이버지도 미설치 시 [Google Play로 이동](https://github.com/beyondwin/GasStation/blob/drive-design-archive/docs/design-assets/drive/evidence/walkthrough/36.webp)했다. 실제 길안내는 확인하지 못했다. 지도 연결 실패 안내(`mapFail`)는 [Compose 테스트](EVIDENCE.md#저장과-지도-연결)에서 확인했다.

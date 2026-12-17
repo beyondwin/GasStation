@@ -25,7 +25,7 @@ class AppIconSourceContractTest {
         val monochromeVector = projectFile("app/src/main/res/drawable/ic_brand_drop_monochrome.xml").readText()
         val splashForeground = projectFile("app/src/main/res/drawable/ic_splash_foreground.xml").readText()
 
-        val approvedMark = projectFile("docs/design-assets/drive/assets/mark.svg").readText()
+        val approvedMark = projectFile("web/demo/assets/mark.svg").readText()
         val approvedPath = approvedMark.substringAfter(" d=\"").substringBefore('"')
         assertEquals(approvedPath, pathData(colorVector))
         assertTrue(colorVector.contains("""android:fillType="evenOdd""""))

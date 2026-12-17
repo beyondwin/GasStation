@@ -77,12 +77,12 @@ else
         add_scope docs
         add_scope release
         ;;
-      docs/design-assets/drive/assets/mark.svg)
+      web/demo/assets/mark.svg)
         add_scope docs
         add_scope design
         add_scope app
         ;;
-      docs/design-assets/*|docs/readme-assets/*|README.md)
+      web/*|docs/design/*|docs/readme-assets/*|README.md)
         add_scope docs
         add_scope design
         ;;
