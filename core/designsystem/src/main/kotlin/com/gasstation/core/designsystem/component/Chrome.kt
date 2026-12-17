@@ -6,8 +6,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -39,71 +37,10 @@ import com.gasstation.core.designsystem.ColorWhite
 import com.gasstation.core.designsystem.ColorYellow
 import com.gasstation.core.designsystem.GasStationTheme
 
-enum class MaterialTypographySlot {
-    TitleLarge,
-    TitleMedium,
-    TitleSmall,
-    BodyMedium,
-    LabelLarge,
-    LabelMedium,
-    LabelSmall,
-}
-
-enum class ChromeTextRole(val fallbackMaterialSlot: MaterialTypographySlot) {
-    TopBarTitle(MaterialTypographySlot.TitleLarge),
-    SectionTitle(MaterialTypographySlot.TitleMedium),
-    CardTitle(MaterialTypographySlot.TitleMedium),
-    PriceHero(MaterialTypographySlot.LabelLarge),
-    MetricValue(MaterialTypographySlot.LabelMedium),
-    Body(MaterialTypographySlot.BodyMedium),
-    Meta(MaterialTypographySlot.LabelSmall),
-    Chip(MaterialTypographySlot.LabelSmall),
-    BannerTitle(MaterialTypographySlot.TitleSmall),
-    BannerBody(MaterialTypographySlot.LabelSmall),
-    ;
-
-    fun isProminentNumericEmphasis(): Boolean = this == PriceHero || this == MetricValue
-}
-
-enum class StructuredTextSlot {
-    Title,
-    Body,
-}
-
-data class TextSlotRole(val slot: StructuredTextSlot, val role: ChromeTextRole)
-
-enum class ChromeCardSection {
-    Header,
-    PrimaryMetric,
-    SupportingInfo,
-    Actions,
-}
-
-data class ChromeCardStructure(
-    val hasHeader: Boolean = false,
-    val hasPrimaryMetric: Boolean = false,
-    val hasSupportingInfo: Boolean = false,
-    val hasActions: Boolean = false,
-) {
-    fun orderedSections(): List<ChromeCardSection> = buildList {
-        if (hasHeader) add(ChromeCardSection.Header)
-        if (hasPrimaryMetric) add(ChromeCardSection.PrimaryMetric)
-        if (hasSupportingInfo) add(ChromeCardSection.SupportingInfo)
-        if (hasActions) add(ChromeCardSection.Actions)
-    }
-}
-
 data class StatusBannerContent(val title: String, val body: String? = null) {
     init {
         require(title.isNotBlank()) { "Status banner title is required." }
         require(body == null || body.isNotBlank()) { "Status banner body must not be blank when provided." }
-    }
-
-    fun orderedSlots(): List<TextSlotRole> = buildList {
-        add(TextSlotRole(StructuredTextSlot.Title, ChromeTextRole.BannerTitle))
-        if (!body.isNullOrBlank()) {
-            add(TextSlotRole(StructuredTextSlot.Body, ChromeTextRole.BannerBody))
-        }
     }
 }
 
@@ -116,9 +53,6 @@ internal enum class StatusBannerSymbolMark {
 }
 
 internal data class StatusBannerToneVisual(
-    val surfaceColor: Color,
-    val borderColor: Color,
-    val contentColor: Color,
     val symbolContainerColor: Color,
     val symbolContentColor: Color,
     val symbolMark: StatusBannerSymbolMark,
@@ -144,61 +78,13 @@ fun GasStationTopBar(
         modifier = modifier,
         colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface),
         title = {
-            ProvideTextStyle(ChromeTextRole.TopBarTitle.style()) {
+            ProvideTextStyle(GasStationTheme.typography.topBarTitle) {
                 title()
             }
         },
         navigationIcon = navigationIcon,
         actions = actions,
     )
-}
-
-@Composable
-fun GasStationCard(
-    modifier: Modifier = Modifier,
-    contentPadding: PaddingValues = PaddingValues(16.dp),
-    content: @Composable ColumnScope.() -> Unit,
-) {
-    val corner = GasStationTheme.corner
-    val spacing = GasStationTheme.spacing
-
-    Surface(
-        modifier = modifier,
-        color = MaterialTheme.colorScheme.surfaceVariant,
-        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-        shape = RoundedCornerShape(corner.medium),
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(contentPadding),
-            verticalArrangement = Arrangement.spacedBy(spacing.space12),
-            content = content,
-        )
-    }
-}
-
-@Composable
-fun GasStationSectionHeading(title: String, modifier: Modifier = Modifier, subtitle: String? = null) {
-    val spacing = GasStationTheme.spacing
-
-    Column(
-        modifier = modifier,
-        verticalArrangement = Arrangement.spacedBy(spacing.space4),
-    ) {
-        Text(
-            text = title,
-            style = ChromeTextRole.SectionTitle.style(),
-            color = MaterialTheme.colorScheme.onSurface,
-        )
-        if (subtitle != null) {
-            Text(
-                text = subtitle,
-                style = ChromeTextRole.Body.style(),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-    }
 }
 
 @Composable
@@ -214,17 +100,14 @@ fun GasStationStatusBanner(
         body = detail?.takeIf(String::isNotBlank),
     )
     val colors = MaterialTheme.colorScheme
-    val visual = tone.visual().copy(
-        surfaceColor = if (tone == GasStationStatusTone.Warning) colors.secondaryContainer else colors.surfaceVariant,
-        contentColor = colors.onSurface,
-    )
+    val visual = tone.visual()
     val corner = GasStationTheme.corner
     val spacing = GasStationTheme.spacing
 
     Surface(
         modifier = modifier,
-        color = visual.surfaceColor,
-        contentColor = visual.contentColor,
+        color = if (tone == GasStationStatusTone.Warning) colors.secondaryContainer else colors.surfaceVariant,
+        contentColor = colors.onSurface,
         shape = RoundedCornerShape(corner.medium),
     ) {
         Row(
@@ -252,14 +135,14 @@ fun GasStationStatusBanner(
             ) {
                 Text(
                     text = content.title,
-                    style = ChromeTextRole.BannerTitle.style(),
-                    color = visual.contentColor,
+                    style = GasStationTheme.typography.bannerTitle,
+                    color = colors.onSurface,
                 )
                 if (content.body != null) {
                     Text(
                         text = content.body,
-                        style = ChromeTextRole.BannerBody.style(),
-                        color = visual.contentColor.copy(alpha = 0.8f),
+                        style = GasStationTheme.typography.bannerBody,
+                        color = colors.onSurface.copy(alpha = 0.8f),
                     )
                 }
                 action?.invoke()
@@ -350,61 +233,32 @@ enum class GasStationStatusTone {
 
 internal fun GasStationStatusTone.visual(): StatusBannerToneVisual = when (this) {
     GasStationStatusTone.Neutral -> StatusBannerToneVisual(
-        surfaceColor = ColorWhite,
-        borderColor = ColorBlack,
-        contentColor = ColorBlack,
         symbolContainerColor = ColorGray2,
         symbolContentColor = ColorWhite,
         symbolMark = StatusBannerSymbolMark.Bar,
     )
 
     GasStationStatusTone.Info -> StatusBannerToneVisual(
-        surfaceColor = Color(0xFFE9F2FF),
-        borderColor = ColorSupportInfo,
-        contentColor = ColorBlack,
         symbolContainerColor = ColorSupportInfo,
         symbolContentColor = ColorWhite,
         symbolMark = StatusBannerSymbolMark.Dot,
     )
 
     GasStationStatusTone.Success -> StatusBannerToneVisual(
-        surfaceColor = Color(0xFFEAF7ED),
-        borderColor = ColorSupportSuccess,
-        contentColor = ColorBlack,
         symbolContainerColor = ColorSupportSuccess,
         symbolContentColor = ColorWhite,
         symbolMark = StatusBannerSymbolMark.Check,
     )
 
     GasStationStatusTone.Warning -> StatusBannerToneVisual(
-        surfaceColor = Color(0xFFFFF3A3),
-        borderColor = ColorBlack,
-        contentColor = ColorBlack,
         symbolContainerColor = ColorBlack,
         symbolContentColor = ColorYellow,
         symbolMark = StatusBannerSymbolMark.Triangle,
     )
 
     GasStationStatusTone.Error -> StatusBannerToneVisual(
-        surfaceColor = Color(0xFFFFEBEE),
-        borderColor = ColorSupportError,
-        contentColor = ColorBlack,
         symbolContainerColor = ColorSupportError,
         symbolContentColor = ColorWhite,
         symbolMark = StatusBannerSymbolMark.Cross,
     )
-}
-
-@Composable
-internal fun ChromeTextRole.style(): androidx.compose.ui.text.TextStyle = when (this) {
-    ChromeTextRole.TopBarTitle -> GasStationTheme.typography.topBarTitle
-    ChromeTextRole.SectionTitle -> GasStationTheme.typography.sectionTitle
-    ChromeTextRole.CardTitle -> GasStationTheme.typography.cardTitle
-    ChromeTextRole.PriceHero -> GasStationTheme.typography.priceHero
-    ChromeTextRole.MetricValue -> GasStationTheme.typography.metricValue
-    ChromeTextRole.Body -> GasStationTheme.typography.body
-    ChromeTextRole.Meta -> GasStationTheme.typography.meta
-    ChromeTextRole.Chip -> GasStationTheme.typography.chip
-    ChromeTextRole.BannerTitle -> GasStationTheme.typography.bannerTitle
-    ChromeTextRole.BannerBody -> GasStationTheme.typography.bannerBody
 }

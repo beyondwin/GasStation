@@ -34,7 +34,6 @@ import androidx.compose.ui.unit.dp
 import com.gasstation.core.designsystem.ColorBlack
 import com.gasstation.core.designsystem.ColorLogoTile
 import com.gasstation.core.designsystem.ColorNeutralLine
-import com.gasstation.core.designsystem.ColorSurface
 import com.gasstation.core.designsystem.ColorYellow
 import com.gasstation.core.designsystem.GasStationTheme
 import com.gasstation.core.model.Brand
@@ -72,23 +71,6 @@ fun GasStationBrandLogoTile(
                 size = logoSize,
             )
         }
-    }
-}
-
-@Composable
-fun GasStationSummaryStrip(modifier: Modifier = Modifier, content: @Composable RowScope.() -> Unit) {
-    Surface(
-        modifier = modifier,
-        color = ColorBlack,
-        contentColor = ColorSurface,
-        shape = RoundedCornerShape(16.dp),
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            content = content,
-        )
     }
 }
 

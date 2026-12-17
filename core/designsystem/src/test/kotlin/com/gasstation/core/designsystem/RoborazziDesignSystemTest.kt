@@ -12,15 +12,10 @@ import androidx.compose.ui.unit.dp
 import com.gasstation.core.designsystem.component.GasStationBrandLogoTile
 import com.gasstation.core.designsystem.component.GasStationComparisonRow
 import com.gasstation.core.designsystem.component.GasStationGuidanceCard
-import com.gasstation.core.designsystem.component.GasStationMetricBlock
-import com.gasstation.core.designsystem.component.GasStationMetricEmphasis
 import com.gasstation.core.designsystem.component.GasStationNavigationBar
 import com.gasstation.core.designsystem.component.GasStationNavigationBarItem
-import com.gasstation.core.designsystem.component.GasStationRow
 import com.gasstation.core.designsystem.component.GasStationStatusBanner
 import com.gasstation.core.designsystem.component.GasStationStatusTone
-import com.gasstation.core.designsystem.component.GasStationSummaryStrip
-import com.gasstation.core.designsystem.component.GasStationSupportingInfo
 import com.gasstation.core.designsystem.component.UrbanSignalTokens
 import com.gasstation.core.model.Brand
 import com.github.takahirom.roborazzi.captureRoboImage
@@ -41,23 +36,6 @@ class RoborazziDesignSystemTest {
     @Test
     fun runner_initializes() {
         // TDD gate: confirm Robolectric + Compose rule wire up before adding captures
-    }
-
-    @Test
-    fun metric_block_primary_emphasis_renders() {
-        composeRule.setContent {
-            GasStationTheme {
-                Box(Modifier.padding(16.dp)) {
-                    GasStationMetricBlock(
-                        label = "리터당",
-                        number = "1,712",
-                        unit = "원",
-                        emphasis = GasStationMetricEmphasis.Primary,
-                    )
-                }
-            }
-        }
-        composeRule.onRoot().captureRoboImage("src/test/snapshots/metric-block-price.png")
     }
 
     @Test
@@ -91,55 +69,6 @@ class RoborazziDesignSystemTest {
             }
         }
         composeRule.onRoot().captureRoboImage("src/test/snapshots/guidance-card-with-action.png")
-    }
-
-    @Test
-    fun row_with_body_renders() {
-        composeRule.setContent {
-            GasStationTheme {
-                Box(Modifier.padding(16.dp)) {
-                    GasStationRow(
-                        title = "SK에너지",
-                        value = "1,712원",
-                        body = "서울 강남구 역삼동",
-                    )
-                }
-            }
-        }
-        composeRule.onRoot().captureRoboImage("src/test/snapshots/row-with-body.png")
-    }
-
-    @Test
-    fun supporting_info_renders() {
-        composeRule.setContent {
-            GasStationTheme {
-                Box(Modifier.padding(16.dp)) {
-                    GasStationSupportingInfo(
-                        label = "브랜드",
-                        value = "SK에너지",
-                    )
-                }
-            }
-        }
-        composeRule.onRoot().captureRoboImage("src/test/snapshots/supporting-info.png")
-    }
-
-    @Test
-    fun urban_signal_summary_strip_renders() {
-        composeRule.setContent {
-            GasStationTheme {
-                Box(Modifier.padding(16.dp)) {
-                    GasStationSummaryStrip(Modifier.fillMaxWidth()) {
-                        Text(
-                            text = "최저가",
-                            modifier = Modifier.weight(1f),
-                        )
-                        Text(text = "1,689원")
-                    }
-                }
-            }
-        }
-        composeRule.onRoot().captureRoboImage("src/test/snapshots/urban-signal-summary-strip.png")
     }
 
     @Test
