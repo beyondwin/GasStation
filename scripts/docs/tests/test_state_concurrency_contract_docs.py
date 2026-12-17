@@ -95,23 +95,6 @@ EXPECTED_CONTRACT = {
     },
 }
 
-EXPECTED_CONSUMERS = {
-    "schemaVersion": 1,
-    "canonicalOwner": "docs/state-model.md",
-    "canonicalAnchor": "station-list-결정적-상태-계약",
-    "statementMode": "reference_only",
-    "consumers": {
-        "README.md": 1,
-        "docs/agent-workflow.md": 1,
-        "docs/architecture.md": 1,
-        "docs/module-contracts.md": 1,
-        "docs/onboarding/developer-onboarding-guide.md": 1,
-        "docs/project-reading-guide.md": 1,
-        "docs/test-strategy.md": 1,
-        "docs/verification-matrix.md": 1,
-    },
-}
-
 SOURCE_PATHS = (
     "feature/station-list/src/main/kotlin/com/gasstation/feature/stationlist/LocationStateMachine.kt",
     "feature/station-list/src/main/kotlin/com/gasstation/feature/stationlist/StationSearchOrchestrator.kt",
@@ -196,7 +179,6 @@ class StateConcurrencyContractDocsTest(unittest.TestCase):
         reference_issues = self.require_callable("station_list_state_reference_issues")
         manifest, manifest_issues = load_consumers(ROOT)
         self.assertEqual([], manifest_issues)
-        self.assertEqual(EXPECTED_CONSUMERS, manifest)
 
         entries, catalog_issues = validator.load_catalog(ROOT)
         self.assertEqual([], catalog_issues)

@@ -19,45 +19,26 @@ import sys
 from pathlib import Path
 
 
-ROOT_LIVE_MARKDOWN = [
-    "AGENTS.md", "README.md", "CONTRIBUTING.md", "CHANGELOG.md", ".impeccable.md",
-]
-DOC_LIVE_MARKDOWN = [
-    "agent-workflow.md", "architecture.md", "build-velocity.md", "deployment.md",
-    "module-contracts.md", "offline-strategy.md", "performance.md",
-    "project-reading-guide.md", "security-trade-offs.md", "state-model.md",
-    "test-strategy.md", "verification-matrix.md",
-]
 PERSONAL_PATH = re.compile(
     r"(?:/Users/[^/$\s]+/|/home/[^/$\s]+/|[A-Za-z]:\\Users\\[^\\\s]+\\)"
 )
-MARKDOWN_LINK = re.compile(r"(?<!!)\[[^\]]+\]\(([^)]+)\)")
 DIFF_CHECK_ISSUE = re.compile(r"^(.*?):(?:(\d+):)?\s*(.*)$")
 REPO_HOOK_TARGET = re.compile(r"^(scripts/agent/[A-Za-z0-9_.-]+)$")
 ROOT_HOOK_TARGET = re.compile(
     r"^\$\(git rev-parse --show-toplevel\)/(scripts/agent/[A-Za-z0-9_.-]+)$"
 )
-CI_REQUIRED_FILES = (
-    ROOT_LIVE_MARKDOWN
-    + [f"docs/{name}" for name in DOC_LIVE_MARKDOWN]
-    + [
-        ".codex/config.toml",
-        ".codex/hooks.json",
-        ".claude/settings.json",
-        ".github/workflows/android.yml",
-        ".github/workflows/device-evidence.yml",
-        "config/quality/device-evidence-policy.json",
-        "config/quality/device-evidence-quarantine.json",
-        "docs/runbooks/device-verification.md",
-        "docs/runbooks/build-input-provenance.md",
-        "docs/AGENTS.md",
-        "core/database/AGENTS.md",
-        "benchmark/AGENTS.md",
-        "scripts/agent/verify-room-schemas.sh",
-        "config/quality/production-dependency-policy.txt",
-        "build-logic/convention/src/main/kotlin/GasStationContractApiConvention.kt",
-    ]
-)
+CI_REQUIRED_FILES = [
+    ".codex/config.toml",
+    ".codex/hooks.json",
+    ".claude/settings.json",
+    ".github/workflows/android.yml",
+    ".github/workflows/device-evidence.yml",
+    "config/quality/device-evidence-policy.json",
+    "config/quality/device-evidence-quarantine.json",
+    "scripts/agent/verify-room-schemas.sh",
+    "config/quality/production-dependency-policy.txt",
+    "build-logic/convention/src/main/kotlin/GasStationContractApiConvention.kt",
+]
 CI_REQUIRED_ANCHORS = {
     "AGENTS.md": ["scripts/agent/preflight.sh", "scripts/agent/verify.sh auto"],
     "docs/AGENTS.md": ["scripts/agent/verify.sh docs", "docs/history/"],
@@ -268,35 +249,6 @@ def tracked_files(root: Path) -> list[Path]:
         ["git", "-C", str(root), "ls-files", "-z"], text=True
     )
     return [root / line for line in output.split("\0") if line]
-
-
-def check_live_links(root: Path) -> list[str]:
-    issues: list[str] = []
-    files = [root / name for name in ROOT_LIVE_MARKDOWN]
-    files += [root / "docs" / name for name in DOC_LIVE_MARKDOWN]
-    for directory in (root / "docs" / "adr", root / "docs" / "onboarding"):
-        if directory.exists():
-            files += sorted(directory.glob("*.md"))
-
-    for file in files:
-        if not file.exists():
-            continue
-        for line_number, line in enumerate(
-            file.read_text(errors="replace").splitlines(), 1
-        ):
-            for raw in MARKDOWN_LINK.findall(line):
-                target = raw.split("#", 1)[0].strip().strip("<>")
-                if not target or target.startswith(("http://", "https://", "mailto:")):
-                    continue
-                if not (file.parent / target).resolve().exists():
-                    issues.append(
-                        issue(
-                            file.relative_to(root),
-                            line_number,
-                            f"missing link target {target}",
-                        )
-                    )
-    return issues
 
 
 def check_documentation_contracts(root: Path) -> list[str]:

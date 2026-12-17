@@ -31,6 +31,6 @@
 
 ## 문서 관리와 이력
 
-[문서 목록](documentation-catalog.json)에서 각 문서의 근거와 갱신 시점을 확인할 수 있습니다. 자동화 작업에는 [저장소 지침](../AGENTS.md)과 [문서 작성 지침](AGENTS.md)이 적용됩니다.
+[문서 목록](documentation-catalog.json)에서 각 문서의 상태와 근거를 확인할 수 있습니다. 자동화 작업에는 [저장소 지침](../AGENTS.md)과 [문서 작성 지침](AGENTS.md)이 적용됩니다.
 
 [설계 결정](adr/README.md) · [분석 보고서](history/README.md) · [개선 작업](improvements/README.md) · [Compose 컴파일러 보고서](compose-metrics/README.md)

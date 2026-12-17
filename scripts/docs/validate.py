@@ -45,58 +45,10 @@ STATION_LIST_STATE_CONTRACT_REFERENCE = re.compile(
 STATION_LIST_STATE_CONTRACT_INLINE_LINK = re.compile(
     r"^\[(?P<label>[^\]\r\n]+)\]\((?:<[^>\r\n]+>|[^\s\r\n]+)\)$"
 )
-REQUIRED_FIELDS = (
-    "path",
-    "kind",
-    "owner",
-    "authoritativeSources",
-    "reviewTriggers",
-    "verificationScope",
-)
-ALLOWED_KINDS = {"product", "contract", "runbook", "decision", "evidence", "history"}
-EXPECTED_LIVE_PATHS = {
-    "AGENTS.md",
-    "README.md",
-    "CONTRIBUTING.md",
-    "CHANGELOG.md",
-    ".impeccable.md",
-    "docs/README.md",
-    "docs/AGENTS.md",
-    "docs/design-assets/drive/PRODUCT.md",
-    "docs/design-assets/drive/DESIGN.md",
-    "docs/design-assets/drive/PLAN.md",
-    "docs/design-assets/drive/PROGRESS.md",
-    "docs/design-assets/drive/EVIDENCE.md",
-    "docs/design-assets/drive/LAYOUT.md",
-    "docs/onboarding/developer-onboarding-guide.md",
-    "docs/onboarding/getting-started.md",
-    "docs/onboarding/architecture-tour.md",
-    "docs/onboarding/change-playbook.md",
-    "docs/onboarding/verification-and-delivery.md",
-    "docs/agent-workflow.md",
-    "docs/project-reading-guide.md",
-    "docs/architecture.md",
-    "docs/module-contracts.md",
-    "docs/state-model.md",
-    "docs/offline-strategy.md",
-    "docs/test-strategy.md",
-    "docs/verification-matrix.md",
-    "docs/security-trade-offs.md",
-    "docs/deployment.md",
-    "docs/performance.md",
-    "docs/build-velocity.md",
-    "docs/runbooks/README.md",
-    "docs/runbooks/device-verification.md",
-    "docs/runbooks/build-input-provenance.md",
-    "docs/adr/README.md",
-    "docs/history/README.md",
-    "docs/improvements/README.md",
-    "docs/compose-metrics/README.md",
-    "docs/release-notes/README.md",
-    "core/database/AGENTS.md",
-    "benchmark/AGENTS.md",
-    "docs/adr/2026-05-18-backend-proxy-escalation.md",
-}
+REQUIRED_FIELDS = ("path", "status", "owner")
+# live: checked and reachable from the hub. history: kept as written. excluded: not documentation.
+# A path that ends with "/" covers every document under it that has no entry of its own.
+ALLOWED_STATUSES = {"live", "history", "excluded"}
 
 FENCE = re.compile(r"^\s*(```|~~~)")
 INLINE_CODE = re.compile(r"`[^`\n]*`")
@@ -115,55 +67,11 @@ REPOSITORY_TOP_LEVELS = {
     "data", "docs", "domain", "feature", "gradle", "scripts", "tools",
 }
 
-EXPECTED_STATION_DATA_POLICY = {
-    "schemaVersion": 1,
-    "contractId": "station-data-correctness-v1",
-    "retry": {
-        "maxRetries": 1,
-        "delayMs": 500,
-        "retryableReasons": ["Timeout", "Network"],
-        "retryableHttpStatuses": [408, 429],
-        "retryableHttpRanges": [{"minInclusive": 500, "maxInclusive": 599}],
-        "nonRetryableReasons": ["InvalidPayload", "Unknown", "Cancellation", "Superseded"],
-        "nonRetryableHttpRanges": [
-            {"minInclusive": 400, "maxInclusive": 407},
-            {"minInclusive": 409, "maxInclusive": 428},
-            {"minInclusive": 430, "maxInclusive": 499},
-        ],
-        "unlistedHttpRetryable": False,
-    },
-    "freshness": {
-        "storagePrecisionMs": 1,
-        "fresh": {"operator": "<=", "ageMs": 300000},
-        "stale": {"operator": ">", "ageMs": 300000},
-        "firstStaleAgeMs": 300001,
-        "timeCrossingWithoutRoomMutation": True,
-        "tickerOwnership": "one_cancellable_ticker_per_atomic_snapshot",
-        "metadataSubscriptionsRestartOnTimeCrossing": False,
-    },
-    "superseded": {
-        "completion": "normal_silent",
-        "forbiddenSideEffects": [
-            "Retry", "FailureReport", "SnapshotWrite", "HistoryWrite", "Prune",
-            "SearchRefreshed", "RetryAttempted",
-        ],
-    },
-    "schema": {
-        "exportedVersions": [
-            {"version": 1, "introducingCommit": "e64634f", "room": "2.6.1", "ksp": "1.9.23-1.0.20"},
-            {"version": 2, "introducingCommit": "a705fdb", "room": "2.8.4", "ksp": "2.3.6"},
-            {"version": 3, "introducingCommit": "9b070ab", "room": "2.8.4", "ksp": "2.3.6"},
-            {"version": 4, "introducingCommit": "014127f", "room": "2.8.4", "ksp": "2.3.6"},
-            {"version": 5, "introducingCommit": "da96a5f", "room": "2.8.4", "ksp": "2.3.7"},
-        ],
-        "currentVersion": 5,
-        "currentV5MatchesHistorical": True,
-        "supportedMigrationStarts": [1, 2, 3, 4],
-        "v2ToV3PriceHistory": "intentional_disposable_reset",
-        "v4SuccessfulEmptyMarkerPreserved": True,
-        "migrationVerificationOwner": "docs/offline-strategy.md#마이그레이션-검증-기록",
-    },
-}
+RETRY_POLICY_SOURCE = "data/station/src/main/kotlin/com/gasstation/data/station/StationRetryPolicy.kt"
+CACHE_POLICY_SOURCE = "data/station/src/main/kotlin/com/gasstation/data/station/StationCachePolicy.kt"
+DATABASE_SOURCE = "core/database/src/main/kotlin/com/gasstation/core/database/GasStationDatabase.kt"
+DATABASE_SCHEMAS = "core/database/schemas"
+DURATION_UNIT_MS = {"Millis": 1, "Seconds": 1_000, "Minutes": 60_000, "Hours": 3_600_000}
 
 EXPECTED_STATION_LIST_STATE_CONTRACT = {
     "schemaVersion": 1,
@@ -245,24 +153,6 @@ EXPECTED_STATION_LIST_STATE_CONTRACT = {
         "connectedDeviceEvidence": "not_claimed",
     },
 }
-
-EXPECTED_STATION_LIST_STATE_CONSUMERS = {
-    "schemaVersion": 1,
-    "canonicalOwner": STATION_LIST_STATE_OWNER,
-    "canonicalAnchor": "station-list-결정적-상태-계약",
-    "statementMode": "reference_only",
-    "consumers": {
-        "README.md": 1,
-        "docs/agent-workflow.md": 1,
-        "docs/architecture.md": 1,
-        "docs/module-contracts.md": 1,
-        "docs/onboarding/developer-onboarding-guide.md": 1,
-        "docs/project-reading-guide.md": 1,
-        "docs/test-strategy.md": 1,
-        "docs/verification-matrix.md": 1,
-    },
-}
-
 
 def location(path: str, line: int, message: str) -> str:
     return f"{path}:{line}: {message}"
@@ -539,9 +429,9 @@ def load_catalog(root: Path) -> tuple[list[dict[str, object]], list[str]]:
     if (
         not isinstance(payload, dict)
         or type(payload.get("schemaVersion")) is not int
-        or payload.get("schemaVersion") != 1
+        or payload.get("schemaVersion") != 2
     ):
-        issues.append(location(CATALOG_PATH, 1, "schemaVersion must be 1"))
+        issues.append(location(CATALOG_PATH, 1, "schemaVersion must be 2"))
     documents = payload.get("documents") if isinstance(payload, dict) else None
     if not isinstance(documents, list):
         return [], issues + [location(CATALOG_PATH, 1, "documents must be an array")]
@@ -559,29 +449,47 @@ def load_catalog(root: Path) -> tuple[list[dict[str, object]], list[str]]:
             value = entry.get(field)
             if value is None or value == "" or value == []:
                 issues.append(location(CATALOG_PATH, index, f"required field missing or empty: {field}"))
-        for string_field in ("path", "owner", "verificationScope"):
+        for string_field in ("path", "owner"):
             value = entry.get(string_field)
             if value is not None and (not isinstance(value, str) or not value.strip()):
                 issues.append(location(CATALOG_PATH, index, f"{string_field} must be a non-empty string"))
-        if entry.get("kind") not in ALLOWED_KINDS:
-            issues.append(location(CATALOG_PATH, index, f"invalid document kind: {entry.get('kind')}"))
-        for list_field in ("authoritativeSources", "reviewTriggers"):
-            value = entry.get(list_field)
-            if value is not None and (not isinstance(value, list) or not all(isinstance(item, str) and item for item in value)):
-                issues.append(location(CATALOG_PATH, index, f"{list_field} must be a non-empty string array"))
+        status = entry.get("status")
+        if status not in ALLOWED_STATUSES:
+            issues.append(location(CATALOG_PATH, index, f"invalid document status: {status}"))
+        sources = entry.get("sources")
+        if status == "live" and not sources:
+            issues.append(location(CATALOG_PATH, index, "live document needs sources"))
+        if sources is not None and (not isinstance(sources, list) or not all(isinstance(item, str) and item for item in sources)):
+            issues.append(location(CATALOG_PATH, index, "sources must be a string array"))
+        if status == "live" and isinstance(path_value, str) and path_value.endswith("/"):
+            issues.append(location(CATALOG_PATH, index, f"a live entry must name one document: {path_value}"))
     for path, count in Counter(paths).items():
         if count > 1:
             issues.append(location(CATALOG_PATH, 1, f"duplicate catalog entry: {path}"))
-    actual = set(paths)
-    for path in sorted(EXPECTED_LIVE_PATHS - actual):
-        issues.append(location(CATALOG_PATH, 1, f"live document missing from catalog: {path}"))
-    for path in sorted(actual - EXPECTED_LIVE_PATHS):
-        issues.append(location(CATALOG_PATH, 1, f"unexpected live catalog entry: {path}"))
-    for path in sorted(actual):
+    for path in sorted(set(paths)):
         resolved = safe_repo_path(root, path)
-        if resolved is None or not resolved.is_file():
+        if resolved is None or not (resolved.is_dir() if path.endswith("/") else resolved.is_file()):
             issues.append(location(CATALOG_PATH, 1, f"catalog path does not exist: {path}"))
     return valid_entries, issues
+
+
+def unlisted_document_issues(root: Path, entries: list[dict[str, object]]) -> list[str]:
+    """Every tracked Markdown file is in the catalog or under a cataloged directory."""
+    result = subprocess.run(
+        ["git", "-C", str(root), "ls-files", "-z", "--", "*.md"],
+        text=True,
+        capture_output=True,
+    )
+    if result.returncode != 0:
+        return [location(CATALOG_PATH, 1, "tracked Markdown cannot be listed with git")]
+    paths = [entry["path"] for entry in entries if isinstance(entry.get("path"), str)]
+    files = {path for path in paths if not path.endswith("/")}
+    directories = tuple(path for path in paths if path.endswith("/"))
+    return [
+        location(CATALOG_PATH, 1, f"tracked document missing from catalog: {path}")
+        for path in sorted(filter(None, result.stdout.split("\0")))
+        if path not in files and not path.startswith(directories) and (root / path).is_file()
+    ]
 
 
 def markdown_link_destinations(text: str):
@@ -751,7 +659,7 @@ def catalog_source_issues(root: Path, entries: list[dict[str, object]]) -> list[
     issues: list[str] = []
     for entry in entries:
         path = entry.get("path")
-        sources = entry.get("authoritativeSources")
+        sources = entry.get("sources")
         if not isinstance(path, str) or not isinstance(sources, list):
             continue
         for source in sources:
@@ -776,11 +684,83 @@ def strict_json_loads(payload: str) -> object:
     return json.loads(payload, object_pairs_hook=reject_duplicate_json_keys)
 
 
-def validate_station_data_policy(policy: object) -> None:
-    actual = json.dumps(policy, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
-    expected = json.dumps(EXPECTED_STATION_DATA_POLICY, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
-    if actual != expected:
-        raise AssertionError("station data policy fields differ from the approved contract")
+def station_policy_code_values(root: Path) -> tuple[dict[tuple[str, ...], object], list[str]]:
+    """Read the values the app uses, so the documented policy cannot drift from the code."""
+    issues: list[str] = []
+
+    def read(relative: str) -> str:
+        try:
+            return strip_kotlin_comments_and_literals((root / relative).read_text(encoding="utf-8"))
+        except OSError:
+            issues.append(location(relative, 1, "station policy source unavailable"))
+            return ""
+
+    def find(relative: str, source: str, name: str, pattern: str) -> Optional[re.Match[str]]:
+        match = re.search(pattern, source, re.DOTALL)
+        if match is None and source:
+            issues.append(location(relative, 1, f"station policy value not found: {name}"))
+        return match
+
+    values: dict[tuple[str, ...], object] = {}
+    retry = read(RETRY_POLICY_SOURCE)
+    if delay := find(RETRY_POLICY_SOURCE, retry, "retry delay", r"RETRY_DELAY_MS\s*=\s*([\d_]+)L"):
+        values["retry", "delayMs"] = int(delay.group(1))
+    if retry:
+        values["retry", "maxRetries"] = len(re.findall(r"\bblock\(\)", retry)) - 1
+    if reasons := find(
+        RETRY_POLICY_SOURCE,
+        retry,
+        "retryable reasons",
+        r"isRetryable\(\): Boolean = when \(this\) \{(.*?)->\s*true(.*?)->\s*false(.*?)\n    \}",
+    ):
+        names = [re.findall(r"StationRefreshFailureReason\.(\w+)", part) for part in reasons.groups()[:2]]
+        http = reasons.group(3)
+        values["retry", "retryableReasons"] = names[0]
+        values["retry", "nonRetryableReasons"] = names[1] + ["Cancellation", "Superseded"]
+        statuses = [int(value) for value in re.findall(r"statusCode == (\d+)", http)]
+        ranges = [(int(low), int(high)) for low, high in re.findall(r"statusCode in (\d+)\.\.(\d+)", http)]
+        values["retry", "retryableHttpStatuses"] = statuses
+        values["retry", "retryableHttpRanges"] = [{"minInclusive": low, "maxInclusive": high} for low, high in ranges]
+
+    cache = read(CACHE_POLICY_SOURCE)
+    age = find(CACHE_POLICY_SOURCE, cache, "stale age", r"staleAfter: Duration = Duration\.of(\w+)\((\d+)\)")
+    stale = find(CACHE_POLICY_SOURCE, cache, "stale comparison", r"Duration\.between\(fetchedAt, now\) (>=?) staleAfter")
+    if age and stale and age.group(1) in DURATION_UNIT_MS:
+        age_ms = int(age.group(2)) * DURATION_UNIT_MS[age.group(1)]
+        strict = stale.group(1) == ">"
+        values["freshness", "stale"] = {"operator": stale.group(1), "ageMs": age_ms}
+        values["freshness", "fresh"] = {"operator": "<=" if strict else "<", "ageMs": age_ms}
+        values["freshness", "firstStaleAgeMs"] = age_ms + (1 if strict else 0)
+
+    database = read(DATABASE_SOURCE)
+    if version := find(DATABASE_SOURCE, database, "database version", r"\bversion = (\d+)"):
+        values["schema", "currentVersion"] = int(version.group(1))
+    if database:
+        values["schema", "supportedMigrationStarts"] = sorted(
+            {int(start) for start in re.findall(r"object : Migration\((\d+), \d+\)", database)}
+        )
+    values["schema", "exportedVersions"] = sorted(
+        int(path.stem) for path in (root / DATABASE_SCHEMAS).glob("*/*.json") if path.stem.isdigit()
+    )
+    return values, issues
+
+
+def station_policy_code_issues(root: Path, policy: object) -> list[str]:
+    values, issues = station_policy_code_values(root)
+    for (section, field), expected in values.items():
+        fields = policy.get(section) if isinstance(policy, dict) else None
+        actual = fields.get(field) if isinstance(fields, dict) else None
+        if field == "exportedVersions" and isinstance(actual, list):
+            actual = [item.get("version") if isinstance(item, dict) else item for item in actual]
+        if json.dumps(actual, sort_keys=True) != json.dumps(expected, sort_keys=True):
+            issues.append(
+                location(
+                    STATION_DATA_POLICY_PATH,
+                    1,
+                    f"{section}.{field} differs from the code: documented {actual}, code {expected}",
+                )
+            )
+    return issues
 
 
 def parse_station_data_policy_block(text: str) -> dict[str, object]:
@@ -810,14 +790,12 @@ def station_data_policy_issues(
     source_path = root / STATION_DATA_POLICY_PATH
     try:
         source_policy = strict_json_loads(source_path.read_text(encoding="utf-8"))
-        validate_station_data_policy(source_policy)
     except OSError as error:
         return [location(STATION_DATA_POLICY_PATH, 1, f"station data policy unavailable: {error}")]
     except (json.JSONDecodeError, ValueError) as error:
         line = error.lineno if isinstance(error, json.JSONDecodeError) else 1
         return [location(STATION_DATA_POLICY_PATH, line, f"station data policy is invalid JSON: {error}")]
-    except AssertionError as error:
-        issues.append(location(STATION_DATA_POLICY_PATH, 1, str(error)))
+    issues.extend(station_policy_code_issues(root, source_policy))
 
     owners = [path for path, text in texts.items() if STATION_DATA_POLICY_START in text or STATION_DATA_POLICY_END in text]
     if owners != [STATION_DATA_POLICY_OWNER]:
@@ -830,12 +808,13 @@ def station_data_policy_issues(
         )
     owner_text = texts.get(STATION_DATA_POLICY_OWNER)
     if owner_text is not None:
-        evidence_path, evidence_anchor = EXPECTED_STATION_DATA_POLICY["schema"]["migrationVerificationOwner"].split("#", 1)
+        schema = source_policy.get("schema") if isinstance(source_policy, dict) else None
+        evidence = str(schema.get("migrationVerificationOwner", "")) if isinstance(schema, dict) else ""
+        evidence_path, _, evidence_anchor = evidence.partition("#")
         if evidence_path not in texts or evidence_anchor not in headings(texts[evidence_path]):
             issues.append(location(STATION_DATA_POLICY_OWNER, 1, "migration verification owner heading missing"))
         try:
             rendered_policy = parse_station_data_policy_block(owner_text)
-            validate_station_data_policy(rendered_policy)
             if rendered_policy != source_policy:
                 raise AssertionError("offline policy block does not equal the structured policy source")
         except AssertionError as error:
@@ -844,8 +823,8 @@ def station_data_policy_issues(
     catalog_owners = [
         entry.get("path")
         for entry in entries
-        if isinstance(entry.get("authoritativeSources"), list)
-        for source in entry["authoritativeSources"]
+        if isinstance(entry.get("sources"), list)
+        for source in entry["sources"]
         if source == STATION_DATA_POLICY_PATH
     ]
     if catalog_owners != [STATION_DATA_POLICY_OWNER]:
@@ -920,14 +899,14 @@ def station_policy_reference_issues(
     consumers = manifest.get("consumers") if isinstance(manifest, dict) else None
     if not isinstance(consumers, dict):
         return issues
-    live_paths = {entry.get("path") for entry in entries if isinstance(entry.get("path"), str)}
+    live_paths = {entry.get("path") for entry in entries if entry.get("status") == "live"}
     canonical_owner = manifest.get("canonicalOwner")
     canonical_anchor = github_slug(str(manifest.get("canonicalAnchor", "")))
     manifest_catalog_owners = [
         entry.get("path")
         for entry in entries
-        if isinstance(entry.get("authoritativeSources"), list)
-        for source in entry["authoritativeSources"]
+        if isinstance(entry.get("sources"), list)
+        for source in entry["sources"]
         if source == STATION_DATA_POLICY_CONSUMERS_PATH
     ]
     if manifest_catalog_owners != [canonical_owner]:
@@ -1158,8 +1137,8 @@ def station_list_state_contract_issues(
         catalog_owners = [
             entry.get("path")
             for entry in entries
-            if isinstance(entry.get("authoritativeSources"), list)
-            for source in entry["authoritativeSources"]
+            if isinstance(entry.get("sources"), list)
+            for source in entry["sources"]
             if source == structured_path
         ]
         if catalog_owners != [STATION_LIST_STATE_OWNER]:
@@ -1184,17 +1163,16 @@ def load_station_list_state_consumers(root: Path) -> tuple[dict[str, object], li
         return {}, [location(STATION_LIST_STATE_CONSUMERS_PATH, line, f"invalid consumer manifest: {error}")]
     if not isinstance(payload, dict):
         return {}, [location(STATION_LIST_STATE_CONSUMERS_PATH, 1, "consumer manifest must be an object")]
-    actual = json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
-    expected = json.dumps(
-        EXPECTED_STATION_LIST_STATE_CONSUMERS,
-        ensure_ascii=False,
-        sort_keys=True,
-        separators=(",", ":"),
+    consumers = payload.get("consumers")
+    valid = (
+        payload.get("canonicalOwner") == STATION_LIST_STATE_OWNER
+        and isinstance(payload.get("canonicalAnchor"), str)
+        and isinstance(consumers, dict)
+        and all(type(count) is int and count > 0 for count in consumers.values())
     )
-    issues = [] if actual == expected else [
-        location(STATION_LIST_STATE_CONSUMERS_PATH, 1, "station-list state consumer manifest differs from approved contract")
+    return payload, [] if valid else [
+        location(STATION_LIST_STATE_CONSUMERS_PATH, 1, "station-list state consumer manifest is malformed")
     ]
-    return payload, issues
 
 
 def station_list_state_reference_issues(
@@ -1206,7 +1184,7 @@ def station_list_state_reference_issues(
     consumers = manifest.get("consumers") if isinstance(manifest, dict) else None
     if not isinstance(consumers, dict):
         return issues
-    live_paths = {entry.get("path") for entry in entries if isinstance(entry.get("path"), str)}
+    live_paths = {entry.get("path") for entry in entries if entry.get("status") == "live"}
     canonical_owner = manifest.get("canonicalOwner")
     canonical_anchor = github_slug(str(manifest.get("canonicalAnchor", "")))
     owner_text = texts.get(str(canonical_owner), "")
@@ -1601,8 +1579,9 @@ def validate_repository(
     discovered_gradle_tasks: frozenset[str] | None,
 ) -> list[str]:
     entries, issues = load_catalog(root)
-    live_paths = {entry["path"] for entry in entries if isinstance(entry.get("path"), str)}
+    live_paths = {entry["path"] for entry in entries if entry.get("status") == "live" and isinstance(entry.get("path"), str)}
     issues.extend(catalog_source_issues(root, entries))
+    issues.extend(unlisted_document_issues(root, entries))
     modules = active_modules(root)
     jobs = ci_jobs(root)
     texts: dict[str, str] = {}

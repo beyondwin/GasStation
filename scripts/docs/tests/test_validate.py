@@ -29,7 +29,8 @@ def load_validator():
 
 
 VALIDATOR = load_validator()
-POLICY_TEXT = json.dumps(VALIDATOR.EXPECTED_STATION_DATA_POLICY, indent=2) + "\n"
+ROOT = TEST_DIR.parents[2]
+POLICY_TEXT = (ROOT / VALIDATOR.STATION_DATA_POLICY_PATH).read_text()
 STATE_CONTRACT_TEXT = json.dumps(
     VALIDATOR.EXPECTED_STATION_LIST_STATE_CONTRACT,
     ensure_ascii=False,
@@ -37,47 +38,15 @@ STATE_CONTRACT_TEXT = json.dumps(
 ) + "\n"
 
 LIVE_PATHS = [
-    "AGENTS.md",
-    "README.md",
-    "CONTRIBUTING.md",
-    "CHANGELOG.md",
-    ".impeccable.md",
-    "docs/README.md",
-    "docs/AGENTS.md",
-    "docs/design-assets/drive/PRODUCT.md",
-    "docs/design-assets/drive/DESIGN.md",
-    "docs/design-assets/drive/PLAN.md",
-    "docs/design-assets/drive/PROGRESS.md",
-    "docs/design-assets/drive/EVIDENCE.md",
-    "docs/design-assets/drive/LAYOUT.md",
-    "docs/onboarding/developer-onboarding-guide.md",
-    "docs/onboarding/getting-started.md",
-    "docs/onboarding/architecture-tour.md",
-    "docs/onboarding/change-playbook.md",
-    "docs/onboarding/verification-and-delivery.md",
-    "docs/agent-workflow.md",
-    "docs/project-reading-guide.md",
-    "docs/architecture.md",
-    "docs/module-contracts.md",
-    "docs/state-model.md",
-    "docs/offline-strategy.md",
-    "docs/test-strategy.md",
-    "docs/verification-matrix.md",
-    "docs/security-trade-offs.md",
-    "docs/deployment.md",
-    "docs/performance.md",
-    "docs/build-velocity.md",
-    "docs/runbooks/README.md",
-    "docs/runbooks/device-verification.md",
-    "docs/runbooks/build-input-provenance.md",
-    "docs/adr/README.md",
-    "docs/history/README.md",
-    "docs/improvements/README.md",
-    "docs/compose-metrics/README.md",
-    "docs/release-notes/README.md",
-    "core/database/AGENTS.md",
-    "benchmark/AGENTS.md",
-    "docs/adr/2026-05-18-backend-proxy-escalation.md",
+    entry["path"]
+    for entry in json.loads((ROOT / VALIDATOR.CATALOG_PATH).read_text())["documents"]
+    if entry["status"] == "live"
+]
+POLICY_SOURCES = [
+    VALIDATOR.RETRY_POLICY_SOURCE,
+    VALIDATOR.CACHE_POLICY_SOURCE,
+    VALIDATOR.DATABASE_SOURCE,
+    *(path.relative_to(ROOT).as_posix() for path in sorted((ROOT / VALIDATOR.DATABASE_SCHEMAS).glob("*/*.json"))),
 ]
 
 
@@ -100,15 +69,17 @@ class FixtureRepository:
             + "".join(f"  {job}:\n    runs-on: ubuntu-latest\n" for job in CASE_DATA["ciJobs"]),
         )
         self.write("app/src/main/kotlin/App.kt", "class App\n")
+        for path in POLICY_SOURCES:
+            self.write(path, (ROOT / path).read_text())
         self.documents = [self.entry(path) for path in LIVE_PATHS]
         offline = next(entry for entry in self.documents if entry["path"] == VALIDATOR.STATION_DATA_POLICY_OWNER)
-        offline["authoritativeSources"].insert(0, VALIDATOR.STATION_DATA_POLICY_PATH)
-        offline["authoritativeSources"].insert(1, VALIDATOR.STATION_DATA_POLICY_CONSUMERS_PATH)
+        offline["sources"].insert(0, VALIDATOR.STATION_DATA_POLICY_PATH)
+        offline["sources"].insert(1, VALIDATOR.STATION_DATA_POLICY_CONSUMERS_PATH)
         state_model = next(
             entry for entry in self.documents if entry["path"] == VALIDATOR.STATION_LIST_STATE_OWNER
         )
-        state_model["authoritativeSources"].insert(0, VALIDATOR.STATION_LIST_STATE_CONTRACT_PATH)
-        state_model["authoritativeSources"].insert(1, VALIDATOR.STATION_LIST_STATE_CONSUMERS_PATH)
+        state_model["sources"].insert(0, VALIDATOR.STATION_LIST_STATE_CONTRACT_PATH)
+        state_model["sources"].insert(1, VALIDATOR.STATION_LIST_STATE_CONSUMERS_PATH)
         self.write(VALIDATOR.STATION_DATA_POLICY_PATH, POLICY_TEXT)
         self.write(
             VALIDATOR.STATION_DATA_POLICY_CONSUMERS_PATH,
@@ -168,17 +139,13 @@ class FixtureRepository:
         self.write_station_list_state_source_surface()
         self.write_hub_direct_links()
         self.write_catalog()
+        subprocess.run(["git", "init", "-q", str(root)], check=True, capture_output=True)
 
     def write_station_list_state_contract(self) -> None:
         self.write(VALIDATOR.STATION_LIST_STATE_CONTRACT_PATH, STATE_CONTRACT_TEXT)
         self.write(
             VALIDATOR.STATION_LIST_STATE_CONSUMERS_PATH,
-            json.dumps(
-                VALIDATOR.EXPECTED_STATION_LIST_STATE_CONSUMERS,
-                ensure_ascii=False,
-                indent=2,
-            )
-            + "\n",
+            (ROOT / VALIDATOR.STATION_LIST_STATE_CONSUMERS_PATH).read_text(),
         )
         self.write(
             VALIDATOR.STATION_LIST_STATE_OWNER,
@@ -271,6 +238,9 @@ class FixtureRepository:
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(text)
 
+    def track(self, *paths: str) -> None:
+        subprocess.run(["git", "-C", str(self.root), "add", "--", *paths], check=True, capture_output=True)
+
     def append(self, path: str, text: str) -> None:
         target = self.root / path
         target.write_text(target.read_text() + text)
@@ -279,18 +249,16 @@ class FixtureRepository:
     def entry(path: str) -> dict[str, object]:
         return {
             "path": path,
-            "kind": "contract",
+            "status": "live",
             "owner": f"owner for {path}",
-            "authoritativeSources": ["settings.gradle.kts"],
-            "reviewTriggers": ["source changes"],
-            "verificationScope": "python3 scripts/docs/validate.py",
+            "sources": ["settings.gradle.kts"],
         }
 
     def write_catalog(self) -> None:
         self.write(
             "docs/documentation-catalog.json",
             json.dumps(
-                {"schemaVersion": 1, "documents": self.documents},
+                {"schemaVersion": 2, "documents": self.documents},
                 ensure_ascii=False,
                 indent=2,
             )
@@ -597,7 +565,7 @@ class ValidatorTest(unittest.TestCase):
         policy = json.loads(POLICY_TEXT)
         policy["retry"]["retryableHttpStatuses"].insert(0, 404)
         self.repo.write(VALIDATOR.STATION_DATA_POLICY_PATH, json.dumps(policy))
-        self.assert_rejected("station data policy fields differ from the approved contract")
+        self.assert_rejected("retry.retryableHttpStatuses differs from the code")
 
     def test_rejects_rendered_station_policy_drift(self) -> None:
         policy = json.loads(POLICY_TEXT)
@@ -607,7 +575,7 @@ class ValidatorTest(unittest.TestCase):
         start = text.index(VALIDATOR.STATION_DATA_POLICY_START) + len(VALIDATOR.STATION_DATA_POLICY_START)
         end = text.index(VALIDATOR.STATION_DATA_POLICY_END, start)
         owner.write_text(text[:start] + "\n```json\n" + json.dumps(policy) + "\n```\n" + text[end:])
-        self.assert_rejected("station data policy fields differ from the approved contract")
+        self.assert_rejected("offline policy block does not equal the structured policy source")
 
     def test_rejects_duplicate_station_policy_owner_and_catalog_source(self) -> None:
         self.repo.append(
@@ -618,7 +586,7 @@ class ValidatorTest(unittest.TestCase):
 
         self.repo = FixtureRepository(self.repo.root)
         architecture = next(entry for entry in self.repo.documents if entry["path"] == "docs/architecture.md")
-        architecture["authoritativeSources"].append(VALIDATOR.STATION_DATA_POLICY_PATH)
+        architecture["sources"].append(VALIDATOR.STATION_DATA_POLICY_PATH)
         self.repo.write_catalog()
         self.assert_rejected("structured station policy catalog owner must be exactly")
 
@@ -626,7 +594,7 @@ class ValidatorTest(unittest.TestCase):
         offline = next(
             entry for entry in self.repo.documents if entry["path"] == VALIDATOR.STATION_DATA_POLICY_OWNER
         )
-        offline["authoritativeSources"].append(VALIDATOR.STATION_DATA_POLICY_PATH)
+        offline["sources"].append(VALIDATOR.STATION_DATA_POLICY_PATH)
         self.repo.write_catalog()
         self.assert_rejected("structured station policy catalog owner must be exactly")
 
@@ -639,10 +607,38 @@ class ValidatorTest(unittest.TestCase):
         self.repo.write_catalog()
         self.assert_rejected("duplicate catalog entry: AGENTS.md")
 
-    def test_rejects_missing_catalog_entry(self) -> None:
-        self.repo.documents = self.repo.documents[:-1]
+    def test_rejects_tracked_document_missing_from_catalog(self) -> None:
+        self.repo.write("docs/unlisted.md", "# Unlisted\n")
+        self.assertEqual(0, self.run_validator().returncode)
+        self.repo.track("docs/unlisted.md")
+        self.assert_rejected("tracked document missing from catalog: docs/unlisted.md")
+
+    def test_new_document_needs_only_a_catalog_entry_and_a_link(self) -> None:
+        self.repo.write("docs/new.md", "# New\n")
+        self.repo.track("docs/new.md")
+        self.repo.documents.append(self.repo.entry("docs/new.md"))
         self.repo.write_catalog()
-        self.assert_rejected("live document missing from catalog")
+        self.assert_rejected("not reachable from docs/README.md within 2 links: docs/new.md")
+        self.repo.append("docs/README.md", "[new](new.md)\n")
+        result = self.run_validator()
+        self.assertEqual(0, result.returncode, result.stderr)
+
+    def test_history_directory_covers_its_documents_without_checking_them(self) -> None:
+        self.repo.write("docs/history/old/report.md", "[gone](missing.md)\n")
+        self.repo.track("docs/history/old/report.md")
+        self.assert_rejected("tracked document missing from catalog: docs/history/old/report.md")
+        self.repo.documents.append({"path": "docs/history/", "status": "history", "owner": "old reports"})
+        self.repo.write_catalog()
+        result = self.run_validator()
+        self.assertEqual(0, result.returncode, result.stderr)
+
+    def test_rejects_live_directory_and_unknown_status(self) -> None:
+        self.repo.documents.append(self.repo.entry("docs/history/"))
+        self.repo.write_catalog()
+        self.assert_rejected("a live entry must name one document: docs/history/")
+        self.repo.documents[-1]["status"] = "draft"
+        self.repo.write_catalog()
+        self.assert_rejected("invalid document status: draft")
 
     def test_rejects_absent_required_field(self) -> None:
         del self.repo.documents[0]["owner"]
@@ -650,15 +646,9 @@ class ValidatorTest(unittest.TestCase):
         self.assert_rejected("required field missing or empty: owner")
 
     def test_rejects_wrong_catalog_field_type(self) -> None:
-        self.repo.documents[0]["verificationScope"] = ["not", "a", "string"]
+        self.repo.documents[0]["owner"] = ["not", "a", "string"]
         self.repo.write_catalog()
-        self.assert_rejected("verificationScope must be a non-empty string")
-
-    def test_rejects_unregistered_live_set_addition(self) -> None:
-        self.repo.write("docs/unregistered.md", "# Not in the approved live set\n")
-        self.repo.documents.append(self.repo.entry("docs/unregistered.md"))
-        self.repo.write_catalog()
-        self.assert_rejected("unexpected live catalog entry: docs/unregistered.md")
+        self.assert_rejected("owner must be a non-empty string")
 
     def test_rejects_broken_relative_link(self) -> None:
         self.repo.append("README.md", "[broken](docs/does-not-exist.md)\n")
@@ -722,7 +712,7 @@ class ValidatorTest(unittest.TestCase):
         manifest = json.loads(manifest_path.read_text())
         manifest["consumers"]["docs/security-trade-offs.md"] = 1
         manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n")
-        self.assert_rejected("consumer manifest differs from approved contract")
+        self.assert_rejected("station-list state marker count differs")
 
     def test_accepts_decoded_heading_anchor(self) -> None:
         self.repo.write("docs/target.md", f"# {CASE_DATA['validAnchor']}\n")

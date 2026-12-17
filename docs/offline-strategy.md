@@ -61,7 +61,7 @@
 
 ## 기계 판독 정책 계약
 
-아래 JSON은 [station-data-policy.json](station-data-policy.json)과 같은 값으로 유지한다.
+아래 JSON은 [station-data-policy.json](station-data-policy.json)과 같은 값으로 유지한다. 문서 검사는 재시도, 오래된 가격의 기준 시간, 데이터베이스 버전과 마이그레이션 시작 버전을 Kotlin 코드와 대조한다.
 
 <!-- station-data-policy:start -->
 ```json

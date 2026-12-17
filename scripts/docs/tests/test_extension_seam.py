@@ -33,9 +33,9 @@ class DocumentationExtensionSeamTest(unittest.TestCase):
             ROOT,
             discovered_gradle_tasks=frozenset(validator.canonical_gradle_tasks(
                 {
-                    path: (ROOT / path).read_text(encoding="utf-8")
-                    for path in validator.EXPECTED_LIVE_PATHS
-                    if (ROOT / path).is_file() and path.endswith(".md")
+                    entry["path"]: (ROOT / entry["path"]).read_text(encoding="utf-8")
+                    for entry in validator.load_catalog(ROOT)[0]
+                    if entry["status"] == "live"
                 }
             )),
         )
