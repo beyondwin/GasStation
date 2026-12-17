@@ -9,6 +9,11 @@ docs=$($repo_root/scripts/agent/verify.sh auto --dry-run --changed-file docs/arc
 assert_contains "$docs" "scopes: docs"
 assert_not_contains "$docs" "verifyRoborazziDebug"
 
+for changed_path in AGENTS.md docs/AGENTS.md core/database/AGENTS.md benchmark/AGENTS.md; do
+  instructions=$($repo_root/scripts/agent/verify.sh auto --dry-run --changed-file "$changed_path")
+  [[ "$instructions" == "scopes: docs" ]] || fail "$changed_path selected: $instructions"
+done
+
 for changed_path in README.md web/demo/screens.js docs/design/STATES.md docs/readme-assets/drive-preview-mobile.png; do
   design=$($repo_root/scripts/agent/verify.sh auto --dry-run --changed-file "$changed_path")
   assert_contains "$design" "scopes: docs design"

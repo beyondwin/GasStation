@@ -87,7 +87,7 @@ else
         add_scope docs
         add_scope design
         ;;
-      docs/*|CONTRIBUTING.md|AGENTS.md|.impeccable.md)
+      docs/*|CONTRIBUTING.md|AGENTS.md|*/AGENTS.md|.impeccable.md)
         add_scope docs
         ;;
       scripts/agent/*|scripts/docs/*|.codex/*|.claude/*)
