@@ -4,11 +4,16 @@ from __future__ import annotations
 
 import copy
 import json
+import shutil
+import tempfile
 import unittest
 from pathlib import Path
 
 from scripts.docs.validate import (
-    EXPECTED_STATION_DATA_POLICY,
+    CACHE_POLICY_SOURCE,
+    DATABASE_SCHEMAS,
+    DATABASE_SOURCE,
+    RETRY_POLICY_SOURCE,
     STATION_DATA_POLICY_END,
     STATION_DATA_POLICY_OWNER,
     STATION_DATA_POLICY_PATH,
@@ -16,10 +21,10 @@ from scripts.docs.validate import (
     load_catalog,
     load_station_data_policy_consumers,
     parse_station_data_policy_block,
+    station_policy_code_issues,
     station_data_policy_issues,
     station_policy_reference_issues,
     strict_json_loads,
-    validate_station_data_policy,
 )
 
 
@@ -51,69 +56,52 @@ class DataCorrectnessContractDocsTest(unittest.TestCase):
         if not isinstance(self.policy, dict):
             raise AssertionError("station data policy fixture must be an object")
 
-    def test_structured_source_and_designated_block_are_exact(self) -> None:
-        validate_station_data_policy(self.policy)
-        self.assertEqual(EXPECTED_STATION_DATA_POLICY, self.policy)
+    def test_documented_policy_matches_the_code_and_the_rendered_block(self) -> None:
+        self.assertEqual([], station_policy_code_issues(ROOT, self.policy))
         self.assertEqual(self.policy, parse_station_data_policy_block(self.offline))
-        self.assertFalse(self.policy["retry"]["unlistedHttpRetryable"])
 
-    def test_structured_field_mutations_are_rejected(self) -> None:
+    def test_documented_values_that_differ_from_the_code_are_rejected(self) -> None:
         mutations = (
-            ("HTTP 404 retry", ("retry", "retryableHttpStatuses"), [404, 408, 429]),
-            ("extra retry", ("retry", "maxRetries"), 2),
-            ("different delay", ("retry", "delayMs"), 0),
-            ("Fresh inversion", ("freshness", "fresh", "operator"), ">"),
-            ("wrong first stale", ("freshness", "firstStaleAgeMs"), 300000),
-            ("Room mutation", ("freshness", "timeCrossingWithoutRoomMutation"), False),
-            ("wrong evidence owner", ("schema", "migrationVerificationOwner"), "docs/test-strategy.md"),
-            ("incomplete silence", ("superseded", "forbiddenSideEffects"), ["Retry"]),
-            ("duplicate status", ("retry", "retryableHttpStatuses"), [408, 408, 429]),
-            ("unlisted HTTP retry", ("retry", "unlistedHttpRetryable"), True),
-            (
-                "overlapping range",
-                ("retry", "nonRetryableHttpRanges"),
-                [{"minInclusive": 400, "maxInclusive": 499}],
-            ),
-            ("wrong scalar type", ("retry", "maxRetries"), True),
+            (("retry", "maxRetries"), 2),
+            (("retry", "maxRetries"), True),
+            (("retry", "delayMs"), 0),
+            (("retry", "retryableReasons"), ["Timeout"]),
+            (("retry", "nonRetryableReasons"), ["InvalidPayload"]),
+            (("retry", "retryableHttpStatuses"), [404, 408, 429]),
+            (("retry", "retryableHttpRanges"), [{"minInclusive": 500, "maxInclusive": 503}]),
+            (("freshness", "fresh", "operator"), "<"),
+            (("freshness", "stale", "ageMs"), 600000),
+            (("freshness", "firstStaleAgeMs"), 300000),
+            (("schema", "currentVersion"), 4),
+            (("schema", "supportedMigrationStarts"), [1, 2, 3]),
+            (("schema", "exportedVersions"), [{"version": 5}]),
         )
-        for label, path, value in mutations:
-            with self.subTest(label=label):
-                with self.assertRaisesRegex(AssertionError, "approved contract"):
-                    validate_station_data_policy(changed(self.policy, path, value))
+        for path, value in mutations:
+            with self.subTest(path=path, value=value):
+                issues = station_policy_code_issues(ROOT, changed(self.policy, path, value))
+                self.assertTrue(any(f"{path[0]}.{path[1]} differs from the code" in issue for issue in issues), issues)
 
-    def test_missing_and_extra_fields_are_rejected(self) -> None:
-        missing = copy.deepcopy(self.policy)
-        del missing["schema"]["migrationVerificationOwner"]
-        extra = copy.deepcopy(self.policy)
-        extra["schema"]["migrationEvidence"] = {"connectedDeviceExecuted": True}
-        for label, candidate in (("missing", missing), ("extra", extra)):
-            with self.subTest(label=label):
-                with self.assertRaisesRegex(AssertionError, "approved contract"):
-                    validate_station_data_policy(candidate)
-
-    def test_http_600_falls_under_the_nonretry_default(self) -> None:
-        retry = self.policy["retry"]
-        self.assertNotIn(600, retry["retryableHttpStatuses"])
-        self.assertFalse(
-            any(
-                item["minInclusive"] <= 600 <= item["maxInclusive"]
-                for item in retry["retryableHttpRanges"]
-            )
+    def test_code_changes_without_a_document_change_are_rejected(self) -> None:
+        changes = (
+            (RETRY_POLICY_SOURCE, "RETRY_DELAY_MS = 500L", "RETRY_DELAY_MS = 750L", "retry.delayMs"),
+            (RETRY_POLICY_SOURCE, "statusCode == 429", "statusCode == 425", "retry.retryableHttpStatuses"),
+            (RETRY_POLICY_SOURCE, "500..599", "500..504", "retry.retryableHttpRanges"),
+            (CACHE_POLICY_SOURCE, "Duration.ofMinutes(5)", "Duration.ofMinutes(10)", "freshness.stale"),
+            (CACHE_POLICY_SOURCE, "now) > staleAfter", "now) >= staleAfter", "freshness.fresh"),
+            (DATABASE_SOURCE, "version = 5", "version = 6", "schema.currentVersion"),
+            (CACHE_POLICY_SOURCE, "staleAfter: Duration = ", "staleAfter: Duration? = ", "value not found: stale age"),
         )
-        self.assertFalse(retry["unlistedHttpRetryable"])
-
-    def test_mutated_declarative_block_rows_are_rejected(self) -> None:
-        mutations = (
-            changed(self.policy, ("retry", "retryableHttpStatuses"), [404, 408, 429]),
-            changed(self.policy, ("freshness", "fresh", "operator"), ">"),
-            changed(self.policy, ("schema", "migrationVerificationOwner"), "docs/test-strategy.md"),
-            changed(self.policy, ("superseded", "forbiddenSideEffects"), ["Retry"]),
-        )
-        for candidate in mutations:
-            with self.subTest(candidate=candidate):
-                parsed = parse_station_data_policy_block(replace_policy_block(self.offline, candidate))
-                with self.assertRaisesRegex(AssertionError, "approved contract"):
-                    validate_station_data_policy(parsed)
+        for source, old, new, expected in changes:
+            with self.subTest(expected=expected), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                for path in (RETRY_POLICY_SOURCE, CACHE_POLICY_SOURCE, DATABASE_SOURCE):
+                    (root / path).parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copy(ROOT / path, root / path)
+                shutil.copytree(ROOT / DATABASE_SCHEMAS, root / DATABASE_SCHEMAS)
+                text = (root / source).read_text(encoding="utf-8")
+                self.assertIn(old, text)
+                (root / source).write_text(text.replace(old, new), encoding="utf-8")
+                self.assertIn(expected, "\n".join(station_policy_code_issues(root, self.policy)))
 
     def test_duplicate_json_keys_are_rejected_in_source_and_block(self) -> None:
         duplicate = '{"schemaVersion": 1, "schemaVersion": 1}'
@@ -159,28 +147,15 @@ class DataCorrectnessContractDocsTest(unittest.TestCase):
 
         duplicate_entries = copy.deepcopy(entries)
         architecture = next(entry for entry in duplicate_entries if entry["path"] == "docs/architecture.md")
-        architecture["authoritativeSources"].append(STATION_DATA_POLICY_PATH)
+        architecture["sources"].append(STATION_DATA_POLICY_PATH)
         catalog_owner_issues = station_data_policy_issues(ROOT, duplicate_entries, texts)
         self.assertTrue(any("catalog owner must be exactly" in issue for issue in catalog_owner_issues))
 
         duplicate_in_owner = copy.deepcopy(entries)
         offline = next(entry for entry in duplicate_in_owner if entry["path"] == STATION_DATA_POLICY_OWNER)
-        offline["authoritativeSources"].append(STATION_DATA_POLICY_PATH)
+        offline["sources"].append(STATION_DATA_POLICY_PATH)
         duplicate_source_issues = station_data_policy_issues(ROOT, duplicate_in_owner, texts)
         self.assertTrue(any("catalog owner must be exactly" in issue for issue in duplicate_source_issues))
-
-    def test_surrounding_prose_keeps_non_structured_semantics_discoverable(self) -> None:
-        for term in (
-            "하나의 Room transaction",
-            "`stationId ASC`",
-            "관찰자는 행을 빈 목록으로 정규화",
-            "요청 유종과 같지 않은 proxy 행은 거부",
-            "`fetchedAt`은 guarded write 안에서",
-            "tombstone",
-            "ABA",
-            "CrashReporter.recordNonFatalSafely",
-        ):
-            self.assertIn(term, self.offline)
 
     def test_cataloged_policy_consumers_match_manifest(self) -> None:
         entries, catalog_issues = load_catalog(ROOT)
@@ -190,17 +165,8 @@ class DataCorrectnessContractDocsTest(unittest.TestCase):
             for entry in entries
             if isinstance(entry.get("path"), str) and entry["path"].endswith(".md")
         }
-        manifest, manifest_issues = load_station_data_policy_consumers(ROOT)
+        _, manifest_issues = load_station_data_policy_consumers(ROOT)
         self.assertEqual([], manifest_issues)
-        self.assertEqual(
-            {
-                "README.md",
-                "docs/agent-workflow.md",
-                "docs/onboarding/developer-onboarding-guide.md",
-                "docs/test-strategy.md",
-            },
-            set(manifest["consumers"]),
-        )
         self.assertEqual([], station_policy_reference_issues(ROOT, entries, texts))
 
 

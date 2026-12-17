@@ -345,66 +345,43 @@ mkdir -p \
   "$fixture/repo/docs/history" \
   "$fixture/repo/docs/improvements" \
   "$fixture/repo/docs/compose-metrics"
-printf '# Onboarding\n' > "$fixture/repo/docs/onboarding/developer-onboarding-guide.md"
-printf '# Getting started\n' > "$fixture/repo/docs/onboarding/getting-started.md"
-printf '# Architecture tour\n' > "$fixture/repo/docs/onboarding/architecture-tour.md"
-printf '# Change playbook\n' > "$fixture/repo/docs/onboarding/change-playbook.md"
-printf '# Verification and delivery\n' > "$fixture/repo/docs/onboarding/verification-and-delivery.md"
-printf '# Runbooks\n' > "$fixture/repo/docs/runbooks/README.md"
-printf '# ADR\n' > "$fixture/repo/docs/adr/README.md"
-printf '# Decision\n' > "$fixture/repo/docs/adr/2026-05-18-backend-proxy-escalation.md"
-printf '# History\n' > "$fixture/repo/docs/history/README.md"
-printf '# Improvements\n' > "$fixture/repo/docs/improvements/README.md"
-printf '# Compose metrics\n' > "$fixture/repo/docs/compose-metrics/README.md"
-printf '# Release notes\n' > "$fixture/repo/docs/release-notes/README.md"
 printf '#!/usr/bin/env bash\nexit 0\n' > "$fixture/repo/scripts/agent/verify.sh"
 chmod +x "$fixture/repo/scripts/agent/verify.sh"
 cp "$repo_root/docs/station-data-policy.json" "$fixture/repo/docs/station-data-policy.json"
+mkdir -p "$fixture/repo/data/station/src/main/kotlin/com/gasstation/data/station" "$fixture/repo/core/database/src/main/kotlin/com/gasstation/core/database"
+cp "$repo_root"/data/station/src/main/kotlin/com/gasstation/data/station/Station{Retry,Cache}Policy.kt "$fixture/repo/data/station/src/main/kotlin/com/gasstation/data/station/"
+cp "$repo_root/core/database/src/main/kotlin/com/gasstation/core/database/GasStationDatabase.kt" "$fixture/repo/core/database/src/main/kotlin/com/gasstation/core/database/"
+cp -R "$repo_root/core/database/schemas" "$fixture/repo/core/database/"
 cp "$repo_root/docs/station-data-policy-consumers.json" "$fixture/repo/docs/station-data-policy-consumers.json"
 cp "$repo_root/docs/station-list-state-contract.json" "$fixture/repo/docs/station-list-state-contract.json"
 cp "$repo_root/docs/station-list-state-contract-consumers.json" "$fixture/repo/docs/station-list-state-contract-consumers.json"
-FIXTURE_REPO="$fixture/repo" python3 - <<'PY'
+REAL_REPO="$repo_root" FIXTURE_REPO="$fixture/repo" python3 - <<'PY'
 import json
 import os
 from pathlib import Path
 
 root = Path(os.environ["FIXTURE_REPO"])
-paths = [
-    "AGENTS.md", "README.md", "CONTRIBUTING.md", "CHANGELOG.md", ".impeccable.md",
-    "docs/README.md", "docs/AGENTS.md", "docs/onboarding/developer-onboarding-guide.md",
-    "docs/onboarding/getting-started.md", "docs/onboarding/architecture-tour.md",
-    "docs/onboarding/change-playbook.md", "docs/onboarding/verification-and-delivery.md",
-    "docs/agent-workflow.md", "docs/project-reading-guide.md", "docs/architecture.md",
-    "docs/module-contracts.md", "docs/state-model.md", "docs/offline-strategy.md",
-    "docs/test-strategy.md", "docs/verification-matrix.md", "docs/security-trade-offs.md",
-    "docs/deployment.md", "docs/performance.md", "docs/build-velocity.md",
-    "docs/runbooks/README.md",
-    "docs/runbooks/build-input-provenance.md", "docs/runbooks/device-verification.md",
-    "core/database/AGENTS.md", "benchmark/AGENTS.md",
-    "docs/adr/README.md", "docs/history/README.md",
-    "docs/improvements/README.md", "docs/compose-metrics/README.md",
-    "docs/release-notes/README.md",
-    "docs/adr/2026-05-18-backend-proxy-escalation.md",
-]
-for name in ("PRODUCT", "DESIGN", "PLAN", "PROGRESS", "EVIDENCE", "LAYOUT"):
-    path = f"docs/design-assets/drive/{name}.md"
-    (root / path).parent.mkdir(parents=True, exist_ok=True)
-    (root / path).write_text(f"# {name}\n")
-    paths.append(path)
+documents = json.loads((Path(os.environ["REAL_REPO"]) / "docs/documentation-catalog.json").read_text())["documents"]
+paths = [entry["path"] for entry in documents if entry["status"] == "live"]
+for path in paths:
+    target = root / path
+    if not target.exists():
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(f"# {target.stem}\n")
 entries = [{
     "path": path,
-    "kind": "contract",
+    "status": "live",
     "owner": f"fixture owner for {path}",
-    "authoritativeSources": ["settings.gradle.kts"],
-    "reviewTriggers": ["fixture changes"],
-    "verificationScope": "python3 scripts/docs/validate.py",
+    "sources": ["settings.gradle.kts"],
 } for path in paths]
+for path in ("docs/guide.md", "docs/release-notes/"):
+    entries.append({"path": path, "status": "history", "owner": "fixture history"})
 offline = next(entry for entry in entries if entry["path"] == "docs/offline-strategy.md")
-offline["authoritativeSources"].insert(0, "docs/station-data-policy.json")
-offline["authoritativeSources"].insert(1, "docs/station-data-policy-consumers.json")
+offline["sources"].insert(0, "docs/station-data-policy.json")
+offline["sources"].insert(1, "docs/station-data-policy-consumers.json")
 state_model = next(entry for entry in entries if entry["path"] == "docs/state-model.md")
-state_model["authoritativeSources"].insert(0, "docs/station-list-state-contract.json")
-state_model["authoritativeSources"].insert(1, "docs/station-list-state-contract-consumers.json")
+state_model["sources"].insert(0, "docs/station-list-state-contract.json")
+state_model["sources"].insert(1, "docs/station-list-state-contract-consumers.json")
 (root / "docs/offline-strategy.md").write_text(
     "# Offline strategy\n\n## 마이그레이션 검증 기록\n\n## 기계 판독 정책 계약\n\n"
     "<!-- station-data-policy:start -->\n"
@@ -518,7 +495,7 @@ for path, text in state_sources.items():
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(text)
 (root / "docs/documentation-catalog.json").write_text(
-    json.dumps({"schemaVersion": 1, "documents": entries}, indent=2) + "\n"
+    json.dumps({"schemaVersion": 2, "documents": entries}, indent=2) + "\n"
 )
 links = [f"- [{path}]({os.path.relpath(path, 'docs')})" for path in paths if path != "docs/README.md"]
 (root / "docs/README.md").write_text("# Documentation hub\n\n" + "\n".join(links) + "\n")
@@ -1452,7 +1429,7 @@ rm "$fixture/repo/docs/state-model.md"
 if GASSTATION_CI_BASE_REF="$ci_base" "$repo_root/scripts/agent/check-contracts.sh" --root "$fixture/repo" --ci > "$fixture/missing-file.out" 2>&1; then
   fail "CI accepted a missing required live file"
 fi
-assert_contains "$(cat "$fixture/missing-file.out")" "docs/state-model.md:1: required CI contract file missing"
+assert_contains "$(cat "$fixture/missing-file.out")" "docs/documentation-catalog.json:1: catalog path does not exist: docs/state-model.md"
 assert_error_locations "$(cat "$fixture/missing-file.out")"
 git -C "$fixture/repo" restore docs/state-model.md
 

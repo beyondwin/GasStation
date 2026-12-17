@@ -1,333 +1,281 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "documents": [
     {
       "path": "AGENTS.md",
-      "kind": "contract",
+      "status": "live",
       "owner": "저장소 운영 계약",
-      "authoritativeSources": ["settings.gradle.kts", "scripts/agent/preflight.sh", "scripts/agent/verify.sh"],
-      "reviewTriggers": ["모듈 경계 또는 활성 Gradle include 변경", "에이전트 작업 절차 또는 검증 진입점 변경"],
-      "verificationScope": "scripts/agent/verify.sh docs; 연결된 경로와 명령은 실제 저장소 표면과 대조"
+      "sources": ["settings.gradle.kts", "scripts/agent/preflight.sh", "scripts/agent/verify.sh"]
     },
     {
       "path": "README.md",
-      "kind": "product",
+      "status": "live",
       "owner": "제품 개요와 빠른 시작",
-      "authoritativeSources": ["settings.gradle.kts", "app/build.gradle.kts", "app/src/main/java/com/gasstation/MainActivity.kt", "docs/state-model.md"],
-      "reviewTriggers": ["제품 지원 범위, flavor, 버전 또는 첫 실행 경로 변경", "사용자 흐름이나 공개 스크린샷 변경", "station-list 상태 owner 또는 command 모델 변경"],
-      "verificationScope": "scripts/agent/verify.sh docs; quick start와 모듈·버전 주장은 Gradle 설정과 대조"
+      "sources": ["settings.gradle.kts", "app/build.gradle.kts", "app/src/main/java/com/gasstation/MainActivity.kt", "docs/state-model.md"]
     },
     {
       "path": "CONTRIBUTING.md",
-      "kind": "runbook",
+      "status": "live",
       "owner": "기여와 로컬 개발 절차",
-      "authoritativeSources": ["gradle/libs.versions.toml", "scripts/agent/preflight.sh", "scripts/agent/verify.sh"],
-      "reviewTriggers": ["필수 JDK·Android SDK·Python 버전 변경", "기여·검증·커밋 절차 변경"],
-      "verificationScope": "scripts/agent/verify.sh docs; 도구 버전과 명령은 wrapper 및 agent script와 대조"
+      "sources": ["gradle/libs.versions.toml", "scripts/agent/preflight.sh", "scripts/agent/verify.sh"]
     },
     {
       "path": "CHANGELOG.md",
-      "kind": "evidence",
+      "status": "live",
       "owner": "현재 릴리스 변경 요약",
-      "authoritativeSources": ["app/build.gradle.kts", "docs/release-notes", ".github/workflows/android.yml"],
-      "reviewTriggers": ["versionName 또는 versionCode 변경", "릴리스 노트·태그·배포 산출물 변경"],
-      "verificationScope": "scripts/agent/verify.sh docs; 현재 버전의 release note와 app build 설정을 대조"
+      "sources": ["app/build.gradle.kts", "docs/release-notes", ".github/workflows/android.yml"]
     },
     {
       "path": ".impeccable.md",
-      "kind": "contract",
+      "status": "live",
       "owner": "제품 UI 정체성과 인터페이스 품질 기준",
-      "authoritativeSources": ["core/designsystem/src/main/kotlin/com/gasstation/core/designsystem", "feature/station-list/src/main/kotlin/com/gasstation/feature/stationlist"],
-      "reviewTriggers": ["공통 디자인 토큰 또는 chrome 변경", "가격 우선 정보 위계나 주요 화면 UI 변경"],
-      "verificationScope": "scripts/agent/verify.sh docs; UI 변경은 해당 feature 테스트와 screenshot 계약을 함께 검토"
+      "sources": ["core/designsystem/src/main/kotlin/com/gasstation/core/designsystem", "feature/station-list/src/main/kotlin/com/gasstation/feature/stationlist"]
     },
     {
       "path": "docs/README.md",
-      "kind": "runbook",
+      "status": "live",
       "owner": "문서 지도",
-      "authoritativeSources": ["docs/documentation-catalog.json", "settings.gradle.kts", "scripts/agent/check_contracts.py"],
-      "reviewTriggers": ["현재 문서의 소유·경로·분류 변경", "새 live 문서 또는 specialist hub 추가"],
-      "verificationScope": "scripts/agent/verify.sh docs; 카탈로그 항목과 허브 링크를 수동으로 대조"
+      "sources": ["docs/documentation-catalog.json", "settings.gradle.kts", "scripts/agent/check_contracts.py"]
     },
     {
       "path": "docs/AGENTS.md",
-      "kind": "contract",
+      "status": "live",
       "owner": "docs 하위 변경 운영 계약",
-      "authoritativeSources": ["scripts/agent/check_contracts.py", "scripts/agent/verify.sh", "settings.gradle.kts", ".github/workflows/android.yml"],
-      "reviewTriggers": ["live 문서 집합 또는 분류 변경", "문서 검증 명령·CI 계약 변경"],
-      "verificationScope": "scripts/agent/verify.sh docs; checker의 live set과 문서 분류를 대조"
+      "sources": ["scripts/agent/check_contracts.py", "scripts/agent/verify.sh", "settings.gradle.kts", ".github/workflows/android.yml"]
     },
     {
       "path": "docs/design-assets/drive/PRODUCT.md",
-      "kind": "product",
+      "status": "live",
       "owner": "시안의 사용자와 제품 요구사항",
-      "authoritativeSources": [".impeccable.md", "README.md"],
-      "reviewTriggers": ["사용자 범위 또는 핵심 기능 변경"],
-      "verificationScope": "scripts/agent/verify.sh docs 실행 후 앱 소개와 디자인 지침을 대조"
+      "sources": [".impeccable.md", "README.md"]
     },
     {
       "path": "docs/design-assets/drive/DESIGN.md",
-      "kind": "contract",
+      "status": "live",
       "owner": "Android 디자인 기준과 브라우저 시안",
-      "authoritativeSources": ["docs/design-assets/drive/PRODUCT.md", "docs/design-assets/drive/index.html", "core/designsystem/src/main"],
-      "reviewTriggers": ["승인 시안 또는 디자인 시스템 변경", "웹 체험 동작 또는 데모 데이터 변경"],
-      "verificationScope": "scripts/agent/verify.sh docs 실행 후 시안과 앱의 기본값 및 화면 차이를 확인"
+      "sources": ["docs/design-assets/drive/PRODUCT.md", "docs/design-assets/drive/index.html", "core/designsystem/src/main"]
     },
     {
       "path": "docs/design-assets/drive/PLAN.md",
-      "kind": "decision",
+      "status": "live",
       "owner": "화면 개편 계획과 인수 조건",
-      "authoritativeSources": ["docs/design-assets/drive/DESIGN.md", "docs/design-assets/drive/screens.js", "docs/verification-matrix.md"],
-      "reviewTriggers": ["개편 범위 또는 검수 기준 변경"],
-      "verificationScope": "scripts/agent/verify.sh docs 실행 후 시안 키와 단계별 검수 항목을 대조"
+      "sources": ["docs/design-assets/drive/DESIGN.md", "docs/design-assets/drive/screens.js", "docs/verification-matrix.md"]
     },
     {
       "path": "docs/design-assets/drive/PROGRESS.md",
-      "kind": "evidence",
+      "status": "live",
       "owner": "화면 개편 이력과 실행 환경",
-      "authoritativeSources": ["docs/design-assets/drive/PLAN.md", "docs/design-assets/drive/reports/index.html", "docs/design-assets/drive/evidence/walkthrough"],
-      "reviewTriggers": ["기기 검증 추가 또는 조작 기록 변경"],
-      "verificationScope": "scripts/agent/verify.sh docs 실행 후 검증한 커밋과 실행 조건 및 미확인 범위를 확인"
+      "sources": ["docs/design-assets/drive/PLAN.md", "docs/design-assets/drive/reports/index.html", "docs/design-assets/drive/evidence/walkthrough"]
     },
     {
       "path": "docs/design-assets/drive/EVIDENCE.md",
-      "kind": "evidence",
+      "status": "live",
       "owner": "화면 상태별 재현 방법과 테스트",
-      "authoritativeSources": ["docs/design-assets/drive/PLAN.md", "docs/design-assets/drive/reports/compare.html", "docs/design-assets/drive/evidence/reference"],
-      "reviewTriggers": ["비교 화면 또는 재현용 테스트 변경", "README 이미지·화면 안내서·조작 영상 교체"],
-      "verificationScope": "scripts/agent/verify.sh docs 실행 후 상태별 캡처 번호와 테스트 함수를 대조"
+      "sources": ["docs/design-assets/drive/PLAN.md", "docs/design-assets/drive/reports/compare.html", "docs/design-assets/drive/evidence/reference"]
     },
     {
       "path": "docs/design-assets/drive/LAYOUT.md",
-      "kind": "evidence",
+      "status": "live",
       "owner": "화면 폭과 글자 크기별 검수",
-      "authoritativeSources": ["docs/design-assets/drive/evidence/layout", "docs/design-assets/drive/PROGRESS.md"],
-      "reviewTriggers": ["화면 크기, 글자 배율 또는 언어별 검수 추가"],
-      "verificationScope": "scripts/agent/verify.sh docs 실행 후 캡처의 화면 폭과 배율 및 언어를 확인"
+      "sources": ["docs/design-assets/drive/evidence/layout", "docs/design-assets/drive/PROGRESS.md"]
     },
     {
       "path": "docs/onboarding/developer-onboarding-guide.md",
-      "kind": "runbook",
+      "status": "live",
       "owner": "처음 맡은 사람의 온보딩 입구",
-      "authoritativeSources": ["settings.gradle.kts", "docs/project-reading-guide.md", "docs/module-contracts.md", "docs/agent-workflow.md", "docs/state-model.md"],
-      "reviewTriggers": ["온보딩 경로 추가·이동", "전제 조건 또는 독자별 완료 기준 변경", "연결된 현재 계약의 경로 변경"],
-      "verificationScope": "scripts/agent/verify.sh docs; 네 온보딩 경로와 현재 계약 링크를 대조"
+      "sources": ["settings.gradle.kts", "docs/project-reading-guide.md", "docs/module-contracts.md", "docs/agent-workflow.md", "docs/state-model.md"]
     },
     {
       "path": "docs/onboarding/getting-started.md",
-      "kind": "runbook",
+      "status": "live",
       "owner": "새 기여자의 준비, checkout, demo/prod 첫 build",
-      "authoritativeSources": ["gradle/libs.versions.toml", "gradle/wrapper/gradle-wrapper.properties", "app/build.gradle.kts", "scripts/agent/preflight.sh"],
-      "reviewTriggers": ["필수 Java·SDK·Python 또는 Gradle 버전 변경", "demo/prod startup·secret·첫 build 경로 변경"],
-      "verificationScope": "scripts/agent/verify.sh docs; 짧은 첫 build task와 도구 전제를 실제 Gradle 설정과 대조"
+      "sources": ["gradle/libs.versions.toml", "gradle/wrapper/gradle-wrapper.properties", "app/build.gradle.kts", "scripts/agent/preflight.sh"]
     },
     {
       "path": "docs/onboarding/architecture-tour.md",
-      "kind": "runbook",
+      "status": "live",
       "owner": "새 기여자를 위한 제품 원칙, 레이어와 runtime 흐름 안내",
-      "authoritativeSources": ["settings.gradle.kts", "docs/architecture.md", "docs/module-contracts.md", "docs/state-model.md", "docs/offline-strategy.md"],
-      "reviewTriggers": ["제품 정보 위계 또는 정식 flavor 의미 변경", "레이어 책임·runtime 흐름·station-list owner 변경"],
-      "verificationScope": "scripts/agent/verify.sh docs; 요약을 정확한 architecture·state·offline owner와 대조"
+      "sources": ["settings.gradle.kts", "docs/architecture.md", "docs/module-contracts.md", "docs/state-model.md", "docs/offline-strategy.md"]
     },
     {
       "path": "docs/onboarding/change-playbook.md",
-      "kind": "runbook",
+      "status": "live",
       "owner": "첫 버그·기능 변경의 ownership, test reading과 문서 영향 경로",
-      "authoritativeSources": ["docs/agent-workflow.md", "docs/project-reading-guide.md", "docs/module-contracts.md", "docs/test-strategy.md"],
-      "reviewTriggers": ["표준 변경 순서·module owner·test selection 변경", "현재 문서 impact mapping 변경"],
-      "verificationScope": "scripts/agent/verify.sh docs; 표의 코드·계약 진입점과 현재 workflow를 대조"
+      "sources": ["docs/agent-workflow.md", "docs/project-reading-guide.md", "docs/module-contracts.md", "docs/test-strategy.md"]
     },
     {
       "path": "docs/onboarding/verification-and-delivery.md",
-      "kind": "runbook",
+      "status": "live",
       "owner": "검증 선택, evidence, commit과 handoff 안내",
-      "authoritativeSources": ["docs/verification-matrix.md", "docs/test-strategy.md", "docs/deployment.md", "scripts/agent/verify.sh"],
-      "reviewTriggers": ["검증 선택·evidence·commit·handoff 절차 변경", "device·release·performance runbook ownership 변경"],
-      "verificationScope": "scripts/agent/verify.sh docs; command owner 링크와 미검증·local/remote 보고 경계를 대조"
+      "sources": ["docs/verification-matrix.md", "docs/test-strategy.md", "docs/deployment.md", "scripts/agent/verify.sh"]
     },
     {
       "path": "docs/agent-workflow.md",
-      "kind": "runbook",
+      "status": "live",
       "owner": "기능·수정 작업 순서",
-      "authoritativeSources": ["settings.gradle.kts", "docs/module-contracts.md", "docs/state-model.md", "scripts/agent/preflight.sh", "scripts/agent/verify.sh"],
-      "reviewTriggers": ["모듈 책임 또는 상태·캐시 작업 경로 변경", "작업 시작·검증·handoff 절차 변경", "station-list owner·command 모델·state test 선택 변경"],
-      "verificationScope": "scripts/agent/verify.sh docs; 링크된 계약·명령과 관련 테스트 경로를 대조"
+      "sources": ["settings.gradle.kts", "docs/module-contracts.md", "docs/state-model.md", "scripts/agent/preflight.sh", "scripts/agent/verify.sh"]
     },
     {
       "path": "docs/project-reading-guide.md",
-      "kind": "runbook",
+      "status": "live",
       "owner": "질문에서 코드와 계약으로 가는 표",
-      "authoritativeSources": ["settings.gradle.kts", "app/src/main/java/com/gasstation/navigation/GasStationNavHost.kt", "data/station/src/main/kotlin/com/gasstation/data/station/DefaultStationRepository.kt", "docs/state-model.md"],
-      "reviewTriggers": ["주요 feature owner 또는 코드 진입점 이동", "현재 계약 문서의 경로·소유 변경", "station-list collaborator 또는 focused test reading path 변경"],
-      "verificationScope": "scripts/agent/verify.sh docs; 표의 파일과 모듈 경로를 실제 저장소에서 확인"
+      "sources": ["settings.gradle.kts", "app/src/main/java/com/gasstation/navigation/GasStationNavHost.kt", "data/station/src/main/kotlin/com/gasstation/data/station/DefaultStationRepository.kt", "docs/state-model.md"]
     },
     {
       "path": "docs/architecture.md",
-      "kind": "contract",
+      "status": "live",
       "owner": "활성 모듈 그래프와 런타임 아키텍처",
-      "authoritativeSources": ["settings.gradle.kts", "app/build.gradle.kts", "app/src/main/java/com/gasstation/navigation/GasStationNavHost.kt", "feature/station-list/src/main/kotlin/com/gasstation/feature/stationlist", "data/station/src/main/kotlin/com/gasstation/data/station/LatestWatchIntentGate.kt"],
-      "reviewTriggers": ["Gradle include·모듈 의존·flavor 조립 변경", "앱 시작 또는 navigation 구조 변경", "station-list collaborator ownership 또는 watch mutation flow 변경"],
-      "verificationScope": "scripts/agent/verify.sh docs; module graph는 settings와 build files로 대조"
+      "sources": ["settings.gradle.kts", "app/build.gradle.kts", "app/src/main/java/com/gasstation/navigation/GasStationNavHost.kt", "feature/station-list/src/main/kotlin/com/gasstation/feature/stationlist", "data/station/src/main/kotlin/com/gasstation/data/station/LatestWatchIntentGate.kt"]
     },
     {
       "path": "docs/module-contracts.md",
-      "kind": "contract",
+      "status": "live",
       "owner": "모듈 책임과 금지 의존",
-      "authoritativeSources": ["settings.gradle.kts", "build-logic", "app/build.gradle.kts", "feature/station-list/src/main/kotlin/com/gasstation/feature/stationlist", "domain/station/src/main/kotlin/com/gasstation/domain/station/model/WatchMutationResult.kt", "data/station/src/main/kotlin/com/gasstation/data/station/LatestWatchIntentGate.kt"],
-      "reviewTriggers": ["모듈 추가·삭제·의존 방향 변경", "계층 책임 또는 구현 위치 변경", "Gradle graph가 그대로여도 station-list 또는 watch mutation 책임이 이동함"],
-      "verificationScope": "scripts/agent/verify.sh docs; verifyModuleBoundaries와 active include를 함께 확인"
+      "sources": ["settings.gradle.kts", "build-logic", "app/build.gradle.kts", "feature/station-list/src/main/kotlin/com/gasstation/feature/stationlist", "domain/station/src/main/kotlin/com/gasstation/domain/station/model/WatchMutationResult.kt", "data/station/src/main/kotlin/com/gasstation/data/station/LatestWatchIntentGate.kt"]
     },
     {
       "path": "docs/state-model.md",
-      "kind": "contract",
+      "status": "live",
       "owner": "화면 상태·액션·command/effect와 결정적 station-list 동시성 모델",
-      "authoritativeSources": ["feature/station-list/src/main/kotlin/com/gasstation/feature/stationlist", "feature/settings/src/main/kotlin/com/gasstation/feature/settings", "feature/watchlist/src/main/kotlin/com/gasstation/feature/watchlist", "docs/station-list-state-contract.json", "docs/station-list-state-contract-consumers.json", "data/station/src/main/kotlin/com/gasstation/data/station/LatestWatchIntentGate.kt", "domain/station/src/main/kotlin/com/gasstation/domain/station/model/WatchMutationResult.kt", "core/database/src/main/kotlin/com/gasstation/core/database/station/WatchedStationDao.kt"],
-      "reviewTriggers": ["UI state·action·effect 또는 navigation payload 변경", "권한·GPS·refresh·설정 상태 전이 변경", "station-list generation·observation·refresh·command·projection·watch result 또는 lifecycle 변경"],
-      "verificationScope": "scripts/agent/verify.sh docs; feature ViewModel·route 테스트와 상태 모델을 대조"
+      "sources": ["feature/station-list/src/main/kotlin/com/gasstation/feature/stationlist", "feature/settings/src/main/kotlin/com/gasstation/feature/settings", "feature/watchlist/src/main/kotlin/com/gasstation/feature/watchlist", "docs/station-list-state-contract.json", "docs/station-list-state-contract-consumers.json", "data/station/src/main/kotlin/com/gasstation/data/station/LatestWatchIntentGate.kt", "domain/station/src/main/kotlin/com/gasstation/domain/station/model/WatchMutationResult.kt", "core/database/src/main/kotlin/com/gasstation/core/database/station/WatchedStationDao.kt"]
     },
     {
       "path": "docs/offline-strategy.md",
-      "kind": "contract",
+      "status": "live",
       "owner": "station cache, stale, retry, fallback 정책",
-      "authoritativeSources": ["docs/station-data-policy.json", "docs/station-data-policy-consumers.json", "data/station/src/main/kotlin/com/gasstation/data/station/DefaultStationRepository.kt", "data/station/src/main/kotlin/com/gasstation/data/station/StationCachePolicy.kt", "data/station/src/main/kotlin/com/gasstation/data/station/StationFreshnessTicker.kt", "data/station/src/main/kotlin/com/gasstation/data/station/StationRetryPolicy.kt", "data/station/src/main/kotlin/com/gasstation/data/station/LatestRefreshGate.kt", "core/network/src/main/kotlin/com/gasstation/core/network/station/NetworkStationFailure.kt", "core/observability/src/main/kotlin/com/gasstation/core/observability/CrashReporter.kt", "core/database/src/main/kotlin/com/gasstation/core/database/station/StationBucketSnapshotObserver.kt", "core/database/src/main/kotlin/com/gasstation/core/database/GasStationDatabase.kt", "core/database/schemas/com.gasstation.core.database.GasStationDatabase"],
-      "reviewTriggers": ["캐시 키·TTL·stale·atomic snapshot 의미 변경", "transport failure·retry owner·latest refresh intent 변경", "observability failure isolation·Room schema·migration·watchlist fallback 변경"],
-      "verificationScope": "scripts/agent/verify.sh docs; data:station과 core:database 테스트를 대조"
+      "sources": ["docs/station-data-policy.json", "docs/station-data-policy-consumers.json", "data/station/src/main/kotlin/com/gasstation/data/station/DefaultStationRepository.kt", "data/station/src/main/kotlin/com/gasstation/data/station/StationCachePolicy.kt", "data/station/src/main/kotlin/com/gasstation/data/station/StationFreshnessTicker.kt", "data/station/src/main/kotlin/com/gasstation/data/station/StationRetryPolicy.kt", "data/station/src/main/kotlin/com/gasstation/data/station/LatestRefreshGate.kt", "core/network/src/main/kotlin/com/gasstation/core/network/station/NetworkStationFailure.kt", "core/observability/src/main/kotlin/com/gasstation/core/observability/CrashReporter.kt", "core/database/src/main/kotlin/com/gasstation/core/database/station/StationBucketSnapshotObserver.kt", "core/database/src/main/kotlin/com/gasstation/core/database/GasStationDatabase.kt", "core/database/schemas/com.gasstation.core.database.GasStationDatabase"]
     },
     {
       "path": "docs/test-strategy.md",
-      "kind": "contract",
+      "status": "live",
       "owner": "테스트 계층과 회귀 보호 전략",
-      "authoritativeSources": ["scripts/agent/verify.sh", ".github/workflows/android.yml", "build-logic", "feature/station-list/src/test/kotlin/com/gasstation/feature/stationlist", "feature/watchlist/src/test/kotlin/com/gasstation/feature/watchlist", "data/station/src/test/kotlin/com/gasstation/data/station", "core/database/src/test/kotlin/com/gasstation/core/database/station"],
-      "reviewTriggers": ["테스트 source set·screenshot·device·CI job 변경", "회귀 위험 분류 또는 test ownership 변경", "station-list owner-test split/name 또는 state-concurrency proof boundary 변경"],
-      "verificationScope": "scripts/agent/verify.sh docs; Gradle task와 CI job을 실제 workflow·build logic과 대조"
+      "sources": ["scripts/agent/verify.sh", ".github/workflows/android.yml", "build-logic", "feature/station-list/src/test/kotlin/com/gasstation/feature/stationlist", "feature/watchlist/src/test/kotlin/com/gasstation/feature/watchlist", "data/station/src/test/kotlin/com/gasstation/data/station", "core/database/src/test/kotlin/com/gasstation/core/database/station"]
     },
     {
       "path": "docs/verification-matrix.md",
-      "kind": "runbook",
+      "status": "live",
       "owner": "변경 유형에서 검증 명령을 선택하는 매트릭스",
-      "authoritativeSources": ["scripts/agent/verify.sh", "scripts/agent/test.sh", ".github/workflows/android.yml", "feature/station-list/src/test/kotlin/com/gasstation/feature/stationlist", "feature/watchlist/src/test/kotlin/com/gasstation/feature/watchlist", "data/station/src/test/kotlin/com/gasstation/data/station", "core/database/src/test/kotlin/com/gasstation/core/database/station"],
-      "reviewTriggers": ["verify scope·Gradle task·CI gate 변경", "새 feature·data·release 위험 경로 추가", "canonical station-list state-concurrency command 또는 proof boundary 변경"],
-      "verificationScope": "scripts/agent/verify.sh docs; 명시된 명령과 CI job이 실제로 존재하는지 확인"
+      "sources": ["scripts/agent/verify.sh", "scripts/agent/test.sh", ".github/workflows/android.yml", "feature/station-list/src/test/kotlin/com/gasstation/feature/stationlist", "feature/watchlist/src/test/kotlin/com/gasstation/feature/watchlist", "data/station/src/test/kotlin/com/gasstation/data/station", "core/database/src/test/kotlin/com/gasstation/core/database/station"]
     },
     {
       "path": "docs/security-trade-offs.md",
-      "kind": "contract",
+      "status": "live",
       "owner": "보안 선택과 바꿀 조건",
-      "authoritativeSources": ["app/build.gradle.kts", "core/network/src/main/kotlin/com/gasstation/core/network/di/NetworkRuntimeConfig.kt", "app/src/prod/kotlin"],
-      "reviewTriggers": ["secret 주입·network endpoint·cleartext 정책 변경", "proxy 도입 또는 배포 범위 변경"],
-      "verificationScope": "scripts/agent/verify.sh docs; app/network 설정과 현재 ADR을 대조"
+      "sources": ["app/build.gradle.kts", "core/network/src/main/kotlin/com/gasstation/core/network/di/NetworkRuntimeConfig.kt", "app/src/prod/kotlin"]
     },
     {
       "path": "docs/deployment.md",
-      "kind": "runbook",
+      "status": "live",
       "owner": "릴리스, tag, GitHub Release, APK",
-      "authoritativeSources": ["app/build.gradle.kts", ".github/workflows/android.yml", "docs/release-notes"],
-      "reviewTriggers": ["version·tag·release asset·서명·publish workflow 변경"],
-      "verificationScope": "scripts/agent/verify.sh docs; release workflow와 현재 release note 계약을 대조"
+      "sources": ["app/build.gradle.kts", ".github/workflows/android.yml", "docs/release-notes"]
     },
     {
       "path": "docs/performance.md",
-      "kind": "evidence",
+      "status": "live",
       "owner": "deterministic demo macrobenchmark와 성능 근거",
-      "authoritativeSources": ["benchmark/src/main/kotlin/com/gasstation/benchmark", "app/build.gradle.kts", "benchmark/build.gradle.kts"],
-      "reviewTriggers": ["benchmark journey·selector·build variant 변경", "새 물리 기기 측정 또는 성능 수치 갱신"],
-      "verificationScope": "scripts/agent/verify.sh docs; benchmark source·Gradle task·측정 artifact 경로를 대조"
+      "sources": ["benchmark/src/main/kotlin/com/gasstation/benchmark", "app/build.gradle.kts", "benchmark/build.gradle.kts"]
     },
     {
       "path": "docs/build-velocity.md",
-      "kind": "runbook",
+      "status": "live",
       "owner": "build-speed 결정과 CI 검증 범위",
-      "authoritativeSources": ["gradle.properties", ".github/workflows/android.yml", "scripts/agent/verify.sh"],
-      "reviewTriggers": ["Gradle parallel·cache·configuration-cache 설정 변경", "CI job 분리 또는 기본 검증 gate 변경"],
-      "verificationScope": "scripts/agent/verify.sh docs; gradle.properties와 workflow task 분리를 대조"
+      "sources": ["gradle.properties", ".github/workflows/android.yml", "scripts/agent/verify.sh"]
     },
     {
       "path": "docs/runbooks/README.md",
-      "kind": "runbook",
+      "status": "live",
       "owner": "검증 선택에서 device, build-input, release와 performance owner로 가는 운영 허브",
-      "authoritativeSources": ["docs/verification-matrix.md", "docs/runbooks/device-verification.md", "docs/runbooks/build-input-provenance.md", "docs/deployment.md", "docs/performance.md"],
-      "reviewTriggers": ["specialist runbook 추가·이동", "검증·device·build-input·release·performance command ownership 변경"],
-      "verificationScope": "scripts/agent/verify.sh docs; 다섯 canonical owner 링크와 2-link 도달성을 대조"
+      "sources": ["docs/verification-matrix.md", "docs/runbooks/device-verification.md", "docs/runbooks/build-input-provenance.md", "docs/deployment.md", "docs/performance.md"]
     },
     {
       "path": "core/database/AGENTS.md",
-      "kind": "contract",
+      "status": "live",
       "owner": "core:database schema·snapshot·migration 변경 운영 계약",
-      "authoritativeSources": ["core/database/build.gradle.kts", "core/database/src/main/kotlin/com/gasstation/core/database", "data/station/src/main/kotlin/com/gasstation/data/station/DefaultStationRepository.kt"],
-      "reviewTriggers": ["Room entity·DAO·schema version·migration 변경", "snapshot 교체·pruning·cache·watchlist fallback 변경"],
-      "verificationScope": "scripts/agent/verify.sh docs; :core:database:testDebugUnitTest, 필요 시 :data:station:testDebugUnitTest와 verifyModuleBoundaries를 선택"
+      "sources": ["core/database/build.gradle.kts", "core/database/src/main/kotlin/com/gasstation/core/database", "data/station/src/main/kotlin/com/gasstation/data/station/DefaultStationRepository.kt"]
     },
     {
       "path": "benchmark/AGENTS.md",
-      "kind": "contract",
+      "status": "live",
       "owner": "benchmark 증거·selector·physical-device 실행 운영 계약",
-      "authoritativeSources": ["benchmark/build.gradle.kts", "benchmark/src/main/kotlin/com/gasstation/benchmark", "docs/performance.md", "docs/verification-matrix.md"],
-      "reviewTriggers": ["macrobenchmark journey·selector·baseline profile 변경", "측정 device·build variant·성능 수치 또는 evidence artifact 변경"],
-      "verificationScope": "scripts/agent/verify.sh docs; benchmark assemble와 physical-device 명령·보고 경계는 performance 및 verification 문서와 대조"
+      "sources": ["benchmark/build.gradle.kts", "benchmark/src/main/kotlin/com/gasstation/benchmark", "docs/performance.md", "docs/verification-matrix.md"]
     },
     {
       "path": "docs/runbooks/device-verification.md",
-      "kind": "runbook",
+      "status": "live",
       "owner": "API 24/28/36 Android 기기 증거 운영과 판정",
-      "authoritativeSources": [".github/workflows/device-evidence.yml", "config/quality/device-evidence-policy.json", "config/quality/device-evidence-quarantine.json", "scripts/quality/device", "scripts/quality/device_evidence.py"],
-      "reviewTriggers": ["기기 lane·API·image·task·inventory 또는 timeout 변경", "receipt·artifact·failure transport·격리·승격 정책 변경", "hosted runtime 상태 또는 지원 호스트 경계 변경"],
-      "verificationScope": "scripts/agent/check-contracts.sh --ci; scripts/quality parser와 fake-tool tests; Android-test compile 및 exact Gradle task discovery; runtime PASS는 정규 wrapper attempt만 인정"
+      "sources": [".github/workflows/device-evidence.yml", "config/quality/device-evidence-policy.json", "config/quality/device-evidence-quarantine.json", "scripts/quality/device", "scripts/quality/device_evidence.py"]
     },
     {
       "path": "docs/runbooks/build-input-provenance.md",
-      "kind": "runbook",
+      "status": "live",
       "owner": "검토된 빌드 입력, 문서 bridge와 unsigned release 재현성",
-      "authoritativeSources": ["config/quality/build-inputs.json", "scripts/quality/verify_build_inputs.py", "scripts/quality/build_inputs", ".github/workflows/android.yml"],
-      "reviewTriggers": ["wrapper·action·JDK·SDK·Maven 입력 identity 변경", "governed entrypoint·receipt·문서 bridge 또는 release binding 변경", "dependency version 또는 재현성 증거 상태 변경"],
-      "verificationScope": "scripts/agent/check-contracts.sh --ci; build-input policy tests; configuration-cache proof; docs bridge closure; two-clean-tree unsigned prod APK equality"
+      "sources": ["config/quality/build-inputs.json", "scripts/quality/verify_build_inputs.py", "scripts/quality/build_inputs", ".github/workflows/android.yml"]
     },
     {
       "path": "docs/adr/README.md",
-      "kind": "history",
+      "status": "live",
       "owner": "ADR 탐색과 현재 decision truth 확인 경로",
-      "authoritativeSources": ["docs/documentation-catalog.json", "docs/security-trade-offs.md", "docs/architecture.md", "docs/adr"],
-      "reviewTriggers": ["ADR 추가·이동", "현재 decision owner 또는 live truth 경로 변경"],
-      "verificationScope": "scripts/agent/verify.sh docs; 대표 ADR와 현재 owner 링크를 대조"
+      "sources": ["docs/documentation-catalog.json", "docs/security-trade-offs.md", "docs/architecture.md", "docs/adr"]
     },
     {
       "path": "docs/history/README.md",
-      "kind": "history",
+      "status": "live",
       "owner": "repository 분석 이력 탐색과 현재 계약 분리",
-      "authoritativeSources": ["docs/history", "docs/architecture.md", "docs/module-contracts.md", "docs/verification-matrix.md"],
-      "reviewTriggers": ["분석 report 위치·분류 변경", "current truth 안내 경로 변경"],
-      "verificationScope": "scripts/agent/verify.sh docs; 대표 report와 live owner 링크를 대조"
+      "sources": ["docs/history", "docs/architecture.md", "docs/module-contracts.md", "docs/verification-matrix.md"]
     },
     {
       "path": "docs/improvements/README.md",
-      "kind": "history",
+      "status": "live",
       "owner": "개선 spec·implementation 이력 탐색과 현재 계약 분리",
-      "authoritativeSources": ["docs/improvements", "docs/architecture.md", "docs/module-contracts.md", "docs/agent-workflow.md"],
-      "reviewTriggers": ["개선 이력 위치·분류 변경", "재개 workflow 또는 current truth 안내 변경"],
-      "verificationScope": "scripts/agent/verify.sh docs; 대표 개선 문서와 live owner 링크를 대조"
+      "sources": ["docs/improvements", "docs/architecture.md", "docs/module-contracts.md", "docs/agent-workflow.md"]
     },
     {
       "path": "docs/compose-metrics/README.md",
-      "kind": "history",
+      "status": "live",
       "owner": "Compose compiler metrics snapshot 탐색과 성능 근거 분리",
-      "authoritativeSources": ["docs/compose-metrics", "docs/performance.md", "docs/test-strategy.md", "core/designsystem/src/main/kotlin/com/gasstation/core/designsystem"],
-      "reviewTriggers": ["Compose metrics snapshot 위치·수집 범위 변경", "UI 성능 evidence owner 변경"],
-      "verificationScope": "scripts/agent/verify.sh docs; 대표 snapshot과 현재 UI·performance owner 링크를 대조"
+      "sources": ["docs/compose-metrics", "docs/performance.md", "docs/test-strategy.md", "core/designsystem/src/main/kotlin/com/gasstation/core/designsystem"]
     },
     {
       "path": "docs/release-notes/README.md",
-      "kind": "history",
+      "status": "live",
       "owner": "버전별 release note 이력 탐색과 현재 release truth 분리",
-      "authoritativeSources": ["docs/release-notes", "CHANGELOG.md", "app/build.gradle.kts", "docs/deployment.md"],
-      "reviewTriggers": ["release note 위치·명명 또는 발행 절차 변경", "현재 버전·release owner 변경"],
-      "verificationScope": "scripts/agent/verify.sh docs; 대표 note와 changelog·version·deployment owner 링크를 대조"
+      "sources": ["docs/release-notes", "CHANGELOG.md", "app/build.gradle.kts", "docs/deployment.md"]
     },
     {
       "path": "docs/adr/2026-05-18-backend-proxy-escalation.md",
-      "kind": "decision",
+      "status": "live",
       "owner": "Opinet backend proxy 승격 결정",
-      "authoritativeSources": ["core/network/src/main/kotlin/com/gasstation/core/network/di/NetworkRuntimeConfig.kt", "core/network/src/main/kotlin/com/gasstation/core/network/station/ProxyStationFetcher.kt", "app/build.gradle.kts"],
-      "reviewTriggers": ["Opinet endpoint mode·API key 주입·proxy 배포 상태 변경", "공개 배포 또는 server-side 정책 도입"],
-      "verificationScope": "scripts/agent/verify.sh docs; network boundary와 security-trade-offs 계약을 대조"
+      "sources": ["core/network/src/main/kotlin/com/gasstation/core/network/di/NetworkRuntimeConfig.kt", "core/network/src/main/kotlin/com/gasstation/core/network/station/ProxyStationFetcher.kt", "app/build.gradle.kts"]
+    },
+    {
+      "path": "docs/compose-metrics/",
+      "status": "history",
+      "owner": "Compose 측정 당시 기록"
+    },
+    {
+      "path": "docs/history/",
+      "status": "history",
+      "owner": "지난 분석 기록"
+    },
+    {
+      "path": "docs/improvements/",
+      "status": "history",
+      "owner": "개선 작업별 계획과 결과"
+    },
+    {
+      "path": "docs/release-notes/",
+      "status": "history",
+      "owner": "버전별 릴리스 노트"
+    },
+    {
+      "path": "docs/design-assets/app-icon/",
+      "status": "history",
+      "owner": "앱 아이콘 제작과 검토 기록"
+    },
+    {
+      "path": ".github/",
+      "status": "excluded",
+      "owner": "GitHub 이슈와 PR 양식"
     }
   ]
 }
