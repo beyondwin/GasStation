@@ -913,6 +913,7 @@ JAVA_HOME=/jdk ./gradlew detekt # trailing words
     def test_gradle_check_reads_blocks_without_an_owner_and_inline_commands(self) -> None:
         text = "```bash\n./gradlew :app:installGhost\n```\nRun `./gradlew spotlessGhost` with `./gradlew`.\n```text\n./gradlew notACommand\n```\n"
         self.assertEqual({":app:installGhost", "spotlessGhost"}, VALIDATOR.canonical_gradle_tasks({"docs/a.md": text}))
+        self.assertEqual(set(), VALIDATOR.canonical_gradle_tasks({"CHANGELOG.md": text}))
 
     def test_gradle_check_accepts_tasks_without_descriptions(self) -> None:
         validator = load_validator()

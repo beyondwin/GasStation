@@ -1497,7 +1497,9 @@ def gradle_tasks_in_command(line: str) -> set[str]:
 def canonical_gradle_tasks(texts: dict[str, str]) -> set[str]:
     """Collect the tasks of every shell block and inline ./gradlew command in the live documents."""
     tasks: set[str] = set()
-    for text in texts.values():
+    for path, text in texts.items():
+        if path == "CHANGELOG.md":  # Past releases name the tasks of their own time.
+            continue
         blocks = re.findall(r"(?ms)^ *```(?:bash|sh|shell)\s*\n(.*?)^ *```\s*$", text)
         for command in [*blocks, *re.findall(r"`(\./gradlew [^`\n]+)`", text)]:
             for line in command.replace("\\\n", " ").splitlines():

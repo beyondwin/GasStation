@@ -38,6 +38,7 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.gasstation.core.designsystem.ColorSupportError
 import com.gasstation.core.designsystem.ColorSupportInfo
 import com.gasstation.core.designsystem.ColorSupportInfoOnDark
@@ -108,6 +109,30 @@ class DriveComponentTest {
         composeRule.onNodeWithTag("station").assertTextEquals("12,350", "원/L", "역삼주유소").performClick()
         assertTrue(opened)
         listOf("1,690", "12,350", "1,649").forEach(::assertSingleLineFits)
+    }
+
+    @Test
+    fun `distance stays on one line and grows only above 375dp`() {
+        val expected = mapOf(375 to 14.sp, 376 to 15.sp)
+        composeRule.setContent {
+            val window = LocalWindowInfo.current
+            GasStationTheme {
+                Column {
+                    expected.keys.forEach { width ->
+                        val resized = object : WindowInfo by window {
+                            override val containerDpSize = DpSize(width.dp, 800.dp)
+                        }
+                        CompositionLocalProvider(LocalWindowInfo provides resized) { DriveDistance("$width.0km") }
+                    }
+                }
+            }
+        }
+        expected.forEach { (width, size) ->
+            assertSingleLineFits("$width.0km")
+            val results = mutableListOf<TextLayoutResult>()
+            composeRule.onNodeWithText("$width.0km").performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(results) }
+            assertEquals(size, results.single().layoutInput.style.fontSize)
+        }
     }
 
     @Test
