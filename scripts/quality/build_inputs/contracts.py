@@ -23,7 +23,6 @@ TOP_LEVEL_KEYS = {
     "android",
     "codecovCli",
     "configurationCacheChecks",
-    "docsValidation",
     "evidence",
     "evidenceGradleEntrypoints",
     "evidenceSessionCommands",
@@ -705,36 +704,6 @@ def load_policy(path: Path, *, root: Path) -> dict[str, Any]:
     for field in ("aggregateReceiptPath", "localHostReceiptPath"):
         _require_relative_path(host[field], f"localEvidenceHost.{field}")
 
-    docs = _require_keys(
-        policy["docsValidation"],
-        {
-            "aggregateAlgorithm",
-            "argv",
-            "bridgePath",
-            "bridgeSha256",
-            "excludedRoots",
-            "facadeCallable",
-            "facadePath",
-            "forbiddenRepositoryImportRoots",
-            "loadedModuleRoots",
-            "parentEdges",
-            "receiptPath",
-            "receiptSchemaVersion",
-            "sourceRoots",
-        },
-        "docsValidation",
-    )
-    bridge = _require_relative_path(docs["bridgePath"], "docsValidation.bridgePath")
-    _require_sha256(docs["bridgeSha256"], "docsValidation.bridgeSha256")
-    if sha256_file(root / bridge) != docs["bridgeSha256"]:
-        raise BuildInputError("stable docs bridge hash mismatch")
-    if docs["argv"] != ["python3", bridge, "--check-gradle-tasks"]:
-        raise BuildInputError("stable docs bridge argv drift")
-    if docs["facadePath"] != "scripts/docs/validate.py" or docs["facadeCallable"] != "validate_repository(root: pathlib.Path, *, discovered_gradle_tasks: frozenset[str] | None) -> list[str]":
-        raise BuildInputError("documentation facade seam drift")
-    if docs["sourceRoots"] != ["scripts/docs/extensions"] or docs["loadedModuleRoots"] != ["scripts/docs"]:
-        raise BuildInputError("documentation dynamic source closure roots drift")
-
     reproducible = _require_keys(
         policy["reproducibleArtifact"],
         {
@@ -1010,7 +979,7 @@ def load_policy(path: Path, *, root: Path) -> dict[str, Any]:
         ["scripts/agent/verify-room-schemas.sh"],
         ["scripts/agent/verify.sh", "auto"],
         ["scripts/agent/verify.sh", "docs"],
-        ["python3", "scripts/quality/build_inputs/docs_gradle_validation_bridge.py", "--check-gradle-tasks"],
+        ["python3", "scripts/docs/validate.py", "--check-gradle-tasks"],
     ]
     if commands != sorted(expected_commands):
         raise BuildInputError("evidenceSessionCommands must contain the exact four governed commands")

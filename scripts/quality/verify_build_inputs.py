@@ -53,7 +53,6 @@ from scripts.quality.build_inputs.workflow import (  # noqa: E402
     verify_repository_workflows,
 )
 from scripts.quality.build_inputs.generate_policy import (  # noqa: E402
-    docs_parent_edges,
     evidence_entrypoints,
 )
 
@@ -141,9 +140,6 @@ def verify_repository(policy: Mapping[str, Any]) -> dict[str, Any]:
             raise BuildInputError(
                 f"entrypoint inventory source signature missing: {row['id']} ({signature})",
             )
-    docs = policy.get("docsValidation")
-    if not isinstance(docs, dict) or docs.get("parentEdges") != docs_parent_edges():
-        raise BuildInputError("docs bridge parent inventory mismatch")
     dynamic = scan_dynamic_dependency_selectors(ROOT)
     if dynamic:
         raise BuildInputError(dynamic[0])
@@ -184,10 +180,10 @@ def _validate_closed_argv(argv: list[str], *, context: str) -> list[str]:
     if first == "python3":
         if argv != [
             "python3",
-            "scripts/quality/build_inputs/docs_gradle_validation_bridge.py",
+            "scripts/docs/validate.py",
             "--check-gradle-tasks",
         ]:
-            raise BuildInputError(f"{context} Python entrypoint is not the stable docs bridge")
+            raise BuildInputError(f"{context} Python entrypoint is not the documentation validator")
         return argv
     if first.startswith(("scripts/agent/", "scripts/quality/")):
         path = ROOT / first

@@ -587,7 +587,7 @@ class StateConcurrencyContractDocsTest(unittest.TestCase):
         self.assertEqual([], claim_issues(valid))
 
     def test_real_cataloged_repository_has_no_state_contract_issue(self) -> None:
-        self.assertEqual([], validator.validate(ROOT))
+        self.assertEqual([], validator.validate_repository(ROOT, discovered_gradle_tasks=None))
 
     @staticmethod
     def live_texts(entries: list[dict[str, object]]) -> dict[str, str]:

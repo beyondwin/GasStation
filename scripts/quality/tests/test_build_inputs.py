@@ -33,10 +33,6 @@ from scripts.quality.build_inputs.downloader import (
     download_verified_github_release_asset,
     validate_github_release_asset_redirect,
 )
-from scripts.quality.build_inputs.docs_gradle_validation_bridge import (
-    BridgeError,
-    _guarded_docs_runtime,
-)
 from scripts.quality.build_inputs.generate_policy import policy as generated_policy
 from scripts.quality.build_inputs.receipts import (
     canonical_receipt,
@@ -56,7 +52,6 @@ from scripts.quality.verify_build_inputs import (
     _run_closed_command,
     verify_repository,
 )
-from scripts.agent.check_contracts import check_documentation_contracts
 
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -160,7 +155,7 @@ class CanonicalPolicyTest(unittest.TestCase):
             [
                 [
                     "python3",
-                    "scripts/quality/build_inputs/docs_gradle_validation_bridge.py",
+                    "scripts/docs/validate.py",
                     "--check-gradle-tasks",
                 ],
                 ["scripts/agent/verify-room-schemas.sh"],
@@ -204,10 +199,6 @@ class CanonicalPolicyTest(unittest.TestCase):
     def test_policy_forbids_static_hashes_for_docs_facade_and_extensions(self) -> None:
         policy = load_policy(POLICY, root=ROOT)
         paths = {row["path"] for row in policy["staticSourceHashes"]}
-        self.assertIn(
-            "scripts/quality/build_inputs/docs_gradle_validation_bridge.py",
-            paths,
-        )
         self.assertNotIn("scripts/docs/validate.py", paths)
         self.assertFalse(any(path.startswith("scripts/docs/extensions/") for path in paths))
 
@@ -1197,51 +1188,6 @@ class WorkflowContractTest(unittest.TestCase):
             with self.subTest(path=row["path"]):
                 data = (ROOT / row["path"]).read_bytes()
                 self.assertEqual(row["sha256"], hashlib.sha256(data).hexdigest())
-
-
-class DocumentationImportBoundaryTest(unittest.TestCase):
-    def test_docs_runtime_rejects_preloaded_repository_module_outside_docs(self) -> None:
-        with self.assertRaisesRegex(BridgeError, "non-docs module"):
-            with _guarded_docs_runtime():
-                from scripts.quality import build_inputs as _forbidden  # noqa: F401
-
-    def test_docs_runtime_path_construction_does_not_recurse_through_import_hook(self) -> None:
-        with _guarded_docs_runtime():
-            Path(".").resolve()
-
-    def test_governed_contract_checker_routes_docs_through_stable_bridge(self) -> None:
-        with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
-            (root / "docs").mkdir()
-            (root / "docs/documentation-catalog.json").write_text("{}\n", encoding="utf-8")
-            (root / "config/quality").mkdir(parents=True)
-            (root / "config/quality/build-inputs.json").write_text("{}\n", encoding="utf-8")
-            facade = root / "scripts/docs/validate.py"
-            facade.parent.mkdir(parents=True)
-            facade.write_text(
-                "from pathlib import Path\nPath('direct-facade-ran').write_text('bad')\n",
-                encoding="utf-8",
-            )
-            bridge = root / "scripts/quality/build_inputs/docs_gradle_validation_bridge.py"
-            bridge.parent.mkdir(parents=True)
-            bridge.write_text(
-                "from pathlib import Path\nPath('stable-bridge-ran').write_text('ok')\n",
-                encoding="utf-8",
-            )
-
-            previous = Path.cwd()
-            os.chdir(root)
-            try:
-                with mock.patch.dict(
-                    os.environ,
-                    {"GASSTATION_BUILD_INPUT_EVIDENCE": "sealed-v1"},
-                    clear=False,
-                ):
-                    self.assertEqual([], check_documentation_contracts(root))
-            finally:
-                os.chdir(previous)
-            self.assertTrue((root / "stable-bridge-ran").is_file())
-            self.assertFalse((root / "direct-facade-ran").exists())
 
 
 class ReceiptAndReproducibilityTest(unittest.TestCase):

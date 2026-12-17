@@ -304,15 +304,10 @@ def check_documentation_contracts(root: Path) -> list[str]:
     catalog = root / "docs" / "documentation-catalog.json"
     if not catalog.is_file():
         return [issue("docs/documentation-catalog.json", 1, "documentation catalog missing")]
-    governed = os.environ.get("GASSTATION_BUILD_INPUT_EVIDENCE") == "sealed-v1"
-    bridge = root / "scripts/quality/build_inputs/docs_gradle_validation_bridge.py"
     validator = Path(__file__).resolve().parents[1] / "docs" / "validate.py"
-    if governed and bridge.is_file():
-        command = [sys.executable, str(bridge), "--check-gradle-tasks"]
-    else:
-        if not validator.is_file():
-            return [issue("scripts/docs/validate.py", 1, "documentation validator missing")]
-        command = [sys.executable, str(validator), "--root", str(root)]
+    if not validator.is_file():
+        return [issue("scripts/docs/validate.py", 1, "documentation validator missing")]
+    command = [sys.executable, str(validator), "--root", str(root)]
     result = subprocess.run(
         command,
         cwd=root,

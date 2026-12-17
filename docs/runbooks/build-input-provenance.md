@@ -68,7 +68,7 @@ Google XML의 SHA-1 값은 출처 기록에만 남긴다. 목록이나 본문이
 
 정책에서 허용한 검증 세션의 명령은 다음 네 개다. 인수를 덧붙이거나 다른 명령을 추가하지 않는다.
 
-1. `python3 scripts/quality/build_inputs/docs_gradle_validation_bridge.py --check-gradle-tasks`
+1. `python3 scripts/docs/validate.py --check-gradle-tasks`
 2. `scripts/agent/verify-room-schemas.sh`
 3. `scripts/agent/verify.sh auto`
 4. `scripts/agent/verify.sh docs`
@@ -104,13 +104,9 @@ Gradle 규칙 테스트는 `maxParallelForks=5`로 총 90건을 실행한다. �
 
 `build/reports/build-inputs/local-linux-host.json`과 `local-linux-evidence-package.json`은 이 로컬 에뮬레이션 환경에서 얻은 결과다. GitHub와 기기 검사는 별도로 실행하기 전까지 `NOT RUN`이다.
 
-## 문서 Gradle bridge
+## 문서의 Gradle 작업 대조
 
-문서 검증에서 Gradle은 `scripts/quality/build_inputs/docs_gradle_validation_bridge.py`만 실행한다. 이 스크립트는 `scripts/docs/validate.py`의 `validate_repository(root: pathlib.Path, *, discovered_gradle_tasks: frozenset[str] | None) -> list[str]`를 호출한다. 검증기를 직접 실행하면 로컬 진단 결과만 남는다.
-
-스크립트는 `scripts/docs/extensions/`를 저장소 상대 경로순으로 한 번씩 읽고 실제 실행한 `scripts/docs/**/*.py`를 기록한다. 테스트·캐시·바이트코드는 제외한다. `scripts/quality/**` 등 문서 폴더 밖의 저장소 Python 코드는 가져올 수 없다.
-
-일반 실행과 전용 스크립트가 읽는 소스와 확장 목록은 같아야 한다. 문서 검증 로직은 기존 검증기와 문서 전용 확장·도우미에서 수정한다. 연결 스크립트, 검증기 경로와 함수 형식, 허용 경로 또는 고정 해시를 바꾸려면 빌드 입력 정책부터 검토한다.
+`python3 scripts/docs/validate.py --check-gradle-tasks`는 `./gradlew tasks --all`의 결과와 문서의 명령을 대조한다. 루트 작업 목록에 나오지 않는 `build-logic/convention`은 따로 조회한다. 존재하지 않는 작업이 문서에 있거나 작업 목록을 읽지 못하면 실패한다. 검증 세션에서는 `scripts/quality/build_inputs/run_gradle.sh`로 실행해 고정한 JDK를 사용한다.
 
 ## Unsigned prod release 재현성과 release binding
 

@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import importlib.util
 import json
+import os
 import re
 import shlex
 import subprocess
@@ -18,6 +19,9 @@ from urllib.parse import unquote, urlsplit
 
 CATALOG_PATH = "docs/documentation-catalog.json"
 HUB_PATH = "docs/README.md"
+GRADLE_TASK_LINE = re.compile(r"^(:?[A-Za-z][\w-]*(?::[A-Za-z][\w-]*)*)(?: - .*)?$", re.MULTILINE)
+# `tasks --all` on the root build leaves out included builds.
+INCLUDED_BUILD_PROJECTS = (":build-logic:convention",)
 STATION_DATA_POLICY_PATH = "docs/station-data-policy.json"
 STATION_DATA_POLICY_CONSUMERS_PATH = "docs/station-data-policy-consumers.json"
 STATION_DATA_POLICY_OWNER = "docs/offline-strategy.md"
@@ -1509,6 +1513,31 @@ def canonical_gradle_tasks(texts: dict[str, str]) -> set[str]:
     return tasks
 
 
+def parse_gradle_tasks(output: str, project: str = "") -> frozenset[str]:
+    """Read the task paths printed by `gradle tasks --all`."""
+    names = GRADLE_TASK_LINE.findall(output)
+    return frozenset(f"{project}:{name.lstrip(':')}" if project else name for name in names)
+
+
+def discover_gradle_tasks(root: Path) -> frozenset[str]:
+    """Ask Gradle which tasks exist. Evidence sessions must use the governed launcher."""
+    sealed = os.environ.get("GASSTATION_BUILD_INPUT_EVIDENCE") == "sealed-v1"
+    launcher = "scripts/quality/build_inputs/run_gradle.sh" if sealed else "./gradlew"
+    discovered: set[str] = set()
+    for project in ("", *INCLUDED_BUILD_PROJECTS):
+        command = [launcher, f"{project}:tasks" if project else "tasks", "--all"]
+        command += ["--no-configuration-cache", "--warning-mode", "fail"]
+        result = subprocess.run(command, cwd=root, text=True, capture_output=True, timeout=600)
+        if result.returncode:
+            detail = (result.stderr or result.stdout).strip()[-2000:]
+            raise RuntimeError(f"Gradle task discovery failed: {' '.join(command)}\n{detail}")
+        tasks = parse_gradle_tasks(result.stdout, project)
+        if not tasks:
+            raise RuntimeError(f"Gradle listed no tasks: {' '.join(command)}")
+        discovered |= tasks
+    return frozenset(discovered)
+
+
 def check_gradle_tasks(
     root: Path,
     texts: dict[str, str],
@@ -1517,10 +1546,12 @@ def check_gradle_tasks(
     expected = canonical_gradle_tasks(texts)
     if not expected:
         return []
+    paths = {task.lstrip(":") for task in discovered_gradle_tasks}
+    names = {path.rsplit(":", 1)[-1] for path in paths}
     return [
         location(CATALOG_PATH, 1, f"missing Gradle task: {task}")
         for task in sorted(expected)
-        if task not in discovered_gradle_tasks and task.lstrip(":") not in discovered_gradle_tasks
+        if (task.lstrip(":") not in paths if ":" in task else task not in names)
     ]
 
 
@@ -1606,18 +1637,6 @@ def validate_repository(
     return sorted(set(issues))
 
 
-def validate(root: Path, include_gradle_tasks: bool = False) -> list[str]:
-    if include_gradle_tasks:
-        return [
-            location(
-                "scripts/docs/validate.py",
-                1,
-                "direct Gradle task discovery is forbidden; use the governed docs bridge",
-            ),
-        ]
-    return validate_repository(root, discovered_gradle_tasks=None)
-
-
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path)
@@ -1627,15 +1646,14 @@ def main() -> int:
         root = args.root.resolve()
     else:
         root = Path(subprocess.check_output(["git", "rev-parse", "--show-toplevel"], text=True).strip()).resolve()
+    discovered = None
     if args.check_gradle_tasks:
-        print(
-            "ERROR: direct Gradle task discovery is forbidden; use "
-            "python3 scripts/quality/build_inputs/docs_gradle_validation_bridge.py "
-            "--check-gradle-tasks",
-            file=sys.stderr,
-        )
-        return 2
-    issues = validate_repository(root, discovered_gradle_tasks=None)
+        try:
+            discovered = discover_gradle_tasks(root)
+        except (OSError, RuntimeError, subprocess.TimeoutExpired) as error:
+            print(f"ERROR: {error}", file=sys.stderr)
+            return 1
+    issues = validate_repository(root, discovered_gradle_tasks=discovered)
     if issues:
         for item in issues:
             print(f"ERROR: {item}", file=sys.stderr)

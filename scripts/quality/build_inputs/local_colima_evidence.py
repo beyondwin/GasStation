@@ -1440,7 +1440,7 @@ def _run_evidence(
     command("configuration-cache", f"{cli} configuration-cache --policy {policy}")
 
     evidence_commands = (
-        "python3 scripts/quality/build_inputs/docs_gradle_validation_bridge.py --check-gradle-tasks",
+        "python3 scripts/docs/validate.py --check-gradle-tasks",
         "scripts/agent/verify-room-schemas.sh",
         "scripts/agent/verify.sh auto",
         "scripts/agent/verify.sh docs",

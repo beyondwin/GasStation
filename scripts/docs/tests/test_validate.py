@@ -839,17 +839,43 @@ class ValidatorTest(unittest.TestCase):
         self.repo.write(
             "gradlew",
             "#!/usr/bin/env bash\n"
-            "printf 'call\\n' >> gradle-calls.txt\n"
-            "printf '%s\\n' ':app:test - Runs tests'\n",
+            "case $1 in\n"
+            "  tasks) printf '%s\\n' 'Verification tasks' 'app:test - Runs tests' ;;\n"
+            "  *) printf '%s\\n' 'test - Runs convention tests' ;;\n"
+            "esac\n",
         )
         (self.repo.root / "gradlew").chmod(0o755)
         result = self.run_validator("--check-gradle-tasks")
-        self.assertEqual(2, result.returncode, result.stderr)
-        self.assertIn(
-            "use python3 scripts/quality/build_inputs/docs_gradle_validation_bridge.py",
-            result.stderr,
+        self.assertEqual(0, result.returncode, result.stderr)
+
+        self.repo.append(
+            "docs/verification-matrix.md",
+            "<!-- command-owner: verification.slow -->\n"
+            "```bash\n./gradlew :app:gone :build-logic:convention:test\n```\n",
         )
-        self.assertFalse((self.repo.root / "gradle-calls.txt").exists())
+        result = self.run_validator("--check-gradle-tasks")
+        self.assertEqual(1, result.returncode, result.stderr)
+        self.assertIn("missing Gradle task: :app:gone", result.stderr)
+        self.assertNotIn(":build-logic:convention:test", result.stderr)
+
+    def test_gradle_discovery_failure_fails_validation(self) -> None:
+        for script, message in (("exit 1", "discovery failed"), ("echo '> none'", "listed no tasks")):
+            with self.subTest(script=script):
+                self.repo.write("gradlew", f"#!/usr/bin/env bash\n{script}\n")
+                (self.repo.root / "gradlew").chmod(0o755)
+                result = self.run_validator("--check-gradle-tasks")
+                self.assertEqual(1, result.returncode, result.stderr)
+                self.assertIn(message, result.stderr)
+
+    def test_sealed_discovery_uses_the_governed_launcher(self) -> None:
+        launcher = "scripts/quality/build_inputs/run_gradle.sh"
+        self.repo.write(launcher, "#!/usr/bin/env bash\necho 'app:test - Runs tests'\n")
+        (self.repo.root / launcher).chmod(0o755)
+        self.repo.write("gradlew", "#!/usr/bin/env bash\nexit 1\n")
+        (self.repo.root / "gradlew").chmod(0o755)
+        with mock.patch.dict(os.environ, {"GASSTATION_BUILD_INPUT_EVIDENCE": "sealed-v1"}):
+            result = self.run_validator("--check-gradle-tasks")
+        self.assertEqual(0, result.returncode, result.stderr)
 
     def test_default_validation_never_invokes_gradle(self) -> None:
         self.repo.write(
@@ -903,17 +929,6 @@ class ValidatorTest(unittest.TestCase):
                 ),
             ),
         )
-
-    def test_owned_block_without_gradle_tasks_does_not_invoke_gradle(self) -> None:
-        self.repo.append(
-            "docs/verification-matrix.md",
-            "<!-- command-owner: verification.none -->\n```bash\n./gradlew --version\n```\n",
-        )
-        self.repo.write("gradlew", "#!/usr/bin/env bash\nprintf called > gradle-calls.txt\n")
-        (self.repo.root / "gradlew").chmod(0o755)
-        result = self.run_validator("--check-gradle-tasks")
-        self.assertEqual(2, result.returncode, result.stderr)
-        self.assertFalse((self.repo.root / "gradle-calls.txt").exists())
 
     def test_supplied_gradle_discovery_reports_missing_owned_task(self) -> None:
         validator = load_validator()

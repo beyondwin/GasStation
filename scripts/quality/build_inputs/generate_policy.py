@@ -47,7 +47,6 @@ STATIC_SOURCES = (
     "scripts/quality/build_inputs/android_repository.py",
     "scripts/quality/build_inputs/archive.py",
     "scripts/quality/build_inputs/contracts.py",
-    "scripts/quality/build_inputs/docs_gradle_validation_bridge.py",
     "scripts/quality/build_inputs/downloader.py",
     "scripts/quality/build_inputs/generate_policy.py",
     "scripts/quality/build_inputs/local_colima_evidence.py",
@@ -310,7 +309,6 @@ def evidence_entrypoints() -> list[dict[str, object]]:
     adversarial = "build-logic/convention/src/test/kotlin/GradlePluginTestHarnessTest.kt"
     rows = [
         entrypoint("android/agent-contracts/contracts", android, "direct", ["scripts/agent/check-contracts.sh", "--ci"], "job-fresh"),
-        entrypoint("agent/check-contracts/docs-bridge", "scripts/agent/check_contracts.py", "nested", ["python3", "scripts/quality/build_inputs/docs_gradle_validation_bridge.py", "--check-gradle-tasks"], "job-fresh"),
         entrypoint("android/static-analysis/quality", android, "direct", ["scripts/quality/build_inputs/run_gradle.sh", "spotlessCheck", ":app:lintDemoDebug", ":app:lintProdDebug", "lint", ":core:model:checkKotlinAbi", ":core:observability:checkKotlinAbi", ":domain:location:checkKotlinAbi", ":domain:settings:checkKotlinAbi", ":domain:station:checkKotlinAbi", "verifyPublicApiBoundaries", "verifyModuleBoundaries", "productionDependencyInventory", "verifyNoDeprecatedComposeTestApis", "verifyCiRobolectricRuntime", "-Pgasstation.lintTestSources=false", "--warning-mode", "fail", "--continue"], "job-fresh"),
         entrypoint("android/static-analysis/convention-testkit", android, "direct", ["scripts/quality/build_inputs/run_gradle.sh", ":build-logic:convention:test", "--no-configuration-cache", "--warning-mode", "fail"], "job-fresh"),
         entrypoint("android/lint-tests/test-sources", android, "direct", ["scripts/quality/build_inputs/run_gradle.sh", ":app:lintDemoDebug", ":app:lintProdDebug", "lint", "-Pgasstation.lintTestSources=true", "--warning-mode", "fail", "--continue"], "job-fresh"),
@@ -341,18 +339,6 @@ def evidence_entrypoints() -> list[dict[str, object]]:
         testkit_entrypoint("testkit/adversarial", adversarial, ["GradleRunner.withArguments", "help", "--max-workers=2"], "testkit-adversarial-fresh"),
     ]
     return sorted(rows, key=lambda row: row["id"])
-
-
-def docs_parent_edges() -> list[str]:
-    """Return every governed parent chain that may reach the stable docs bridge."""
-
-    return [
-        ".github/workflows/android.yml agent-contracts -> check_contracts -> bridge",
-        "scripts/agent/check_contracts.py -> bridge",
-        "scripts/agent/verify.sh auto -> check_contracts -> bridge",
-        "scripts/agent/verify.sh docs -> check_contracts -> bridge",
-        "verify_build_inputs.py evidence-session -> bridge",
-    ]
 
 
 def policy() -> dict[str, object]:
@@ -423,21 +409,6 @@ def policy() -> dict[str, object]:
             ["./gradlew", "verifyModuleBoundaries", "verifyPublicApiBoundaries"],
             ["./gradlew", ":app:assembleProdRelease"],
         ],
-        "docsValidation": {
-            "aggregateAlgorithm": "sha256(canonical-json(manifest)+LF)",
-            "argv": ["python3", "scripts/quality/build_inputs/docs_gradle_validation_bridge.py", "--check-gradle-tasks"],
-            "bridgeSha256": sha256_file(ROOT / "scripts/quality/build_inputs/docs_gradle_validation_bridge.py"),
-            "bridgePath": "scripts/quality/build_inputs/docs_gradle_validation_bridge.py",
-            "excludedRoots": ["scripts/docs/__pycache__", "scripts/docs/tests"],
-            "facadeCallable": "validate_repository(root: pathlib.Path, *, discovered_gradle_tasks: frozenset[str] | None) -> list[str]",
-            "facadePath": "scripts/docs/validate.py",
-            "forbiddenRepositoryImportRoots": ["scripts/agent", "scripts/quality"],
-            "loadedModuleRoots": ["scripts/docs"],
-            "parentEdges": docs_parent_edges(),
-            "receiptPath": "build/reports/build-inputs/docs-gradle-validation.json",
-            "receiptSchemaVersion": 1,
-            "sourceRoots": ["scripts/docs/extensions"],
-        },
         "evidence": {
             "artifactName": "build-input-evidence-{sourceSha}-{runAttempt}",
             "fieldAllowlist": ["android", "attempt", "evidenceFiles", "gradle", "jdks", "policySha256", "runner", "schemaVersion", "sourceCommit", "wrapper"],
@@ -452,7 +423,7 @@ def policy() -> dict[str, object]:
             ["scripts/agent/verify-room-schemas.sh"],
             ["scripts/agent/verify.sh", "auto"],
             ["scripts/agent/verify.sh", "docs"],
-            ["python3", "scripts/quality/build_inputs/docs_gradle_validation_bridge.py", "--check-gradle-tasks"],
+            ["python3", "scripts/docs/validate.py", "--check-gradle-tasks"],
         ]),
         "gradleWrapper": {
             "distributionSha256": "9c0f7faeeb306cb14e4279a3e084ca6b596894089a0638e68a07c945a32c9e14",
