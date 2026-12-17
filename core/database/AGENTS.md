@@ -5,7 +5,7 @@
 ## Schema
 
 - entity, column, index, table 변경에는 schema version, `exportSchema = true`, migration이 필요하다. 기준 파일은 `core/database/schemas/com.gasstation.core.database.GasStationDatabase/`이고 지금 버전은 5다. 1–5를 같이 보존한다.
-- 제품 결정으로 persistence가 바뀌지 않는 한 `fallbackToDestructiveMigration`을 넣지 않는다.
+- 제품 결정으로 persistence가 바뀌지 않는 한 `fallbackToDestructiveMigration`을 넣지 않는다. 앱을 시작할 때마다 데모 데이터를 다시 채우는 `DemoSeedStartupHook`만 예외다.
 - Android backup 제한을 유지한다. 사용자 DB를 테스트 증거로 열람하거나 공개하지 않는다.
 
 ## Snapshot
