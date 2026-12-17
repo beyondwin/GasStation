@@ -43,6 +43,7 @@ from scripts.quality.build_inputs.reproducibility import (
     reproducibility_receipt,
     run_reproducibility_probe,
     safe_zip_comparison,
+    verify_release_binding,
 )
 from scripts.quality.build_inputs.workflow import build_inputs_is_promoted, verify_repository_workflows
 from scripts.quality.verify_build_inputs import (
@@ -989,6 +990,55 @@ class ReceiptAndReproducibilityTest(unittest.TestCase):
             staged = root / "build/reports/build-inputs/prod-release-unsigned.apk"
             self.assertEqual(b"verified reproducible apk", staged.read_bytes())
             self.assertEqual(receipt["builds"][0]["sha256"], hashlib.sha256(staged.read_bytes()).hexdigest())
+
+    def test_release_binding_rejects_an_apk_that_was_not_reproduced(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            policy_path = root / "policy.json"
+            policy_path.write_text("{}\n", encoding="utf-8")
+            apk = root / "release.apk"
+            apk.write_bytes(b"reproduced apk")
+            commit = "1" * 40
+            row = {"sha256": hashlib.sha256(apk.read_bytes()).hexdigest(), "size": apk.stat().st_size}
+            receipt_path = root / "receipt.json"
+            write_canonical_receipt(receipt_path, {
+                "builds": [{"id": "build-a", **row}, {"id": "build-b", **row}],
+                "comparison": "exact-byte-equality",
+                "outputIdentity": "prod-release-unsigned.apk",
+                "policySha256": hashlib.sha256(policy_path.read_bytes()).hexdigest(),
+                "proofScope": "same-host-workspace-independent-unsigned-apk",
+                "schemaVersion": 1,
+                "signerAbsent": True,
+                "sourceSha": commit,
+                "status": "PASS",
+                "task": ":app:assembleProdRelease",
+                "unsigned": True,
+            })
+            policy = {"reproducibleArtifact": {
+                "outputIdentity": "prod-release-unsigned.apk",
+                "task": ":app:assembleProdRelease",
+                "unsigned": True,
+            }}
+
+            def bind() -> dict[str, object]:
+                return verify_release_binding(
+                    root,
+                    policy,
+                    policy_path=policy_path,
+                    receipt_path=receipt_path,
+                    apk_path=apk,
+                    source_commit=commit,
+                    artifact_name=f"reproducible-prod-release-receipt-{commit}",
+                )
+
+            with (
+                mock.patch("scripts.quality.build_inputs.reproducibility._git", return_value=commit),
+                mock.patch("scripts.quality.build_inputs.reproducibility.assert_unsigned_apk"),
+            ):
+                self.assertEqual("PASS", bind()["status"])
+                apk.write_bytes(b"rebuilt otherwise")
+                with self.assertRaisesRegex(BuildInputError, "does not match reproducibility receipt"):
+                    bind()
 
     def test_zip_comparison_reports_changed_entry_without_normalizing(self) -> None:
         import zipfile
