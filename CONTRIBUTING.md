@@ -18,14 +18,14 @@ Java 21 이상과 Android SDK 37이 필요합니다. 앱의 JVM 타깃은 17입�
 ## 수정과 검증
 
 1. [작업 지침](AGENTS.md)과 수정할 디렉터리의 지침을 읽어 주세요. [작업 절차](docs/agent-workflow.md)에서 변경 순서를, [모듈 계약](docs/module-contracts.md)에서 의존 방향을 확인할 수 있습니다.
-2. 버그를 고칠 때는 가능한 한 재현 테스트부터 추가해 주세요. [변경 플레이북](docs/onboarding/change-playbook.md)에 증상별 테스트를 정리했습니다.
+2. 버그를 고칠 때는 가능한 한 재현 테스트부터 추가해 주세요. [개발자 안내서](docs/onboarding/developer-onboarding-guide.md#증상별로-찾는-테스트)에 증상별 테스트를 정리했습니다.
 3. Kotlin 코드를 수정했다면 커밋 전에 `./gradlew spotlessApply`를 실행해 주세요. Spotless가 ktlint를 호출합니다.
-4. [검증 매트릭스](docs/verification-matrix.md#머지-전-권장-회귀-세트)에서 변경에 맞는 검사를 골라 주세요. 문서만 수정했다면 [문서 변경](docs/verification-matrix.md#문서-변경)을 참고하세요. 검증 명령을 바꿀 때도 이 문서부터 갱신합니다.
+4. [검증 매트릭스](docs/verification-matrix.md#변경-유형별-추가-확인)에서 변경에 맞는 검사를 골라 주세요. 문서만 수정했다면 [문서 변경](docs/verification-matrix.md#문서-변경)을 참고하세요. 검증 명령을 바꿀 때도 이 문서부터 갱신합니다.
 
 ### 추가 검사
 
 - 커버리지는 보고서와 기존 기준 대비 하락 여부를 함께 확인합니다. 판정 결과는 `build/reports/coverage/verification-summary.json`에 있습니다.
-- [JVM 변이 테스트](docs/verification-matrix.md#봉인된-jvm-mutation-검증)는 전용 스크립트로 실행합니다. `verifyPitestConfiguration`은 이 스크립트가 생성한 입력 파일을 사용하므로 단독으로 실행하지 않습니다.
+- [변이 테스트](docs/runbooks/quality-baselines.md#변이-테스트)는 `scripts/quality/run_pitest.sh`로 실행합니다. Gradle의 `pitest` 작업을 직접 부르면 실패합니다.
 - Gradle Wrapper, GitHub Actions, JDK, Android SDK, Maven 의존성이나 플러그인을 변경한다면 [빌드 입력 검증](docs/runbooks/build-input-provenance.md)과 검증 매트릭스의 `strict` 및 `cold-home` 절차를 따릅니다.
 - 에이전트 훅을 수정할 때는 [PreToolUse 정책](scripts/agent/pre_tool_policy.py)이 `tool_input`과 `toolInput`을 동일하게 처리하는지 확인합니다.
 

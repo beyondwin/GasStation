@@ -90,4 +90,44 @@ PR 필수 검사로 바꾸려면 마지막 정책·선택자·워크플로·테�
 
 ## 로컬 연결 기기에서 개발 테스트
 
-[로컬 기기 명령](../verification-matrix.md#기기-기반-ui-확인)에 `deviceEvidenceLane=local-connected`와 `local-`로 시작하는 실행 ID를 지정한다. 선택한 기기의 앱·DB·위치 테스트 결과는 JUnit에 남는다. 데모 지도 테스트는 예시 주유소 안내가 닫힌 뒤 실제 주유소를 눌러 선택한 지도 제공자가 테스트 실행기에 한 번 전달되는지 확인한다. 이 방식은 GMD 기기 기록을 생성하지 않으며 정규 검사 판정에서는 제외한다.
+```bash
+ANDROID_SERIAL=<connected-serial> ./gradlew :app:connectedDemoDebugAndroidTest \
+  -Pandroid.testInstrumentationRunnerArguments.deviceEvidenceLane=local-connected \
+  -Pandroid.testInstrumentationRunnerArguments.deviceEvidenceAttemptId=local-manual \
+  --warning-mode fail
+```
+
+실행 ID는 `local-`로 시작하고 ASCII 영문, 숫자, 점, 밑줄, 하이픈만 써서 80자 이내로 짓는다. 테스트 하나만 실행하려면 `-Pandroid.testInstrumentationRunnerArguments.class=<클래스 전체 이름>`을 더한다.
+
+| 확인할 것 | Gradle 작업 | 클래스 |
+| --- | --- | --- |
+| 위치 권한 안내와 허용·거부 | `:app:connectedDemoDebugAndroidTest` | `com.gasstation.DemoPermissionFlowTest` |
+| 설정 공유, 관심 저장, 지도 요청 | `:app:connectedDemoDebugAndroidTest` | `com.gasstation.StationPortfolioFlowTest` |
+| Room 마이그레이션 | `:core:database:connectedDebugAndroidTest` | 전체 |
+| 주소 변환(API 33 이상) | `:core:location:connectedDebugAndroidTest` | `com.gasstation.core.location.AndroidAddressResolverDeviceTest` |
+
+선택한 기기의 앱·DB·위치 테스트 결과는 JUnit에 남는다. 데모 지도 테스트는 예시 주유소 안내가 닫힌 뒤 실제 주유소를 눌러 선택한 지도 제공자가 테스트 실행기에 한 번 전달되는지 확인한다. 이 방식은 GMD 기기 기록을 생성하지 않으며 정규 검사 판정에서는 제외한다.
+
+### 위치 권한
+
+처음 들어오면 [앱의 위치 안내](../../web/demo/evidence/current/permission.webp)가 보이고 요청 버튼을 눌러야 [Android 권한 창](../design/images/permission-dialog.webp)이 열린다. 거부하면 안내가 남고 허용하면 데모 목록이 보인다. 사용자가 나중에 권한을 취소한 상황은 정확한 위치와 대략적인 위치를 모두 취소하고 앱을 강제 종료한 뒤 다시 열어 확인한다. 위치 서비스가 꺼졌을 때는 권한 거부와 다른 안내가 나와야 한다.
+
+### 지도 앱 실행
+
+데모 테스트는 지도 요청만 기록한다. 실제 목적지 화면을 보려면 티맵이 설치됐는지 확인한다.
+
+```bash
+"$ANDROID_HOME/platform-tools/adb" -s <connected-serial> shell pm list packages com.skt.tmap.ku
+```
+
+없으면 설치하지 않고 목적지 화면은 확인하지 못했다고 적는다. 지도 앱이 없을 때 Play 스토어 앱, 웹 스토어로 이어지는 순서는 단위 테스트가 검사한다.
+
+### 런처와 시작 화면
+
+아이콘이나 시작 화면을 바꿨다면 API 30과 37에서 앱을 완전히 종료한 뒤 애니메이션 배율을 기본값과 0배로 바꿔 가며 녹화한다.
+
+1. 시작 화면에 앱 아이콘과 같은 물방울과 한글 로고가 보인다.
+2. 기본 배율에서는 180ms 동안 사라지고, 애니메이션을 끄면 잔상 없이 바로 사라진다.
+3. [API 24](../design/images/launcher-api24.webp)와 [API 30·37](../design/images/launcher-api30-37.webp)의 런처에서 아이콘이 중앙에 있고, 단색 테마에서도 화살표가 잘리지 않는다.
+
+시작 시간은 같은 부팅 상태의 에뮬레이터에서 변경 전후를 10회씩 잰다. `startupToFirstContent`의 첫 표시나 전체 표시 중앙값이 10% 넘게 느려지면 실패다.

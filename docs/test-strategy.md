@@ -13,7 +13,16 @@
 
 Android Lint는 경고가 하나라도 있으면 빌드를 중단한다. CI는 앱 코드(`static-analysis`)와 테스트 코드(`lint-tests`)를 따로 검사한다. JVM 모듈인 `core:model`, `core:network`, `core:observability`, `domain:*`, `tools:demo-seed`는 Android Lint 대상에서 제외한다.
 
-공개 API를 관리하는 다섯 JVM 모듈은 Kotlin ABI 기준 파일과 대조한다. `verifyPublicApiBoundaries`는 Android·Compose·Room·Retrofit 타입이 외부에 노출되는지 검사한다. [Kotlin 검사 명령](verification-matrix.md#kotlin-및-convention-정책)을 참고한다.
+공개 API를 관리하는 다섯 JVM 모듈은 Kotlin ABI 기준 파일과 대조한다. `verifyPublicApiBoundaries`는 Android·Compose·Room·Retrofit 타입이 외부에 노출되는지 검사한다. 기준을 바꾸는 절차는 [품질 기준](runbooks/quality-baselines.md#공개-abi)에 있다.
+
+다음 속성은 소문자 `true`와 `false`만 받는다. 앞뒤 공백이나 빈 값이 있으면 구성 단계에서 실패한다.
+
+| 속성 | 생략했을 때 | `true`로 바꿨을 때 |
+| --- | --- | --- |
+| `gasstation.kotlinWarningsAsErrors` | `domain:*`, `core:model`, `core:observability`만 경고에서 실패한다. 이 모듈은 `false`로도 바꿀 수 없다. | 나머지 모듈도 경고에서 실패한다. |
+| `gasstation.includeRoborazziInUnitTests` | 일반 단위 테스트에서 `Roborazzi*Test`를 뺀다. `verifyRoborazzi*` 같은 전용 작업에는 항상 들어간다. | 일반 단위 테스트에도 넣는다. |
+| `gasstation.lintTestSources` | 앱 코드만 Lint로 검사한다. | 테스트 코드까지 검사한다. |
+| `gasstation.composeCompilerReports` | 만들지 않는다. | Compose 컴파일러 보고서를 만든다. |
 
 ## 층
 
@@ -80,30 +89,11 @@ Android Lint는 경고가 하나라도 있으면 빌드를 중단한다. CI는 �
 
 주소 표시가 달라지면 `domain:location`의 정규화와 `core:location`의 Android 주소 변환을 함께 확인한다. 첫 화면 표시 시점은 `StationListFirstContentPolicy`에서 결정한다.
 
-## 커버리지
+## 커버리지와 변이 테스트
 
-`coverageXmlReport`는 JaCoCo 0.8.15로 18개 보고서를 만든다. 전체 18개 모듈에서 `benchmark`를 제외한 17개가 대상이고, 그중 `app`은 `demoDebug`와 `prodDebug`를 나눠 집계한다. `verifyCoverageReport`는 커밋이 일치하는지 확인하고 [최소 커버리지](../config/quality/coverage-policy.json)와 [기준값](../config/quality/coverage-baseline.json) 대비 하락 폭을 검사한다.
+커버리지는 `benchmark`를 뺀 17개 모듈에서 단위별 [하한](../config/quality/coverage-policy.json)과 [기준](../config/quality/coverage-baseline.json) 대비 하락을 검사한다. 변이 테스트는 세 도메인 모듈의 코드를 조금씩 바꿔 보고 테스트가 알아채는지 확인한다. 점수 하한은 location 75%, station 45%이고 settings에는 없다. 대신 세 모듈 모두 테스트가 실행하지 않은 변이가 늘면 실패한다. `v*` 태그로 릴리스를 발행하려면 둘 다 통과해야 한다.
 
-```bash
-./gradlew coverageXmlReport verifyCoverageReport \
-  -Pgasstation.coverageSourceCommit="$(git rev-parse HEAD)" \
-  -Pgasstation.coverageEvent=local \
-  --warning-mode fail
-```
-
-결과는 `build/reports/coverage/verification-summary.json`이다.
-
-## Mutation
-
-PIT는 `domain:station`, `domain:location`, `domain:settings`의 코드에 작은 변화를 주고 테스트가 이를 잡아내는지 검사한다. 실행은 `scripts/quality/run_pitest.sh`를 거친다. 아래 값은 [기준 파일](../config/quality/mutation-baseline.json)에 기록된 `00dbea83`의 결과다.
-
-| 모듈 | KILLED | SURVIVED | NO_COVERAGE | 점수 |
-| --- | ---: | ---: | ---: | --- |
-| station | 36/66 | 3 | 27 | 45% 이상 |
-| location | 53/68 | 12 | 3 | 75% 이상 |
-| settings | 8/13 | 5 | 0 | 점수만 기록 |
-
-통과 기준은 `killed * 100 >= floor * total`이다. `settings`도 결과 파일 형식이나 변이 상태가 잘못되면 실패한다. `v*` 태그로 릴리스를 발행하려면 변이 검사를 통과해야 한다.
+실행 명령과 기준을 바꾸는 절차는 [품질 기준](runbooks/quality-baselines.md)에 있다.
 
 ## 약하게 보는 것
 
@@ -122,8 +112,8 @@ PIT는 `domain:station`, `domain:location`, `domain:settings`의 코드에 작�
 - 설정을 읽기 전에는 기본값을 먼저 표시하지 않는다.
 - 사용자가 권한 요청 버튼을 누른 뒤에만 Android 권한 창을 연다. 외부 지도를 열 수 없으면 사용자에게 알린다.
 
-## Build-input integrity와 reproducibility ownership
+## 빌드 규칙과 재현성
 
-SHA-256으로 파일이 검토 당시와 같은지 확인한다. 같은 호스트의 독립된 두 작업 디렉터리에서 만든 서명 전 운영 APK의 크기와 해시가 모두 같아야 재현성 검사를 통과한다. [검증 명령](verification-matrix.md), [빌드 입력 관리](runbooks/build-input-provenance.md), [소요 시간](build-velocity.md)을 참고한다.
+같은 호스트의 독립된 두 작업 디렉터리에서 만든 서명 전 운영 APK의 크기와 해시가 모두 같아야 재현성 검사를 통과한다. 절차는 [빌드 입력과 재현성](runbooks/build-input-provenance.md)에 있다.
 
 Gradle 규칙 테스트는 하나의 `Test` 작업에서 다섯 프로세스로 실행한다. 새 테스트 클래스는 따로 등록하지 않아도 실행된다. 전체 제한 시간은 50분, 내부 TestKit 테스트는 15분이다. 바깥쪽 `Test` 작업이 Gradle 도구 모음에서 Adoptium JDK 17과 21을 골라 경로를 전달한다. 테스트 환경은 해당 경로와 주 버전을 확인하며 `java.home`이나 사용자 캐시에서 다른 JDK를 찾지 않는다.

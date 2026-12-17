@@ -10,15 +10,7 @@
 
 검색 조건 하나를 추가한다고 가정하자. 서버에 보낼 값인지, 받은 결과를 화면에 표시할 때만 쓰는 값인지에 따라 수정할 곳이 달라진다. 예를 들어 반경은 캐시 키에 들어가지만 정렬 순서는 목록을 읽을 때 적용한다.
 
-| 바꾸려는 동작 | 먼저 읽을 코드 |
-| --- | --- |
-| 검색 조건과 결과 정렬 | `StationQuery`, `StationSearchResultAssembler.kt` |
-| 캐시 만료와 재시도 | `StationCachePolicy`, `StationRetryPolicy`, `core:database` |
-| 위치와 주소 표시 | `domain:location`, `core:location`, `AddressLabelNormalizer` |
-| 설정 저장과 초기화 | `domain:settings`, `DefaultSettingsRepository`, `core:datastore` |
-| 관심 목록과 가격 이력 | `DefaultStationRepository`, `feature:watchlist` |
-| 외부 지도 실행 | `ExternalMapLauncher` |
-| 오류와 이벤트 기록 | `CrashReporter`, `StationEvent` |
+동작별로 먼저 읽을 코드는 [읽기 가이드](project-reading-guide.md#바꾸려는-동작에서-찾기)에 있다.
 
 새 동작에 필요한 규칙을 `domain`에서 정하고, 데이터 조회와 저장은 `data`에서 구현한다. 공용 인프라는 `core`에 둔다. `feature`에서 상태와 사용자 동작을 화면에 연결한 뒤 새 화면으로 이동하거나 구현을 교체해야 할 때 `app`의 탐색과 Hilt 설정을 수정한다.
 

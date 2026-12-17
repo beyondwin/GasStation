@@ -49,21 +49,7 @@ CI의 `static-analysis`에서 `verifyModuleBoundaries`가 18개 모듈의 직접
 | `tools:demo-seed` | 데모 데이터 생성과 검증 | `core:network`, `domain:station`, `core:model` | 앱 실행 중 쓰는 코드 |
 | `benchmark` | 주요 사용 흐름의 성능 측정, Baseline Profile 생성 | `app`을 측정 대상으로 지정 | 앱 기능 구현 |
 
-## 헷갈릴 때
-
-| 변경할 내용 | 확인할 코드 |
-| --- | --- |
-| 설정 추가 | `UserPreferences`, `StoredUserPreferences`, `DefaultSettingsRepository`의 양방향 변환과 [설정 유스케이스](../domain/settings/src/main/kotlin/com/gasstation/domain/settings/usecase)를 함께 확인한다. |
-| 주변 검색 조건 | `StationQuery`에 조건을 추가한다. 브랜드 필터와 정렬은 [StationSearchResultAssembler.kt](../data/station/src/main/kotlin/com/gasstation/data/station/StationSearchResultAssembler.kt)에서 적용한다. |
-| 위치와 주소 | `feature:station-list`와 `core:location` 모두 `domain:location`의 계약을 사용한다. 기기 주소 변환은 `core:location`, 표기 정리는 `AddressLabelNormalizer.kt`, 화면 배치는 `feature:station-list`가 맡는다. 검색에는 좌표만 전달한다. |
-| 목록 상태 | [목록 런타임](state-model.md#목록-런타임)에서 담당 클래스를 찾는다. ViewModel에서 요청 순서나 명령 보관 규칙을 중복 구현하지 않는다. |
-| 브랜드 표시 | `Brand`와 `BrandFilter`를 구분한다. 공통 아이콘과 이름은 `BrandIcon.kt`, `BrandLabels.kt`에 두고 화면마다 표시 방법을 정한다. |
-| 캐시와 재시도 | `StationCachePolicy`와 `StationRetryPolicy`에서 기준을 정하고 `DefaultStationRepository`에서 적용한다. |
-| 서버 선택 | `AppConfigModule`이 `NetworkRuntimeConfig`를 만든다. `NetworkModule`이 설정에 맞는 통신 구현을 제공한다. |
-| 이벤트와 오류 | `StationEvent`와 `CrashReporter`를 사용한다. 실제 로거는 `app`에서 연결한다. |
-| 관심 비교 | `DefaultStationRepository`와 `WatchlistSummaryAssembler.kt`에서 데이터를 조합하고 `feature:watchlist`에서 표시한다. |
-| 관심 저장·해제 순서 | `LatestWatchIntentGate`와 `WatchMutationResult`를 확인한다. `WatchedStationDao`는 중복 저장 시 기존 저장 시각을 보존한다. |
-| 데모 데이터 | `tools:demo-seed`가 만든 `demo-station-seed.json`을 `app/src/demo`에서 읽는다. |
+어떤 동작을 어느 클래스가 정하는지 헷갈리면 [읽기 가이드](project-reading-guide.md#바꾸려는-동작에서-찾기)를 본다.
 
 <!-- station-list-state-contract-ref -->[상태 모델의 구조화된 station-list 계약](state-model.md#station-list-결정적-상태-계약)
 

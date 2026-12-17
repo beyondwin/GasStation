@@ -95,7 +95,9 @@ The active module is `app`.
 
 android.* androidx.* com.google.android.gms.* retrofit2.* okhttp3.* com.google.gson.*
 EOF
-cat >> "$fixture/repo/docs/verification-matrix.md" <<'EOF'
+cat > "$fixture/repo/docs/runbooks/quality-baselines.md" <<'EOF'
+# Quality baselines
+
 ## Production dependency and public ABI verification
 
 ```text
@@ -543,7 +545,7 @@ assert_contains "$(cat "$fixture/abi-mapping-extra.out")" "exact ordered ABI map
 assert_error_locations "$(cat "$fixture/abi-mapping-extra.out")"
 git -C "$fixture/repo" restore docs/module-contracts.md
 
-python3 - "$fixture/repo/docs/verification-matrix.md" <<'PY'
+python3 - "$fixture/repo/docs/runbooks/quality-baselines.md" <<'PY'
 from pathlib import Path
 import sys
 
@@ -563,9 +565,9 @@ if GASSTATION_CI_BASE_REF="$ci_base" "$repo_root/scripts/agent/check-contracts.s
 fi
 assert_contains "$(cat "$fixture/verification-order.out")" "exact ordered verification block"
 assert_error_locations "$(cat "$fixture/verification-order.out")"
-git -C "$fixture/repo" restore docs/verification-matrix.md
+git -C "$fixture/repo" restore docs/runbooks/quality-baselines.md
 
-python3 - "$fixture/repo/docs/verification-matrix.md" <<'PY'
+python3 - "$fixture/repo/docs/runbooks/quality-baselines.md" <<'PY'
 from pathlib import Path
 import sys
 
@@ -581,7 +583,7 @@ if GASSTATION_CI_BASE_REF="$ci_base" "$repo_root/scripts/agent/check-contracts.s
 fi
 assert_contains "$(cat "$fixture/docs-report-broad.out")" "exact ordered quality report block"
 assert_error_locations "$(cat "$fixture/docs-report-broad.out")"
-git -C "$fixture/repo" restore docs/verification-matrix.md
+git -C "$fixture/repo" restore docs/runbooks/quality-baselines.md
 
 for duplicate_contract in mapping verification report operator; do
   case "$duplicate_contract" in
@@ -592,19 +594,19 @@ for duplicate_contract in mapping verification report operator; do
       expected_diagnostic="exact ordered ABI mapping block"
       ;;
     verification)
-      duplicate_file="$fixture/repo/docs/verification-matrix.md"
+      duplicate_file="$fixture/repo/docs/runbooks/quality-baselines.md"
       duplicate_heading="Production dependency and public ABI verification"
       duplicate_body="updateKotlinAbi"
       expected_diagnostic="exact ordered verification block"
       ;;
     report)
-      duplicate_file="$fixture/repo/docs/verification-matrix.md"
+      duplicate_file="$fixture/repo/docs/runbooks/quality-baselines.md"
       duplicate_heading="Quality report upload paths"
       duplicate_body="build/reports/quality/*.json"
       expected_diagnostic="exact ordered quality report block"
       ;;
     operator)
-      duplicate_file="$fixture/repo/docs/verification-matrix.md"
+      duplicate_file="$fixture/repo/docs/runbooks/quality-baselines.md"
       duplicate_heading="ABI baseline operator mutation, not verification"
       duplicate_body=":all:updateKotlinAbi"
       expected_diagnostic="exact ordered ABI operator block"
@@ -623,7 +625,7 @@ EOF
   fi
   assert_contains "$(cat "$fixture/duplicate-$duplicate_contract.out")" "$expected_diagnostic"
   assert_error_locations "$(cat "$fixture/duplicate-$duplicate_contract.out")"
-  git -C "$fixture/repo" restore docs/module-contracts.md docs/verification-matrix.md
+  git -C "$fixture/repo" restore docs/module-contracts.md docs/runbooks/quality-baselines.md
 done
 
 for job_if in \

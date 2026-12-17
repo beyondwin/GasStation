@@ -46,7 +46,36 @@ IDE가 내려받는 소스와 Javadoc의 체크섬까지 관리하는 부담을 
 
 `build-inputs`는 정적 검사, 구성 캐시 재사용, 두 번의 독립 빌드와 검증 기록 저장이 모두 성공해야 통과한다. `release-assemble`과 `release-publish`는 동일한 커밋 SHA가 이름에 포함된 기록만 사용한다. 최신 파일로 대신하거나 실패를 무시할 수 없다.
 
-실행 순서와 전체 명령은 [검증 매트릭스](../verification-matrix.md)에 있다.
+## 실행 순서
+
+정적 검사는 어느 PC에서나 실행할 수 있다. 나머지는 CI의 `build-inputs`처럼 Linux x64와 지정한 Temurin 17·21, 새 `GRADLE_USER_HOME`에서 실행한다. 미커밋 변경이 없어야 한다.
+
+```bash
+python3 scripts/quality/verify_build_inputs.py verify \
+  --policy config/quality/build-inputs.json
+python3 scripts/quality/verify_build_inputs.py configuration-cache \
+  --policy config/quality/build-inputs.json
+python3 scripts/quality/verify_build_inputs.py reproduce \
+  --policy config/quality/build-inputs.json \
+  --source-commit <source-commit> \
+  --output build/reports/build-inputs/reproducible-build.json
+python3 scripts/quality/verify_build_inputs.py capture \
+  --policy config/quality/build-inputs.json \
+  --source-commit <source-commit> \
+  --evidence build/reports/build-inputs/reproducible-build.json \
+  --output build/reports/build-inputs/build-input-receipt.json
+```
+
+`release-assemble`과 `release-publish`는 아래 명령으로 기록과 APK를 대조한다.
+
+```bash
+python3 scripts/quality/verify_build_inputs.py release-bind \
+  --policy config/quality/build-inputs.json \
+  --receipt <reproducible-prod-release-receipt.json> \
+  --apk <GasStation-X.Y.Z-prod-release-unsigned.apk> \
+  --source-commit <source-commit> \
+  --artifact-name reproducible-prod-release-receipt-<source-commit>
+```
 
 ## 문서의 Gradle 작업 대조
 

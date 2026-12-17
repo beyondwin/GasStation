@@ -51,7 +51,7 @@ scripts/agent/check-contracts.sh
 scripts/agent/verify.sh release
 ```
 
-앱 동작, 캐시, 위치, 관심 목록, 시작 처리나 성능 측정 기준이 바뀌었다면 [검증 매트릭스](verification-matrix.md)에 따라 병합 전 회귀 검사도 실행한다.
+`release`는 서명하지 않은 `prodRelease`를 만든다. `demoDebug`는 `./gradlew :app:assembleDemoDebug`로 따로 빌드한다. 앱 동작, 캐시, 위치, 관심 목록, 시작 처리나 성능 측정 기준이 바뀌었다면 [검증 매트릭스](verification-matrix.md#변경-유형별-추가-확인)에서 추가 검사를 고른다.
 
 ## Merge 후 tag
 
@@ -72,12 +72,12 @@ git tag vX.Y.Z
 git push origin vX.Y.Z
 gh run list --workflow android.yml --branch vX.Y.Z --limit 1
 gh run watch <tag-run-id> --exit-status
-gh release view vX.Y.Z --json url,assets
+gh release view vX.Y.Z --json tagName,url,assets
+gh release download vX.Y.Z --dir <empty-directory>
+(cd <empty-directory> && sha256sum -c SHA256SUMS.txt)
 ```
 
-태그를 푸시하면 해당 커밋으로 검사를 다시 실행한다. 커버리지 보고서를 만들지 못하거나 허용 범위보다 커버리지가 떨어지면 발행을 중단한다. 변이 테스트도 필수다. `station`은 45%, `location`은 75% 이상이어야 한다. `settings`는 점수만 기록하되 보고서 형식, 상태, 소스 일치 여부와 미검증 변이 규칙은 똑같이 검사한다.
-
-변이 테스트가 시작 전에 멈추면 러너 이미지를 확인한다. `ubuntu-24.04`에서 `ImageOS=ubuntu24`와 기준 `ImageVersion=20260816.277.1`을 확인하며, [허용 목록](../config/quality/linux-runner-image-successors.json)에 있는 `20260823.283.1`, `20260907.300.1`, `20261129.29.1`도 사용할 수 있다. 그 밖의 이미지로 교체되면 새 이미지의 공식 릴리스와 실행 환경을 검토해 기준을 다시 기록한다. 실행 중 확인한 Bash·Python·Git 등의 버전과 해시는 해당 실행에만 해당한다. `internal.ubuntu24.json`만으로 가상 머신 전체나 개별 실행 파일이 변경되지 않았는지 확인할 수 없다.
+태그를 푸시하면 해당 커밋으로 검사를 다시 실행한다. 커버리지 보고서를 만들지 못하거나 허용 범위보다 커버리지가 떨어지면 발행을 중단한다. 변이 테스트도 필수다. 판정 기준은 [품질 기준](runbooks/quality-baselines.md#변이-테스트)에 있다.
 
 발행할 때는 태그가 `v`와 `versionName`을 이은 값과 같아야 한다. `docs/release-notes/*-vX.Y.Z.md`가 정확히 하나 있어야 하며 [두 APK](#android-산출물)가 모두 필요하다. 같은 태그로 다시 실행하면 태그는 그대로 두고 노트를 갱신한 뒤 `--clobber`로 파일을 교체한다.
 
