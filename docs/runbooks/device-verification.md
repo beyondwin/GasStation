@@ -6,7 +6,7 @@ API 24·28·36 에뮬레이터에서 데모 앱과 Room 마이그레이션을 �
 
 `scripts/quality/device/verify_host.sh`가 실행 전에 Linux x86_64, JDK 21, Android SDK 명령줄 도구, `platform-tools`, 에뮬레이터, KVM 읽기·쓰기 권한과 디스크 여유를 확인한다. macOS arm64, KVM이 없는 호스트, `emulator-5554`가 이미 사용 중인 호스트에서는 정규 검사를 실행하지 않는다.
 
-[기기 검증 워크플로](../../.github/workflows/device-evidence.yml)의 PR 검사 대상에는 `app`, `core`, `data`, `domain`, `feature`, `build-logic`, 데모 데이터와 Gradle·환경 설정·기기 도구가 포함된다. 필수 경로가 빠지거나 제외 패턴이 있으면 사전 검사에서 실패한다. GitHub 러너에서는 `/dev/kvm` 소유자를 실행 계정의 UID와 GID에 맞추고 권한을 `660`으로 설정한 뒤 읽기와 쓰기를 확인한다.
+[기기 검증 워크플로](../../.github/workflows/device-evidence.yml)는 수동으로만 시작한다. 실행할 때 `smoke`(API 28 앱 테스트 5건)나 `full`(API 24·28·36 전체)을 고른다. 먼저 `smoke`가 통과하는지 확인한다. GitHub 러너에서는 `/dev/kvm` 소유자를 실행 계정의 UID와 GID에 맞추고 권한을 `660`으로 설정한 뒤 읽기와 쓰기를 확인한다.
 
 ## 닫힌 lane 매트릭스
 
@@ -14,10 +14,10 @@ API 24·28·36 에뮬레이터에서 데모 앱과 Room 마이그레이션을 �
 
 | 실행 이름 | 기기와 이미지 | 정확한 Gradle 작업 | 필수 테스트 | 역할 |
 | --- | --- | --- | ---: | --- |
-| `api28-pr-smoke` | GMD `gasstationPixel2Api28`, Pixel 2, API 28 AOSP | `:app:gasstationPixel2Api28DemoDebugAndroidTest` + `com.gasstation.test.DevicePrSmoke` 필터 | 앱 5 | PR 결과 보고 |
-| `api24-scheduled` | connected AVD `gasstation_api24`, Pixel 2, API 24 Google APIs x86_64, `emulator-5554` | `:app:connectedDemoDebugAndroidTest`, `:core:database:connectedDebugAndroidTest` | 앱 10 + Room 7 | 정기·수동 진단 |
-| `api28-scheduled` | GMD `gasstationPixel2Api28`, Pixel 2, API 28 AOSP | `:app:gasstationPixel2Api28DemoDebugAndroidTest`, `:core:database:gasstationPixel2Api28DebugAndroidTest` | 앱 10 + Room 7 | 정기·수동 진단 |
-| `api36-scheduled` | GMD `gasstationPixel2Api36`, Pixel 2, API 36 Google | `:app:gasstationPixel2Api36DemoDebugAndroidTest`, `:core:database:gasstationPixel2Api36DebugAndroidTest`, `:core:location:gasstationPixel2Api36DebugAndroidTest` | 앱 10 + Room 7 + Geocoder 1 | 정기·수동 진단 |
+| `api28-pr-smoke` | GMD `gasstationPixel2Api28`, Pixel 2, API 28 AOSP | `:app:gasstationPixel2Api28DemoDebugAndroidTest` + `com.gasstation.test.DevicePrSmoke` 필터 | 앱 5 | `smoke` |
+| `api24-scheduled` | connected AVD `gasstation_api24`, Pixel 2, API 24 Google APIs x86_64, `emulator-5554` | `:app:connectedDemoDebugAndroidTest`, `:core:database:connectedDebugAndroidTest` | 앱 10 + Room 7 | `full` |
+| `api28-scheduled` | GMD `gasstationPixel2Api28`, Pixel 2, API 28 AOSP | `:app:gasstationPixel2Api28DemoDebugAndroidTest`, `:core:database:gasstationPixel2Api28DebugAndroidTest` | 앱 10 + Room 7 | `full` |
+| `api36-scheduled` | GMD `gasstationPixel2Api36`, Pixel 2, API 36 Google | `:app:gasstationPixel2Api36DemoDebugAndroidTest`, `:core:database:gasstationPixel2Api36DebugAndroidTest`, `:core:location:gasstationPixel2Api36DebugAndroidTest` | 앱 10 + Room 7 + Geocoder 1 | `full` |
 
 각 Gradle 작업은 소프트웨어 GPU와 작업자 하나로 한 번만 실행한다. `--no-parallel`, `--rerun-tasks`, 구성 캐시를 사용하고 경고가 나면 실패로 처리한다. 테스트를 여러 기기에 나눠 실행하거나 자동 재시도하지 않는다.
 
@@ -63,7 +63,7 @@ API 24는 전용 `ANDROID_AVD_HOME`을 만들고 `emulator-5554`의 부팅 상�
 
 ### 결과 보관
 
-워크플로는 실행 기록과 모듈별 `build/outputs/androidTest-results/{managedDevice,connected}`, `build/reports/androidTests/{managedDevice,connected}`, 정책에서 허용한 APK 폴더를 함께 올린다. PR 파일 `device-api28-pr-<run-id>-<attempt>`는 14일, 예약 실행 파일은 30일 보관한다. 업로드할 파일이 없으면 실패한다. KVM 점검, 검사와 업로드 결과, 파일 ID·URL·압축 파일 해시는 작업 요약에서 확인한다. 개별 파일 해시는 `completion.json`에 있다.
+워크플로는 실행 기록과 모듈별 `build/outputs/androidTest-results/{managedDevice,connected}`, `build/reports/androidTests/{managedDevice,connected}`, 정책에서 허용한 APK 폴더를 함께 올린다. `device-api28-smoke-<run-id>-<attempt>`는 14일, 나머지 `device-api<level>-full-<run-id>-<attempt>`는 30일 보관한다. 업로드할 파일이 없으면 실패한다. KVM 점검, 검사와 업로드 결과, 파일 ID·URL·압축 파일 해시는 작업 요약에서 확인한다. 개별 파일 해시는 `completion.json`에 있다.
 
 ## 판정, 승격, 격리
 
@@ -74,9 +74,9 @@ API 24는 전용 `ANDROID_AVD_HOME`을 만들고 `emulator-5554`의 부팅 상�
 | `QUARANTINED` | 격리 중인 테스트가 있어 통과로 처리할 수 없다. |
 | `NOT RUN` | 지원 환경에서 검사를 실행하지 않았다. |
 
-PR 검사만 작업 단위에서 `continue-on-error: true`를 사용한다. 워크플로 전체가 성공해도 작업별 결과와 해당 커밋의 `verification.json`을 확인한다. 정기·수동 검사에서 실패하면 해당 작업은 실패로 표시한다. 기기 검사는 `release-publish`의 필수 조건에 포함되지 않는다.
+실패한 작업은 워크플로에도 실패로 표시한다. 예전에는 PR 검사가 실패를 감춰 성공으로 보였다. 기기 검사는 `release-publish`의 필수 조건에 포함되지 않는다.
 
-PR 필수 검사로 바꾸려면 마지막 정책·선택자·워크플로·테스트 변경 이후 주간 전체 검사를 3회 연속 통과하고 서로 다른 PR 세 건에서도 통과해야 한다. 모든 기록이 남아 있고 격리, 건너뜀, 재시도, 결과 폐기가 없어야 한다. 변경은 커밋 SHA와 실행·파일 ID를 명시한 별도 리뷰 커밋으로 진행한다.
+필수 검사로 바꾸려면 마지막 정책·선택자·워크플로·테스트 변경 이후 `full`을 3회 연속 통과하고 서로 다른 PR 세 건의 커밋에서도 통과해야 한다. 모든 기록이 남아 있고 격리, 건너뜀, 재시도, 결과 폐기가 없어야 한다. 변경은 커밋 SHA와 실행·파일 ID를 명시한 별도 리뷰 커밋으로 진행한다.
 
 격리할 때는 `config/quality/device-evidence-quarantine.json`에 테스트 하나의 전체 이름, 담당자, 이슈, 사유, 시작일과 만료일을 적는다. 기간은 최대 7일이다. 클래스·API 단위 일괄 격리, 와일드카드, `@Ignore`, 목록 삭제, `|| true`는 허용하지 않는다. 필수 테스트 목록은 유지하고 격리 기간에는 `QUARANTINED`로 표시한다.
 

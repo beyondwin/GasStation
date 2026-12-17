@@ -28,7 +28,7 @@
 
 [Android CI](../.github/workflows/android.yml)의 `assemble`은 러너의 메모리 사용량이 한꺼번에 늘지 않도록 데모 디버그, 운영 디버그, 벤치마크 빌드를 따로 실행한다.
 
-PR에서도 `build-inputs`가 `:app:assembleProdRelease`를 두 번 실행한다. `main`과 `v*` 태그에서는 `release-assemble`이 검증된 APK를 받아 실행 기록과 대조한다. 작업별 범위는 [배포](deployment.md#경계), 원격 활성 여부는 [CI 운영 상태](deployment.md#ci-운영-상태)에서 확인한다.
+12월 정리 전 `main`에서 `static-analysis` 41분 중 37분을 Gradle 규칙 테스트가 썼다. 이 테스트와 재현 빌드를 별도 작업으로 나눠 일반 PR에서는 건너뛴다. `coverage`가 모든 단위 테스트를 실행하므로 `unit-tests` 작업은 없앴다. 나눈 뒤의 시간은 CI를 다시 켠 다음 잰다. `main`과 `v*` 태그에서는 `release-assemble`이 검증된 APK를 받아 실행 기록과 대조한다. 작업별 범위는 [배포](deployment.md#경계), 원격 활성 여부는 [CI 운영 상태](deployment.md#ci-운영-상태)에서 확인한다.
 
 ## 변이 테스트 비용
 

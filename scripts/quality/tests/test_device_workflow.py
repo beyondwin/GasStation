@@ -6,7 +6,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from device_workflow import REQUIRED_PR_PATHS, check_device_contracts
+from device_workflow import check_device_contracts
 
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -19,19 +19,19 @@ class DeviceWorkflowContractTest(unittest.TestCase):
     def test_required_workflow_mutations_fail_closed(self):
         workflow = (ROOT / ".github/workflows/device-evidence.yml").read_text(encoding="utf-8")
         mutations = {
-            "blocking-pr": workflow.replace("    continue-on-error: true\n", "", 1),
-            "allowed-scheduled": workflow.replace(
-                "  device-scheduled-api24:\n",
-                "  device-scheduled-api24:\n    continue-on-error: true\n",
+            "hidden-failure": workflow.replace(
+                "  device-full-api24:\n",
+                "  device-full-api24:\n    continue-on-error: true\n",
                 1,
             ),
+            "automatic-trigger": workflow.replace("on:\n  workflow_dispatch:", "on:\n  pull_request:\n  workflow_dispatch:", 1),
+            "full-runs-as-smoke": workflow.replace("inputs.scope == 'full'", "inputs.scope == 'smoke'", 1),
             "cancel": workflow.replace("cancel-in-progress: false", "cancel-in-progress: true"),
             "cancel-comment-decoy": workflow.replace("  cancel-in-progress: false\n", "", 1) + "\n#   cancel-in-progress: false\n",
             "wrong-timeout": workflow.replace("    timeout-minutes: 55", "    timeout-minutes: 54", 1),
             "missing-filter-lane": workflow.replace("--lane api28-pr-smoke", "--lane api28-scheduled", 1),
             "missing-outcome": workflow.replace("steps.evidence.outcome", "steps.evidence.conclusion", 1),
             "wrong-kvm-user": workflow.replace('sudo chown "$(id -u):$(id -g)" /dev/kvm', "sudo chown root:kvm /dev/kvm", 1),
-            "negative-path": workflow.replace('      - "feature/**"', '      - "feature/**"\n      - "!feature/station-list/**"'),
             "missing-kvm": workflow.replace("          test -w /dev/kvm\n", "", 1),
             "echoed-kvm": workflow.replace("          test -c /dev/kvm", "          echo 'test -c /dev/kvm'", 1),
             "bad-upload": workflow.replace("          if-no-files-found: error", "          if-no-files-found: warn", 1),
@@ -54,13 +54,11 @@ class DeviceWorkflowContractTest(unittest.TestCase):
                 1,
             ),
             "step-error-suppression": workflow.replace(
-                "      - name: Run canonical report-only API 28 smoke\n",
-                "      - name: Run canonical report-only API 28 smoke\n        continue-on-error: true\n",
+                "      - name: Run canonical API 28 smoke\n",
+                "      - name: Run canonical API 28 smoke\n        continue-on-error: true\n",
                 1,
             ),
         }
-        for path in REQUIRED_PR_PATHS:
-            mutations[f"missing-path:{path}"] = workflow.replace(f'      - "{path}"\n', "", 1)
         for name, mutated in mutations.items():
             with self.subTest(name=name):
                 with tempfile.TemporaryDirectory() as directory:

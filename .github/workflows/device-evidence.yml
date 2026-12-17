@@ -1,37 +1,16 @@
 name: Android Device Evidence
 
 on:
-  pull_request:
-    paths:
-      - ".github/workflows/device-evidence.yml"
-      - "app/**"
-      - "build-logic/**"
-      - "core/**"
-      - "data/**"
-      - "domain/**"
-      - "feature/**"
-      - "tools/demo-seed/**"
-      - ".github/actions/setup-build-inputs/**"
-      - "build.gradle.kts"
-      - "gradlew"
-      - "gradlew.bat"
-      - "config/quality/**"
-      - "scripts/quality/build_inputs/**"
-      - "scripts/quality/verify_build_inputs.py"
-      - "gradle/**"
-      - "gradle.properties"
-      - "scripts/quality/device/**"
-      - "scripts/quality/device_evidence.py"
-      - "scripts/quality/device_workflow.py"
-      - "scripts/quality/verify_device_evidence.py"
-      - "scripts/agent/check_contracts.py"
-      - "settings.gradle.kts"
-  schedule:
-    - cron: "0 19 * * 0"
   workflow_dispatch:
+    inputs:
+      scope:
+        description: smoke runs five app tests on API 28, full runs API 24, 28 and 36
+        type: choice
+        options: [smoke, full]
+        default: smoke
 
 concurrency:
-  group: device-evidence-${{ github.event.pull_request.number || github.ref }}-${{ github.event_name }}
+  group: device-evidence-${{ github.ref }}-${{ inputs.scope }}
   cancel-in-progress: false
 
 permissions:
@@ -42,12 +21,11 @@ env:
   CI_JAVA_VERSION: "21.0.12.1+1"
 
 jobs:
-  device-pr-api28:
-    name: Device API 28 PR smoke (report-only)
-    if: ${{ github.event_name == 'pull_request' }}
+  device-smoke-api28:
+    name: Device API 28 smoke
+    if: ${{ inputs.scope == 'smoke' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 55
-    continue-on-error: true
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         timeout-minutes: 2
@@ -64,7 +42,7 @@ jobs:
           sudo chmod 660 /dev/kvm
           test -r /dev/kvm
           test -w /dev/kvm
-      - name: Run canonical report-only API 28 smoke
+      - name: Run canonical API 28 smoke
         id: evidence
         timeout-minutes: 34
         env:
@@ -72,13 +50,13 @@ jobs:
           GASSTATION_DEVICE_ATTEMPT: ${{ github.run_attempt }}
           GASSTATION_DEVICE_EXPECTED_SHA: ${{ github.sha }}
         run: scripts/quality/device/run_gmd_lane.sh --lane api28-pr-smoke
-      - name: Upload API 28 PR attempt evidence
+      - name: Upload API 28 smoke attempt evidence
         id: upload
         if: always()
         timeout-minutes: 3
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
         with:
-          name: device-api28-pr-${{ github.run_id }}-${{ github.run_attempt }}
+          name: device-api28-smoke-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
             build/device-evidence/api28-pr-smoke/${{ github.run_id }}-${{ github.run_attempt }}/**
             app/build/outputs/androidTest-results/managedDevice/**
@@ -90,19 +68,19 @@ jobs:
         timeout-minutes: 1
         run: |
           {
-            echo "### API 28 PR device evidence (report-only)"
+            echo "### API 28 smoke device evidence"
             echo "- KVM preflight: ${{ steps.kvm.outcome }}"
             echo "- canonical device lane: ${{ steps.evidence.outcome }}"
             echo "- artifact upload: ${{ steps.upload.outcome }}"
-            echo "- Runtime PASS requires the source-bound verification.json; a green report-only workflow or uploaded artifact is insufficient."
+            echo "- Runtime PASS requires the source-bound verification.json; an uploaded artifact is insufficient."
             echo "- artifact-id: ${{ steps.upload.outputs.artifact-id }}"
             echo "- artifact-url: ${{ steps.upload.outputs.artifact-url }}"
             echo "- artifact-digest: ${{ steps.upload.outputs.artifact-digest }}"
           } >> "$GITHUB_STEP_SUMMARY"
 
-  device-scheduled-api24:
-    name: Device API 24 scheduled evidence
-    if: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
+  device-full-api24:
+    name: Device API 24 evidence
+    if: ${{ inputs.scope == 'full' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 80
     steps:
@@ -129,13 +107,13 @@ jobs:
           GASSTATION_DEVICE_ATTEMPT: ${{ github.run_attempt }}
           GASSTATION_DEVICE_EXPECTED_SHA: ${{ github.sha }}
         run: scripts/quality/device/run_api24_avd.sh --lane api24-scheduled
-      - name: Upload API 24 scheduled attempt evidence
+      - name: Upload API 24 attempt evidence
         id: upload
         if: always()
         timeout-minutes: 3
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
         with:
-          name: device-api24-scheduled-${{ github.run_id }}-${{ github.run_attempt }}
+          name: device-api24-full-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
             build/device-evidence/api24-scheduled/${{ github.run_id }}-${{ github.run_attempt }}/**
             app/build/outputs/androidTest-results/connected/**
@@ -149,19 +127,19 @@ jobs:
         timeout-minutes: 1
         run: |
           {
-            echo "### API 24 scheduled device evidence"
+            echo "### API 24 device evidence"
             echo "- KVM preflight: ${{ steps.kvm.outcome }}"
             echo "- canonical device lane: ${{ steps.evidence.outcome }}"
             echo "- artifact upload: ${{ steps.upload.outcome }}"
-            echo "- Runtime PASS requires the source-bound verification.json; a green report-only workflow or uploaded artifact is insufficient."
+            echo "- Runtime PASS requires the source-bound verification.json; an uploaded artifact is insufficient."
             echo "- artifact-id: ${{ steps.upload.outputs.artifact-id }}"
             echo "- artifact-url: ${{ steps.upload.outputs.artifact-url }}"
             echo "- artifact-digest: ${{ steps.upload.outputs.artifact-digest }}"
           } >> "$GITHUB_STEP_SUMMARY"
 
-  device-scheduled-api28:
-    name: Device API 28 scheduled evidence
-    if: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
+  device-full-api28:
+    name: Device API 28 evidence
+    if: ${{ inputs.scope == 'full' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 80
     steps:
@@ -180,7 +158,7 @@ jobs:
           sudo chmod 660 /dev/kvm
           test -r /dev/kvm
           test -w /dev/kvm
-      - name: Run canonical API 28 scheduled lane
+      - name: Run canonical API 28 lane
         id: evidence
         timeout-minutes: 58
         env:
@@ -188,13 +166,13 @@ jobs:
           GASSTATION_DEVICE_ATTEMPT: ${{ github.run_attempt }}
           GASSTATION_DEVICE_EXPECTED_SHA: ${{ github.sha }}
         run: scripts/quality/device/run_gmd_lane.sh --lane api28-scheduled
-      - name: Upload API 28 scheduled attempt evidence
+      - name: Upload API 28 attempt evidence
         id: upload
         if: always()
         timeout-minutes: 3
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
         with:
-          name: device-api28-scheduled-${{ github.run_id }}-${{ github.run_attempt }}
+          name: device-api28-full-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
             build/device-evidence/api28-scheduled/${{ github.run_id }}-${{ github.run_attempt }}/**
             app/build/outputs/androidTest-results/managedDevice/**
@@ -208,19 +186,19 @@ jobs:
         timeout-minutes: 1
         run: |
           {
-            echo "### API 28 scheduled device evidence"
+            echo "### API 28 device evidence"
             echo "- KVM preflight: ${{ steps.kvm.outcome }}"
             echo "- canonical device lane: ${{ steps.evidence.outcome }}"
             echo "- artifact upload: ${{ steps.upload.outcome }}"
-            echo "- Runtime PASS requires the source-bound verification.json; a green report-only workflow or uploaded artifact is insufficient."
+            echo "- Runtime PASS requires the source-bound verification.json; an uploaded artifact is insufficient."
             echo "- artifact-id: ${{ steps.upload.outputs.artifact-id }}"
             echo "- artifact-url: ${{ steps.upload.outputs.artifact-url }}"
             echo "- artifact-digest: ${{ steps.upload.outputs.artifact-digest }}"
           } >> "$GITHUB_STEP_SUMMARY"
 
-  device-scheduled-api36:
-    name: Device API 36 scheduled evidence
-    if: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
+  device-full-api36:
+    name: Device API 36 evidence
+    if: ${{ inputs.scope == 'full' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 100
     steps:
@@ -239,7 +217,7 @@ jobs:
           sudo chmod 660 /dev/kvm
           test -r /dev/kvm
           test -w /dev/kvm
-      - name: Run canonical API 36 scheduled lane
+      - name: Run canonical API 36 lane
         id: evidence
         timeout-minutes: 74
         env:
@@ -247,13 +225,13 @@ jobs:
           GASSTATION_DEVICE_ATTEMPT: ${{ github.run_attempt }}
           GASSTATION_DEVICE_EXPECTED_SHA: ${{ github.sha }}
         run: scripts/quality/device/run_gmd_lane.sh --lane api36-scheduled
-      - name: Upload API 36 scheduled attempt evidence
+      - name: Upload API 36 attempt evidence
         id: upload
         if: always()
         timeout-minutes: 3
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
         with:
-          name: device-api36-scheduled-${{ github.run_id }}-${{ github.run_attempt }}
+          name: device-api36-full-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
             build/device-evidence/api36-scheduled/${{ github.run_id }}-${{ github.run_attempt }}/**
             app/build/outputs/androidTest-results/managedDevice/**
@@ -269,11 +247,11 @@ jobs:
         timeout-minutes: 1
         run: |
           {
-            echo "### API 36 scheduled device evidence"
+            echo "### API 36 device evidence"
             echo "- KVM preflight: ${{ steps.kvm.outcome }}"
             echo "- canonical device lane: ${{ steps.evidence.outcome }}"
             echo "- artifact upload: ${{ steps.upload.outcome }}"
-            echo "- Runtime PASS requires the source-bound verification.json; a green report-only workflow or uploaded artifact is insufficient."
+            echo "- Runtime PASS requires the source-bound verification.json; an uploaded artifact is insufficient."
             echo "- artifact-id: ${{ steps.upload.outputs.artifact-id }}"
             echo "- artifact-url: ${{ steps.upload.outputs.artifact-url }}"
             echo "- artifact-digest: ${{ steps.upload.outputs.artifact-digest }}"

@@ -9,51 +9,34 @@ from pathlib import Path
 from device_evidence import DeviceEvidenceError, load_policy
 
 
-REQUIRED_PR_PATHS = {
-    ".github/workflows/device-evidence.yml",
-    ".github/actions/setup-build-inputs/**",
-    "app/**", "build-logic/**", "core/**", "data/**", "domain/**", "feature/**",
-    "tools/demo-seed/**", "build.gradle.kts", "gradle/**", "gradle.properties",
-    "gradlew", "gradlew.bat", "settings.gradle.kts",
-    "config/quality/**", "scripts/quality/build_inputs/**", "scripts/quality/verify_build_inputs.py",
-    "scripts/quality/device/**",
-    "scripts/quality/device_evidence.py", "scripts/quality/device_workflow.py",
-    "scripts/quality/verify_device_evidence.py", "scripts/agent/check_contracts.py",
-}
-
-
 EXPECTED_JOBS = {
-    "device-pr-api28": {
+    "device-smoke-api28": {
         "lane": "api28-pr-smoke",
         "timeout": "55",
         "step_timeout": "34",
         "retention": "14",
-        "artifact": "device-api28-pr-",
-        "report_only": True,
+        "artifact": "device-api28-smoke-",
     },
-    "device-scheduled-api24": {
+    "device-full-api24": {
         "lane": "api24-scheduled",
         "timeout": "80",
         "step_timeout": "59",
         "retention": "30",
-        "artifact": "device-api24-scheduled-",
-        "report_only": False,
+        "artifact": "device-api24-full-",
     },
-    "device-scheduled-api28": {
+    "device-full-api28": {
         "lane": "api28-scheduled",
         "timeout": "80",
         "step_timeout": "58",
         "retention": "30",
-        "artifact": "device-api28-scheduled-",
-        "report_only": False,
+        "artifact": "device-api28-full-",
     },
-    "device-scheduled-api36": {
+    "device-full-api36": {
         "lane": "api36-scheduled",
         "timeout": "100",
         "step_timeout": "74",
         "retention": "30",
-        "artifact": "device-api36-scheduled-",
-        "report_only": False,
+        "artifact": "device-api36-full-",
     },
 }
 
@@ -117,26 +100,16 @@ def check_device_contracts(root: Path) -> list[str]:
         issues.append(f"config/quality/device-evidence-policy.json:1: invalid device policy: {error}")
 
     for pattern, message in (
-        (r"(?m)^  pull_request:\n    paths:$", "pull-request path filter missing"),
-        (r'(?m)^  schedule:\n    - cron: "0 19 \* \* 0"$', "weekly schedule drifted"),
-        (r"(?m)^  workflow_dispatch:$", "manual trigger missing"),
+        (r"(?m)^on:\n  workflow_dispatch:\n    inputs:\n      scope:$", "workflow must only be started by hand"),
+        (r"(?m)^        options: \[smoke, full\]$", "manual scope choices differ"),
         (r"(?m)^permissions:\n  contents: read$", "read-only contents permission missing"),
         (r"(?m)^  cancel-in-progress: false$", "evidence attempts must not be cancelled"),
     ):
         if not re.search(pattern, active_text):
             issues.append(f".github/workflows/device-evidence.yml:1: {message}")
 
-    path_block = re.search(r"(?ms)^  pull_request:\n    paths:\n(?P<paths>(?:      - [^\n]*\n)+)", active_text)
-    paths = set()
-    if path_block:
-        paths = {
-            line.removeprefix("      - ").strip().strip('"\'')
-            for line in path_block.group("paths").splitlines()
-        }
-    for missing in sorted(REQUIRED_PR_PATHS - paths):
-        issues.append(f".github/workflows/device-evidence.yml:1: required pull-request path missing: {missing}")
-    if any(path.startswith("!") for path in paths):
-        issues.append(".github/workflows/device-evidence.yml:1: negative pull-request paths can hide device changes")
+    if re.search(r"(?m)^  (pull_request|push|schedule):", active_text):
+        issues.append(".github/workflows/device-evidence.yml:1: automatic trigger is not reviewed")
 
     jobs = _job_blocks(active_text)
     if set(jobs) != set(EXPECTED_JOBS):
@@ -182,15 +155,11 @@ def check_device_contracts(root: Path) -> list[str]:
             issues.append(f".github/workflows/device-evidence.yml:1: {name} runner drifted")
         if _active_scalar(body, "timeout-minutes", 4) != expected["timeout"]:
             issues.append(f".github/workflows/device-evidence.yml:1: {name} timeout drifted")
-        report_only = _active_scalar(body, "continue-on-error", 4) == "true"
-        if report_only is not expected["report_only"]:
-            issues.append(f".github/workflows/device-evidence.yml:1: {name} report-only role drifted")
-        condition = _active_scalar(body, "if", 4) or ""
-        if name == "device-pr-api28":
-            if "github.event_name == 'pull_request'" not in condition:
-                issues.append(f".github/workflows/device-evidence.yml:1: {name} event routing drifted")
-        elif "github.event_name == 'schedule'" not in condition or "github.event_name == 'workflow_dispatch'" not in condition:
-            issues.append(f".github/workflows/device-evidence.yml:1: {name} event routing drifted")
+        if _active_scalar(body, "continue-on-error", 4) is not None:
+            issues.append(f".github/workflows/device-evidence.yml:1: {name} hides its failure")
+        scope = "smoke" if name == "device-smoke-api28" else "full"
+        if _active_scalar(body, "if", 4) != f"${{{{ inputs.scope == '{scope}' }}}}":
+            issues.append(f".github/workflows/device-evidence.yml:1: {name} scope routing drifted")
 
         steps = _step_blocks(body)
         if any(_step_value(step, "continue-on-error") is not None for step in steps):

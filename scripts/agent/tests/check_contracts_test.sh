@@ -197,9 +197,41 @@ jobs:
         env:
           GASSTATION_CI_BASE_REF: fixture-base
       - run: scripts/agent/verify-room-schemas.sh
+  scope:
+    runs-on: ubuntu-latest
+    outputs:
+      build: ${{ steps.paths.outputs.build }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: paths
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          build=false
+          if [[ -z $BASE ]] || ! git diff --quiet "$BASE...HEAD" -- \
+            .github build-logic config/quality config/robolectric gradle gradle.properties gradlew \
+            '*.gradle.kts' scripts/quality; then
+            build=true
+          fi
+          echo "build=$build" >> "$GITHUB_OUTPUT"
+  build-inputs:
+    needs: scope
+    if: ${{ needs.scope.outputs.build == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo reproduced
+  convention-tests:
+    needs: scope
+    if: ${{ needs.scope.outputs.build == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Convention plugin tests
+        run: ./gradlew :build-logic:convention:test --no-configuration-cache --warning-mode fail
   static-analysis:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 30
     steps:
       - name: Production lint
         run: |
@@ -221,8 +253,6 @@ jobs:
             -Pgasstation.lintTestSources=false \
             --warning-mode fail \
             --continue
-      - name: Convention plugin tests
-        run: ./gradlew :build-logic:convention:test --no-configuration-cache --warning-mode fail
       - name: Upload production lint reports
         if: always()
         uses: actions/upload-artifact@v7
@@ -325,7 +355,7 @@ jobs:
           files: "**/build/reports/coverage/*/report.xml"
   release-publish:
     if: ${{ startsWith(github.ref, 'refs/tags/v') }}
-    needs: [agent-contracts, static-analysis, lint-tests, unit-tests, screenshot-tests, assemble, release-assemble, coverage]
+    needs: [agent-contracts, build-inputs, convention-tests, static-analysis, lint-tests, screenshot-tests, assemble, release-assemble, coverage]
     permissions:
       contents: write
     steps:
@@ -862,9 +892,9 @@ workflow.write_text(
 )
 PY
 if GASSTATION_CI_BASE_REF="$ci_base" "$repo_root/scripts/agent/check-contracts.sh" --root "$fixture/repo" --ci > "$fixture/convention-test-task.out" 2>&1; then
-  fail "CI accepted a misspelled static-analysis convention test task"
+  fail "CI accepted a misspelled convention test task"
 fi
-assert_contains "$(cat "$fixture/convention-test-task.out")" "static-analysis command missing: convention plugin tests"
+assert_contains "$(cat "$fixture/convention-test-task.out")" "convention-tests must run the convention plugin tests"
 assert_error_locations "$(cat "$fixture/convention-test-task.out")"
 git -C "$fixture/repo" restore .github/workflows/android.yml
 
@@ -894,7 +924,7 @@ PY
   if GASSTATION_CI_BASE_REF="$ci_base" "$repo_root/scripts/agent/check-contracts.sh" --root "$fixture/repo" --ci > "$fixture/convention-test-nonblocking.out" 2>&1; then
     fail "CI accepted a non-blocking convention test step with $blocking_field"
   fi
-  assert_contains "$(cat "$fixture/convention-test-nonblocking.out")" "static-analysis convention plugin tests step must be blocking"
+  assert_contains "$(cat "$fixture/convention-test-nonblocking.out")" "convention plugin tests must be unconditional and blocking"
   assert_error_locations "$(cat "$fixture/convention-test-nonblocking.out")"
   git -C "$fixture/repo" restore .github/workflows/android.yml
 done
@@ -926,27 +956,33 @@ PY
   if GASSTATION_CI_BASE_REF="$ci_base" "$repo_root/scripts/agent/check-contracts.sh" --root "$fixture/repo" --ci > "$fixture/convention-test-disabled.out" 2>&1; then
     fail "CI accepted a disabled convention test step with $disabling_field"
   fi
-  assert_contains "$(cat "$fixture/convention-test-disabled.out")" "static-analysis convention plugin tests step must not be disabled"
+  assert_contains "$(cat "$fixture/convention-test-disabled.out")" "convention plugin tests must be unconditional and blocking"
   assert_error_locations "$(cat "$fixture/convention-test-disabled.out")"
   git -C "$fixture/repo" restore .github/workflows/android.yml
 done
 
-python3 - "$fixture/repo/.github/workflows/android.yml" <<'PY'
+while IFS='|' read -r name old new expected; do
+  python3 - "$fixture/repo/.github/workflows/android.yml" "$old" "$new" <<'PY'
 from pathlib import Path
 import sys
 
-workflow = Path(sys.argv[1])
-workflow.write_text(
-    workflow.read_text().replace(
-        "      - name: Convention plugin tests\n",
-        "      - name: Convention plugin tests\n"
-        "        continue-on-error: false\n",
-        1,
-    )
-)
+workflow, old, new = Path(sys.argv[1]), sys.argv[2], sys.argv[3]
+text = workflow.read_text()
+assert old in text, old
+workflow.write_text(text.replace(old, new))
 PY
-GASSTATION_CI_BASE_REF="$ci_base" "$repo_root/scripts/agent/check-contracts.sh" --root "$fixture/repo" --ci
-git -C "$fixture/repo" restore .github/workflows/android.yml
+  if GASSTATION_CI_BASE_REF="$ci_base" "$repo_root/scripts/agent/check-contracts.sh" --root "$fixture/repo" --ci > "$fixture/build-gate-$name.out" 2>&1; then
+    fail "CI accepted a weakened build gate: $name"
+  fi
+  assert_contains "$(cat "$fixture/build-gate-$name.out")" "$expected"
+  git -C "$fixture/repo" restore .github/workflows/android.yml
+done <<'CASES'
+release-without-convention|build-inputs, convention-tests,|build-inputs,|tag release publishing prerequisite missing: convention-tests
+release-without-reproduction|agent-contracts, build-inputs,|agent-contracts,|tag release publishing prerequisite missing: build-inputs
+gate-never-true|outputs.build == 'true'|outputs.build == 'yes'|may only depend on the build scope
+scope-misses-build-logic|.github build-logic config/quality|.github config/quality|build scope must fail toward running the long jobs
+scope-skips-on-error|! git diff --quiet|git diff --exit-code|build scope must fail toward running the long jobs
+CASES
 
 python3 - "$fixture/repo/.github/workflows/android.yml" <<'PY'
 from pathlib import Path
@@ -983,9 +1019,9 @@ workflow.write_text(
 )
 PY
 if GASSTATION_CI_BASE_REF="$ci_base" "$repo_root/scripts/agent/check-contracts.sh" --root "$fixture/repo" --ci > "$fixture/convention-test-comment.out" 2>&1; then
-  fail "CI accepted a static-analysis convention test task present only in a comment"
+  fail "CI accepted a convention test task present only in a comment"
 fi
-assert_contains "$(cat "$fixture/convention-test-comment.out")" "static-analysis command missing: convention plugin tests"
+assert_contains "$(cat "$fixture/convention-test-comment.out")" "convention-tests must run the convention plugin tests"
 assert_error_locations "$(cat "$fixture/convention-test-comment.out")"
 git -C "$fixture/repo" restore .github/workflows/android.yml
 
@@ -1231,8 +1267,8 @@ import sys
 workflow = Path(sys.argv[1])
 workflow.write_text(
     workflow.read_text().replace(
-        "needs: [agent-contracts, static-analysis, lint-tests,",
-        "needs: [agent-contracts, static-analysis,",
+        "needs: [agent-contracts, build-inputs, convention-tests, static-analysis, lint-tests,",
+        "needs: [agent-contracts, build-inputs, convention-tests, static-analysis,",
     )
 )
 PY
@@ -1319,7 +1355,7 @@ jobs:
           GASSTATION_CI_BASE_REF: fixture-base
   static-analysis:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 30
     steps:
       - name: Production lint
         run: |
@@ -1365,7 +1401,7 @@ jobs:
           retention-days: 7
   release-publish:
     if: ${{ startsWith(github.ref, 'refs/tags/v') }}
-    needs: [agent-contracts, static-analysis, lint-tests, unit-tests, screenshot-tests, assemble, release-assemble, coverage]
+    needs: [agent-contracts, build-inputs, convention-tests, static-analysis, lint-tests, screenshot-tests, assemble, release-assemble, coverage]
     permissions:
       contents: write
     steps:
@@ -1716,7 +1752,7 @@ mutations = (
     (".github/workflows/android.yml", "fetch-depth: 0", "fetch-depth: 1"),
     (".github/workflows/android.yml", "- uses: ./.github/actions/setup-build-inputs", "- uses: actions/setup-java@v5"),
     (".github/workflows/android.yml", 'run_pitest.sh --base "$BASE"', "run_pitest.sh"),
-    (".github/workflows/android.yml", "BASE: ${{ github.event.pull_request.base.sha }}", "BASE: ${{ github.sha }}"),
+    (".github/workflows/android.yml", "BASE: ${{ needs.scope.outputs.build", "BASE: ${{ github.sha || needs.scope.outputs.build"),
     (".github/workflows/android.yml", "name: Upload mutation evidence\n        if: always()", "name: Upload mutation evidence\n        if: success()"),
     (".github/workflows/android.yml", "coverage, mutation]", "coverage]"),
     (".github/workflows/mutation-schedule.yml", "run_pitest.sh", "run_pitest.sh --capture"),

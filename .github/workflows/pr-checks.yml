@@ -1,6 +1,7 @@
 name: PR checks
 
-# Lightweight gate. The full matrix stays in android.yml until its long jobs are split.
+# Stopgap while android.yml is disabled on GitHub. It runs a subset of the same checks,
+# so delete this file in the change that enables Android CI again.
 on:
   pull_request:
 

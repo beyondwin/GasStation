@@ -140,7 +140,7 @@ EXPECTED_LANES = {
         "tasks": [":app:gasstationPixel2Api28DemoDebugAndroidTest"],
         "inventories": ["appPrSmoke"],
         "filter": "com.gasstation.test.DevicePrSmoke",
-        "reportOnly": True,
+        "reportOnly": False,
         "retention": 14,
         "budget": [8, 3, 25, 0, 0, 6, 4, 9, 55],
         "phases": [0, 60, 120, 60, 150, 30, 0, 30, 90],

@@ -23,11 +23,18 @@ gh workflow list --all --json name,path,state
 
 [Android CI](../.github/workflows/android.yml)가 활성화돼 있을 때 적용되는 절차다.
 
-| 실행 시점 | 작업 |
-| --- | --- |
-| PR, `main` 푸시, `v*` 태그 푸시 | 저장소 규칙, 빌드 입력과 APK 재현성, 정적 분석, 테스트 코드 린트, 단위·스크린샷 테스트, 두 디버그 앱과 벤치마크 빌드, 커버리지, 변이 테스트를 확인한다. |
-| `main`과 `v*` 태그 푸시 | `release-assemble`이 검증을 마친 운영 APK를 받아 같은 커밋에서 만든 파일인지 확인한다. |
-| `v*` 태그 푸시 | 모든 필수 작업이 성공하면 `release-publish`가 GitHub Release를 만들거나 갱신한다. |
+| 검사 | 일반 PR | 빌드 설정 PR | `main`, `v*` 태그 |
+| --- | --- | --- | --- |
+| 저장소 규칙(`agent-contracts`), 정적 분석과 ABI(`static-analysis`), 테스트 코드 Lint(`lint-tests`) | ✓ | ✓ | ✓ |
+| 단위 테스트와 커버리지(`coverage`), 화면 이미지(`screenshot-tests`) | ✓ | ✓ | ✓ |
+| 디버그 앱과 벤치마크 빌드, 기기 테스트 컴파일, Room 스키마(`assemble`) | ✓ | ✓ | ✓ |
+| 변이 테스트(`mutation`) | 바뀐 도메인 모듈 | 세 모듈 | 세 모듈 |
+| Gradle 규칙 테스트(`convention-tests`) | | ✓ | ✓ |
+| 재현 빌드(`build-inputs`) | | ✓ | ✓ |
+| 운영 APK 대조(`release-assemble`) | | | ✓ |
+| GitHub Release 발행(`release-publish`) | | | 태그에서만 |
+
+`scope` 작업이 바뀐 경로를 보고 빌드 설정 PR인지 정한다. `.github`, `build-logic`, `gradle`, `*.gradle.kts`, `scripts/quality`, `config/quality`, `config/robolectric` 중 하나라도 바뀌거나 비교에 실패하면 전부 실행한다. `release-publish`는 위 작업이 모두 성공해야 시작한다. 건너뛰거나 실패한 작업이 있으면 발행하지 않는다.
 
 기본 토큰에는 읽기 권한만 있다. 태그에서 실행하는 `release-publish`만 `contents: write` 권한을 받는다. 서명 키 저장소, 비밀번호, 서비스 계정 JSON은 저장소 밖에서 관리한다.
 
@@ -95,7 +102,7 @@ gh release download vX.Y.Z --dir <empty-directory>
 
 ## 기기 진단 workflow와 release 경계
 
-[기기 검증 워크플로](../.github/workflows/device-evidence.yml)의 API 28 PR 검사는 결과만 보고한다. API 24·28·36 예약 및 수동 검사는 실패 시 해당 작업을 실패로 표시한다. 이들 작업은 `release-publish`의 선행 조건에 포함되지 않는다. PR 필수 검사로 바꾸려면 [기기 검증 지침](runbooks/device-verification.md#판정-승격-격리)의 반복 실행과 리뷰 조건을 충족해야 한다. GitHub에서 실행하지 않은 검사는 `HOSTED NOT RUN`으로 기록한다.
+[기기 검증 워크플로](../.github/workflows/device-evidence.yml)는 수동으로만 실행하며 `release-publish`의 선행 조건에 포함되지 않는다. 필수 검사로 바꾸려면 [기기 검증 지침](runbooks/device-verification.md#판정-승격-격리)의 조건을 충족해야 한다. GitHub에서 실행하지 않은 검사는 `HOSTED NOT RUN`으로 기록한다.
 
 ## Android 산출물
 
