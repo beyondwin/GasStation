@@ -83,9 +83,9 @@ python3 scripts/quality/verify_build_inputs.py verify --policy config/quality/bu
 
 ### 0. 기준선을 확보한다
 
-- [ ] 진행 중인 웹 데모를 먼저 커밋한다. `DESIGN.md`와 `index.html`이 미추적 파일 6개(`build_site.py`, `calculator.css`, `calculator.js`, `experience.js`, `showcase.css`, `showcase.js`)를 참조하므로 함께 넣는다. 이 커밋을 지난 기록의 보존 지점으로 쓴다.
+- [x] 진행 중인 웹 데모를 먼저 커밋한다. `DESIGN.md`와 `index.html`이 미추적 파일 6개(`build_site.py`, `calculator.css`, `calculator.js`, `experience.js`, `showcase.css`, `showcase.js`)를 참조하므로 함께 넣는다. 이 커밋을 지난 기록의 보존 지점으로 쓴다.
 - [ ] 정리 전 커버리지, 릴리스 APK 크기, `:build-logic:convention:test` 시간과 JUnit 테스트 목록을 기록한다.
-- [ ] 현재 동작과 다른 설명을 고친다.
+- [x] 현재 동작과 다른 설명을 고친다.
 
 | 위치 | 고칠 내용 |
 | --- | --- |
@@ -110,15 +110,15 @@ python3 scripts/quality/verify_build_inputs.py verify --policy config/quality/bu
 | `core/database/*`, `app`의 탐색 | Room 스키마 이력, 기기 테스트 컴파일 | `scripts/agent/verify-room-schemas.sh`, 해당 모듈의 AndroidTest 컴파일 |
 | 웹 데모와 디자인 자산 | 오프라인 자료 검사, 앱 아이콘 원본 대조 | `test_design_assets.py`, `AppIconSourceContractTest` |
 
-- [ ] 검사를 추가하고 `scripts/agent/tests/verify_test.sh`에서 경로별 선택을 확인한다.
-- [ ] `AppIconSourceContractTest`가 읽는 `mark.svg`를 Gradle 테스트 입력으로 선언한다. 선언하지 않으면 SVG만 바꿨을 때 이전 성공 결과를 다시 쓸 수 있다.
+- [x] 검사를 추가하고 `scripts/agent/tests/verify_test.sh`에서 경로별 선택을 확인한다.
+- [x] `AppIconSourceContractTest`가 읽는 `mark.svg`를 Gradle 테스트 입력으로 선언한다. 선언하지 않으면 SVG만 바꿨을 때 이전 성공 결과를 다시 쓸 수 있다.
 
 **완료 기준:** 각 경로의 `--dry-run` 결과에 위 검사가 나온다. 일부러 만든 ABI 변경과 금지 의존성이 실패한다. 테스트를 한 번 통과시킨 뒤 SVG만 바꿔도 실패한다.
 
 #### 1B. 가벼운 PR 검사 (D2)
 
-- [ ] 기존 `android.yml`은 그대로 두고 새 워크플로를 추가한다. 기존 파일은 작업 이름과 단계까지 검사에 고정돼 있어 6단계에서 한꺼번에 바꾼다.
-- [ ] 포맷, 모듈 경계, 단위 테스트, 화면 비교, 문서 검사만 실행한다. 이미 승인된 액션과 공통 설정 순서를 따라야 `verify_build_inputs.py`가 통과한다.
+- [x] 기존 `android.yml`은 그대로 두고 새 워크플로를 추가한다. 기존 파일은 작업 이름과 단계까지 검사에 고정돼 있어 6단계에서 한꺼번에 바꾼다.
+- [x] 포맷, 모듈 경계, 단위 테스트, 화면 비교, 문서 검사만 실행한다. 이미 승인된 액션과 공통 설정 순서를 따라야 `verify_build_inputs.py`가 통과한다.
 
 **완료 기준:** 일부러 깨뜨린 포맷, 경계, 테스트, 화면이 PR에서 각각 실패한다.
 
@@ -154,8 +154,8 @@ python3 scripts/quality/verify_build_inputs.py verify --policy config/quality/bu
 | `test_class_decomposition.py`(2,720줄)와 JSON | 8월에 끝난 테스트 재배치를 클래스 52개, 메서드 90개의 해시로 고정한다. | 전후 JUnit 결과의 클래스와 메서드 집합이 같은지 비교한다. 이후에는 실패·건너뜀이 없는지와 핵심 계약 테스트의 실행을 확인한다. |
 | `docs_gradle_validation_bridge.py`(378줄) | CI, 훅, 기본 `verify.sh`에서 실행되지 않는다. | `validate.py`가 직접 작업 목록을 대조하게 만들고 없는 작업을 잡는지 확인한다. 지금은 이 옵션을 일부러 막아 두었다. 3B 전까지 남는 `local_colima_evidence.py`도 브리지를 호출하므로 이 호출과 전용 테스트, 허용 명령 네 개를 새 명령으로 함께 바꾼다. |
 
-- [ ] 도구마다 커밋을 나눈다. `generate_policy.py`, `contracts.py`, `verify_build_inputs.py`, `check_contracts.py`, 각 테스트, `build-inputs.json`, 관련 문서를 함께 고친다.
-- [ ] 컨벤션 테스트의 수동 배치 목록을 지우되 병렬 실행 수 5는 유지한다. 시간은 전후를 측정하고 따로 조정한다.
+- [x] 도구마다 커밋을 나눈다. `generate_policy.py`, `contracts.py`, `verify_build_inputs.py`, `check_contracts.py`, 각 테스트, `build-inputs.json`, 관련 문서를 함께 고친다.
+- [x] 컨벤션 테스트의 수동 배치 목록을 지우되 병렬 실행 수 5는 유지한다. 시간은 전후를 측정하고 따로 조정한다.
 - [ ] ktlint 버전을 한 곳에서 읽게 하는 작업은 테스트용 프로젝트에도 카탈로그가 필요하므로 이 단계 뒤에 한다. 효과가 작아 생략해도 된다.
 
 **완료 기준:** `scripts/agent/test.sh`, `check-contracts.sh --ci`, `:build-logic:convention:test`, 빌드 입력 검사가 통과한다. 문서에 없는 Gradle 작업을 적으면 실패한다.
@@ -170,8 +170,8 @@ python3 scripts/quality/verify_build_inputs.py verify --policy config/quality/bu
 | 기기 검증 | API 24·28·36 실행과 JUnit 결과 | 자체 영수증 형식. **한 번 성공한 뒤에** 줄인다. |
 | 러너 이미지 | 실행한 버전 기록 | 새 버전이라는 이유만으로 실패하는 허용 목록 |
 
-- [ ] 변이 테스트는 새 검증을 먼저 넣고 일부러 만든 실패를 잡는지 확인한 다음 이전 이력을 지운다. settings 모듈은 점수 하한이 없으므로 `NO_COVERAGE` 검사를 반드시 남긴다.
-- [ ] 새 변이 기준을 만들 때 `domain:station`의 `turbine`도 지운다.
+- [x] 변이 테스트는 새 검증을 먼저 넣고 일부러 만든 실패를 잡는지 확인한 다음 이전 이력을 지운다. settings 모듈은 점수 하한이 없으므로 `NO_COVERAGE` 검사를 반드시 남긴다.
+- [x] 새 변이 기준을 만들 때 `domain:station`의 `turbine`도 지운다.
 - [ ] 기기 검증은 먼저 실제로 실행해 본다. 기록상 PR 26건은 `continue-on-error` 때문에 성공으로 보이고 예약 실행 8건은 모두 실패했다. 감사에서는 기기 테스트까지 도달한 실행을 찾지 못했다.
 
 **완료 기준:** 하한 미달, `NO_COVERAGE` 증가, 같은 입력의 변이 결과 변경, 미승인 액션, 재현되지 않는 APK를 일부러 만들면 각각 실패한다.
@@ -180,12 +180,12 @@ python3 scripts/quality/verify_build_inputs.py verify --policy config/quality/bu
 
 지금은 문서 하나를 추가할 때 카탈로그, `validate.py`, 검사 테스트 두 곳, 문서 지도를 고친다. 카탈로그에 없는 문서가 있어도 알려 주지 않는다.
 
-- [ ] `documentation-catalog.json`을 유일한 목록으로 쓴다. `validate.py`의 `EXPECTED_LIVE_PATHS`, `check_contracts.py`의 필수 문서 목록, 테스트의 사본을 없앤다.
-- [ ] 항목을 `path`, `status`, `owner`, `sources`로 줄인다. `reviewTriggers`와 `verificationScope`는 형식만 검사하고 내용은 쓰지 않으므로 검사 코드와 함께 지운다.
-- [ ] 추적 중인 `.md`가 목록이나 명시한 제외 경로에 없으면 실패하게 한다. `live` 문서는 `docs/README.md`에서 두 번 안에 찾을 수 있어야 한다.
-- [ ] 링크, 앵커, 경로, 모듈, 버전, 비밀값 검사는 유지한다. `tombstone`, `ABA`처럼 문장에 특정 단어를 요구하는 검사는 없앤다.
-- [ ] `station-data-policy.json`은 실제 Kotlin 상수와 대조한다. 지금은 JSON과 문서, Python끼리만 비교한다.
-- [ ] 호출되지 않는 `check_live_links`를 지운다.
+- [x] `documentation-catalog.json`을 유일한 목록으로 쓴다. `validate.py`의 `EXPECTED_LIVE_PATHS`, `check_contracts.py`의 필수 문서 목록, 테스트의 사본을 없앤다.
+- [x] 항목을 `path`, `status`, `owner`, `sources`로 줄인다. `reviewTriggers`와 `verificationScope`는 형식만 검사하고 내용은 쓰지 않으므로 검사 코드와 함께 지운다.
+- [x] 추적 중인 `.md`가 목록이나 명시한 제외 경로에 없으면 실패하게 한다. `live` 문서는 `docs/README.md`에서 두 번 안에 찾을 수 있어야 한다.
+- [x] 링크, 앵커, 경로, 모듈, 버전, 비밀값 검사는 유지한다. `tombstone`, `ABA`처럼 문장에 특정 단어를 요구하는 검사는 없앤다.
+- [x] `station-data-policy.json`은 실제 Kotlin 상수와 대조한다. 지금은 JSON과 문서, Python끼리만 비교한다.
+- [x] 호출되지 않는 `check_live_links`를 지운다.
 
 검사를 바꾼 뒤 중복을 줄인다. `check_contracts.py`가 검증 매트릭스의 명령 블록 세 개를 글자 그대로 비교하므로, 명령을 옮기는 커밋에서 이 검사의 위치도 함께 바꾼다.
 
@@ -213,14 +213,14 @@ ADR은 이번에 품질 도구를 줄이는 이유 한 건을 먼저 쓴다. 성
 | `reports/compare.html`과 **비교에만 쓰는** 이미지, `originals/`, `GasStation-Design.pdf`, 나머지 `evidence/` | 태그에만 남긴다. 비교 화면은 `evidence/current/` 이미지 6장도 쓰지만 이 이미지는 공개 화면이므로 지우지 않는다. |
 | `docs/compose-metrics/`, 끝난 `improvements/` 문서 | `docs/history/` |
 
-- [ ] [문서 작업 규칙](../AGENTS.md)은 지난 기록을 보존하라고 한다. 큰 이미지는 태그에 보존한다고 규칙을 먼저 고친다.
+- [x] [문서 작업 규칙](../AGENTS.md)은 지난 기록을 보존하라고 한다. 큰 이미지는 태그에 보존한다고 규칙을 먼저 고친다.
 - [ ] 0단계 커밋에 보존용 태그를 만든다. `v1.6.0`에는 그 이후의 문서 수정이 없다. 태그 푸시는 실행할 때 승인을 받는다.
-- [ ] 이동과 내용 수정은 커밋을 나눈다.
-- [ ] 현재 문서가 쓰는 이미지를 먼저 남긴다. `getting-started.md`와 `verification-matrix.md`가 `walkthrough/02`·`03`과 `platform/`을 쓴다.
-- [ ] 공개 사이트의 이전 기록 96장은 빼는 것을 추천한다. 유지한다면 `walkthrough/` 12MB를 `web/demo/`로 옮긴다.
-- [ ] `AppIconSourceContractTest`와 1A에서 선언한 Gradle 입력 경로, `test_design_assets.py`, 카탈로그, README, `build_site.py`의 상대 경로와 `verify.sh`의 경로 분류를 함께 고친다.
-- [ ] `runbooks/web-demo.md`에 빌드, 미리보기, 배포, 되돌리기 절차를 쓴다. 현재 배포 절차는 저장소에 없고, 찾은 Vercel 연결 정보는 `build/` 아래 임시 폴더에 있어 정리하면 사라진다.
-- [ ] 웹 계산 로직과 데모 APK 주소의 버전을 검사하는 작은 테스트를 추가한다. `showcase.js`에는 `v1.6.0` 주소가 직접 적혀 있다.
+- [x] 이동과 내용 수정은 커밋을 나눈다.
+- [x] 현재 문서가 쓰는 이미지를 먼저 남긴다. `getting-started.md`와 `verification-matrix.md`가 `walkthrough/02`·`03`과 `platform/`을 쓴다.
+- [x] 공개 사이트의 이전 기록 96장은 빼는 것을 추천한다. 유지한다면 `walkthrough/` 12MB를 `web/demo/`로 옮긴다.
+- [x] `AppIconSourceContractTest`와 1A에서 선언한 Gradle 입력 경로, `test_design_assets.py`, 카탈로그, README, `build_site.py`의 상대 경로와 `verify.sh`의 경로 분류를 함께 고친다.
+- [x] `runbooks/web-demo.md`에 빌드, 미리보기, 배포, 되돌리기 절차를 쓴다. 현재 배포 절차는 저장소에 없고, 찾은 Vercel 연결 정보는 `build/` 아래 임시 폴더에 있어 정리하면 사라진다.
+- [x] 웹 계산 로직과 데모 APK 주소의 버전을 검사하는 작은 테스트를 추가한다. `showcase.js`에는 `v1.6.0` 주소가 직접 적혀 있다.
 
 Git 이력은 다시 쓰지 않는다. 공개 저장소의 태그와 링크가 깨지는 손해가 더 크다. 전체 이력의 용량(약 112MB)은 줄지 않고 작업 트리와 얕은 복제만 가벼워진다.
 
@@ -239,9 +239,9 @@ Git 이력은 다시 쓰지 않는다. 공개 저장소의 태그와 링크가 �
 | 커버리지(전체 기준·하한, 변경 줄 80%·분기 70%) | ✓ | ✓ | ✓ | ✓ |
 | 기기 테스트 | 수동 | 수동 | 수동 | 성공 기록이 쌓인 뒤 결정 |
 
-- [ ] 작업을 나누는 커밋에서 `check_contracts.py`, `build_inputs/workflow.py`, `generate_policy.py`, 릴리스의 선행 작업 목록을 함께 바꾼다. 새 작업을 선행 목록에 넣지 않으면 컨벤션 테스트가 실패해도 릴리스될 수 있다.
-- [ ] 커버리지 작업이 단위 테스트를 다시 실행하지 않게 합칠 수 있는지 확인한다. 검사 기준은 줄이지 않는다.
-- [ ] 기기 테스트를 수동으로 바꾸는 커밋에서 `device-evidence.yml`, `device_workflow.py`, `test_device_workflow.py`, 정책과 런북을 함께 고친다. 지금 검사는 PR과 주간 예약 실행을 요구한다.
+- [x] 작업을 나누는 커밋에서 `check_contracts.py`, `build_inputs/workflow.py`, `generate_policy.py`, 릴리스의 선행 작업 목록을 함께 바꾼다. 새 작업을 선행 목록에 넣지 않으면 컨벤션 테스트가 실패해도 릴리스될 수 있다.
+- [x] 커버리지 작업이 단위 테스트를 다시 실행하지 않게 합칠 수 있는지 확인한다. 검사 기준은 줄이지 않는다.
+- [x] 기기 테스트를 수동으로 바꾸는 커밋에서 `device-evidence.yml`, `device_workflow.py`, `test_device_workflow.py`, 정책과 런북을 함께 고친다. 지금 검사는 PR과 주간 예약 실행을 요구한다.
 - [ ] 태그 흐름에서 컨벤션 테스트 실패, APK 불일치, 필수 작업 누락이 각각 발행을 막는지 발행 없이 시험한다.
 - [ ] 1B의 가벼운 워크플로를 합치거나 없애 같은 검사가 두 번 돌지 않게 한다.
 - [ ] 최근 실행 10회의 중앙값과 느린 쪽 10%를 기록한다. 러너 환경 때문에 생긴 실패가 없으면 `main`의 필수 검사로 지정한다.
@@ -302,7 +302,23 @@ Git 이력은 다시 쓰지 않는다. 공개 저장소의 태그와 링크가 �
 
 | 단계 | 상태 | 확인한 것과 남은 것 |
 | --- | --- | --- |
-| 0 | 진행 중 | 웹 데모를 `feat(web)` 커밋으로 남겼다. |
+| 0 | 일부 남음 | 웹 데모를 커밋하고 다른 설명 다섯 건을 고쳤다. 정리 전 릴리스 APK는 3,282,196바이트다. 컨벤션 테스트는 정리 전 코드에서도 실패해 시간과 테스트 목록의 기준을 얻지 못했다. |
+| 1A | 완료 | 경로별 검사 선택을 확인했다. ABI 변경, 금지 의존성, SVG만 바꾼 경우가 각각 실패했다. |
+| 1B | 푸시 대기 | `pr-checks.yml`을 추가했다. PR에서 실패하는지는 푸시한 뒤 확인한다. |
+| 2 | 최종 검사 대기 | 이전 컴포넌트, 색, 분기, 의존성, 테스트만 부르는 코드를 지웠다. |
+| 3A | 최종 검사 대기 | 도구 세 묶음을 지웠다. 없는 Gradle 작업을 문서에 적으면 실패한다. ktlint 버전 통합은 효과가 작아 생략했다. |
+| 3B | 기기 검증 남음 | 새 변이 검사는 결과 변경, 클래스 누락, 실행하지 않은 모듈, 테스트 없는 코드, 하한 미달에서 각각 실패했다. 정리 전후의 변이 결과 153개가 모두 같다. 기기 영수증은 실제 성공 기록이 없어 줄이지 않았다. |
+| 4 | 완료 | 문서 목록을 하나로 줄이고 절차를 런북으로 옮겼다. 검증 매트릭스는 831줄에서 114줄이 됐다. |
+| 5 | 푸시·배포 대기 | 웹 데모를 옮기고 지난 이미지를 지웠다. 태그 `drive-design-archive`는 로컬에만 있어 푸시하기 전에는 지난 이미지 링크가 열리지 않는다. 공개 사이트도 다시 배포해야 한다. |
+| 6 | 원격 설정 대기 | 긴 작업을 나누고 단위 테스트 중복을 없앴다. 선행 작업 누락과 APK 불일치는 로컬 테스트에서 막힌다. 실제 태그 흐름, 실행 시간, 필수 검사 지정, 의존성 업데이트는 CI를 켠 뒤 확인한다. 그때 `pr-checks.yml`을 지운다. |
+| 7 | 최종 검사 대기 | 다섯 항목과 재발 방지 규칙을 반영했다. |
+
+계획과 다르게 한 것은 다음과 같다.
+
+- 커버리지 기준은 2단계 끝이 아니라 리뷰까지 반영한 마지막 커밋에서 한 번만 갱신한다. 그 뒤에 코드를 고치면 다시 측정해야 하기 때문이다.
+- 변이 테스트의 격리 실행기와 도구 해시도 없앴다. macOS가 갱신되면 정리 전 코드에서도 시작하지 못했다.
+- 빌드 입력 검사에서 Gradle을 부르는 지점의 목록과 SDK 설치본 대조를 뺐다. 이유는 [품질 도구 결정](../adr/2026-12-17-quality-tooling-scope.md)에 적었다.
+- 컨벤션 테스트가 실행할 때마다 159MB 파일을 다시 받아 Maven Central이 요청을 거절했다(HTTP 429). 받은 파일을 다시 쓰게 했다.
 
 ## Codex 리뷰 반영
 
