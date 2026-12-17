@@ -222,7 +222,7 @@ def verify_repository_workflows(root: Path, policy: Mapping[str, Any], *, promot
             _require_fragments(
                 release_publish,
                 (
-                    "needs: [agent-contracts, build-inputs, static-analysis, lint-tests, unit-tests, screenshot-tests, assemble, release-assemble, coverage, mutation]",
+                    "needs: [agent-contracts, build-inputs, convention-tests, static-analysis, lint-tests, screenshot-tests, assemble, release-assemble, coverage, mutation]",
                     receipt_name,
                     receipt_path,
                     "      - uses: ./.github/actions/setup-build-inputs\n",

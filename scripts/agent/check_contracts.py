@@ -83,9 +83,10 @@ RELEASE_JOB_ANCHORS = {
 }
 RELEASE_JOB_PREREQUISITES = {
     "agent-contracts",
+    "build-inputs",
+    "convention-tests",
     "static-analysis",
     "lint-tests",
-    "unit-tests",
     "screenshot-tests",
     "assemble",
     "release-assemble",
@@ -182,6 +183,17 @@ CONVENTION_TEST_ARGUMENTS = [
     "--no-configuration-cache",
     "--warning-mode=fail",
 ]
+BUILD_GATE_EXPRESSION = "${{ needs.scope.outputs.build == 'true' }}"
+BUILD_SCOPE_OUTPUT = "${{ steps.paths.outputs.build }}"
+BUILD_SCOPE_SCRIPT = r"""
+build=false
+if [[ -z $BASE ]] || ! git diff --quiet "$BASE...HEAD" -- \
+  .github build-logic config/quality config/robolectric gradle gradle.properties gradlew \
+  '*.gradle.kts' scripts/quality; then
+  build=true
+fi
+echo "build=$build" >> "$GITHUB_OUTPUT"
+""".strip()
 COVERAGE_GRADLE_ARGUMENTS = [
     "coverageXmlReport",
     "verifyCoverageReport",
@@ -736,7 +748,7 @@ def check_mutation_workflow_contracts(root: Path) -> list[str]:
     runs = {
         (".github/workflows/android.yml", "mutation"): (
             'if [[ -n $BASE ]]; then scripts/quality/run_pitest.sh --base "$BASE"; else scripts/quality/run_pitest.sh; fi',
-            {"BASE": "${{ github.event.pull_request.base.sha }}"},
+            {"BASE": "${{ needs.scope.outputs.build != 'true' && github.event.pull_request.base.sha || '' }}"},
         ),
         (".github/workflows/mutation-schedule.yml", "mutation-scheduled"): ("scripts/quality/run_pitest.sh", {}),
     }
@@ -759,7 +771,7 @@ def check_mutation_workflow_contracts(root: Path) -> list[str]:
             len(measured) != 1
             or measured[0]["fields"]["run"].strip() != command
             or "if" in measured[0]["fields"]
-            or measured[0]["nested"].get("env", {}) != environment
+            or measured[0]["nested"].get("env", {}) != {key: yaml_scalar(value) for key, value in environment.items()}
         ):
             issues.append(issue(path, line, "mutation command drifted"))
         if not any("upload-artifact@" in step["fields"].get("uses", "") and step["fields"].get("if") == "always()" for step in steps):
@@ -815,10 +827,9 @@ def check_lint_workflow_contracts(workflow: str) -> list[str]:
         job_line = source_line(workflow, match.start())
         job_fields = workflow_job_fields(body)
         job_raw_fields = workflow_job_raw_fields(body)
-        expected_timeout = "60" if job_name == "static-analysis" else "30"
-        if job_fields.get("timeout-minutes") != expected_timeout:
+        if job_fields.get("timeout-minutes") != "30":
             issues.append(
-                issue(workflow_path, job_line, f"{job_name} timeout must be {expected_timeout} minutes")
+                issue(workflow_path, job_line, f"{job_name} timeout must be 30 minutes")
             )
         if "if" in job_fields:
             issues.append(
@@ -845,12 +856,6 @@ def check_lint_workflow_contracts(workflow: str) -> list[str]:
             (arguments, standalone)
             for invocations, standalone in parsed_runs
             for arguments in invocations
-        ]
-        convention_test_invocations = [
-            (step, arguments, standalone)
-            for step, (invocations, standalone) in zip(steps, parsed_runs)
-            for arguments in invocations
-            if normalize_gradle_arguments(arguments) == CONVENTION_TEST_ARGUMENTS
         ]
         lint_arguments = max(
             gradle_invocations,
@@ -886,10 +891,7 @@ def check_lint_workflow_contracts(workflow: str) -> list[str]:
                     f"{job_name} command must not exclude lint tasks",
                 )
             )
-        expected_invocation_count = 2 if job_name == "static-analysis" else 1
-        if gradle_invocations and (
-            len(gradle_invocations) != expected_invocation_count or not lint_arguments[1]
-        ):
+        if gradle_invocations and (len(gradle_invocations) != 1 or not lint_arguments[1]):
             issues.append(
                 issue(
                     workflow_path,
@@ -918,43 +920,6 @@ def check_lint_workflow_contracts(workflow: str) -> list[str]:
                             workflow_path,
                             job_line,
                             "static-analysis dependency and ABI gate step must be unconditional and blocking",
-                        )
-                    )
-            convention_test_steps = [
-                step
-                for step, _, standalone in convention_test_invocations
-                if standalone
-            ]
-            if not convention_test_steps:
-                issues.append(
-                    issue(
-                        workflow_path,
-                        job_line,
-                        "static-analysis command missing: convention plugin tests",
-                    )
-                )
-            else:
-                convention_fields = convention_test_steps[0]["fields"]
-                if (
-                    "continue-on-error" in convention_fields
-                    and static_workflow_boolean(
-                        convention_fields["continue-on-error"]
-                    )
-                    is not False
-                ):
-                    issues.append(
-                        issue(
-                            workflow_path,
-                            job_line,
-                            "static-analysis convention plugin tests step must be blocking",
-                        )
-                    )
-                if "if" in convention_fields:
-                    issues.append(
-                        issue(
-                            workflow_path,
-                            job_line,
-                            "static-analysis convention plugin tests step must not be disabled",
                         )
                     )
         if normalized_arguments and normalized_arguments != contract["arguments"]:
@@ -1033,6 +998,57 @@ def check_lint_workflow_contracts(workflow: str) -> list[str]:
                             "dependency and public API report upload must use exact blocking paths",
                         )
                     )
+    return issues
+
+
+def check_build_gate_contracts(workflow: str) -> list[str]:
+    """Long build jobs may be skipped only on a pull request that leaves the build alone."""
+    path = ".github/workflows/android.yml"
+    issues: list[str] = []
+    bodies: dict[str, str] = {}
+    for name in ("scope", "convention-tests", "build-inputs"):
+        match = re.search(WORKFLOW_JOB_TEMPLATE.format(job=name), workflow)
+        if match is None:
+            issues.append(issue(path, 1, f"workflow job missing: {name}"))
+            continue
+        body = bodies[name] = match.group("body")
+        fields, line = workflow_job_fields(body), source_line(workflow, match.start())
+        if "continue-on-error" in fields:
+            issues.append(issue(path, line, f"{name} must be blocking"))
+        if name != "scope" and (
+            fields.get("needs") != "scope" or fields.get("if") != yaml_scalar(BUILD_GATE_EXPRESSION)
+        ):
+            issues.append(issue(path, line, f"{name} may only depend on the build scope"))
+
+    if "scope" in bodies:
+        steps = workflow_steps(bodies["scope"])
+        if (
+            "if" in workflow_job_fields(bodies["scope"])
+            or f"      build: {BUILD_SCOPE_OUTPUT}" not in bodies["scope"].splitlines()
+            or len(steps) != 2
+            or steps[0]["nested"].get("with", {}).get("fetch-depth") != "0"
+            or any({"if", "continue-on-error"} & set(step["fields"]) for step in steps)
+            or steps[1]["fields"].get("id") != "paths"
+            or steps[1]["nested"].get("env") != {"BASE": "${{ github.event.pull_request.base.sha }}"}
+            or steps[1]["fields"].get("run", "").strip() != BUILD_SCOPE_SCRIPT
+        ):
+            issues.append(issue(path, 1, "build scope must fail toward running the long jobs"))
+
+    if "convention-tests" in bodies:
+        runs = [
+            (step, arguments, standalone)
+            for step in workflow_steps(bodies["convention-tests"])
+            for invocations, standalone in [shell_gradle_arguments(step["fields"].get("run", ""))]
+            for arguments in invocations
+        ]
+        if (
+            len(runs) != 1
+            or not runs[0][2]
+            or normalize_gradle_arguments(runs[0][1]) != CONVENTION_TEST_ARGUMENTS
+        ):
+            issues.append(issue(path, 1, "convention-tests must run the convention plugin tests"))
+        elif {"if", "continue-on-error"} & set(runs[0][0]["fields"]):
+            issues.append(issue(path, 1, "convention plugin tests must be unconditional and blocking"))
     return issues
 
 
@@ -1402,6 +1418,7 @@ def check_ci_contracts(root: Path) -> list[str]:
     if workflow_path.is_file():
         workflow = workflow_path.read_text(errors="replace")
         issues += check_lint_workflow_contracts(workflow)
+        issues += check_build_gate_contracts(workflow)
         issues += check_forbidden_abi_automation(root, workflow)
         issues += check_coverage_workflow_contract(workflow)
         release_job = RELEASE_JOB.search(workflow)

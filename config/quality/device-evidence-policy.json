@@ -142,7 +142,7 @@
         "receipt": 30,
         "verify": 90
       },
-      "reportOnly": true,
+      "reportOnly": false,
       "resultRoots": [
         "app/build/outputs/androidTest-results/managedDevice/debug/flavors/demo/gasstationPixel2Api28",
         "app/build/outputs/managed_device_android_test_additional_output/debug/flavors/demo/gasstationPixel2Api28",

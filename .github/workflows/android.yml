@@ -21,6 +21,30 @@ permissions:
   contents: read
 
 jobs:
+  # Ordinary pull requests skip the two long jobs. Pushes, tags and a failed comparison run them.
+  scope:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      build: ${{ steps.paths.outputs.build }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Find build changes
+        id: paths
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          build=false
+          if [[ -z $BASE ]] || ! git diff --quiet "$BASE...HEAD" -- \
+            .github build-logic config/quality config/robolectric gradle gradle.properties gradlew \
+            '*.gradle.kts' scripts/quality; then
+            build=true
+          fi
+          echo "build=$build" >> "$GITHUB_OUTPUT"
+
   agent-contracts:
     runs-on: ubuntu-24.04
     steps:
@@ -38,6 +62,8 @@ jobs:
           scripts/agent/check-contracts.sh --ci
 
   build-inputs:
+    needs: scope
+    if: ${{ needs.scope.outputs.build == 'true' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
@@ -84,9 +110,22 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-  static-analysis:
+  convention-tests:
+    needs: scope
+    if: ${{ needs.scope.outputs.build == 'true' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-build-inputs
+      - name: Convention plugin tests
+        run: scripts/quality/build_inputs/run_gradle.sh :build-logic:convention:test --no-configuration-cache --warning-mode fail
+
+  static-analysis:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -112,8 +151,6 @@ jobs:
             -Pgasstation.lintTestSources=false \
             --warning-mode fail \
             --continue
-      - name: Convention plugin tests
-        run: scripts/quality/build_inputs/run_gradle.sh :build-logic:convention:test --no-configuration-cache --warning-mode fail
       - name: Upload production lint reports
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
@@ -160,42 +197,6 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-  unit-tests:
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          persist-credentials: false
-      - uses: ./.github/actions/setup-build-inputs
-      - name: Unit Tests
-        # Regular unit-test tasks exclude Roborazzi screenshot classes; screenshot-tests owns screenshot regression.
-        run: |
-          scripts/quality/build_inputs/run_gradle.sh \
-            :domain:location:test \
-            :core:model:test \
-            :domain:station:test \
-            :domain:settings:test \
-            :core:database:testDebugUnitTest \
-            :core:database:compileDebugAndroidTestKotlin \
-            :core:datastore:testDebugUnitTest \
-            :core:designsystem:testDebugUnitTest \
-            :core:location:testDebugUnitTest \
-            :core:network:test \
-            :core:observability:test \
-            :data:settings:testDebugUnitTest \
-            :data:station:testDebugUnitTest \
-            :feature:settings:testDebugUnitTest \
-            :feature:station-list:testDebugUnitTest \
-            :feature:watchlist:testDebugUnitTest \
-            :app:testDemoDebugUnitTest \
-            :app:testProdDebugUnitTest \
-            :app:compileDemoDebugAndroidTestKotlin \
-            :tools:demo-seed:test \
-            --warning-mode fail
-
-      - name: Verify Room schema history
-        run: scripts/agent/verify-room-schemas.sh
-
   screenshot-tests:
     runs-on: ubuntu-24.04
     steps:
@@ -227,6 +228,12 @@ jobs:
           scripts/quality/build_inputs/run_gradle.sh :app:assembleDemoDebug --warning-mode fail
           scripts/quality/build_inputs/run_gradle.sh :app:assembleProdDebug --warning-mode fail
           scripts/quality/build_inputs/run_gradle.sh :benchmark:assemble --warning-mode fail
+      - name: Compile device tests
+        run: >-
+          scripts/quality/build_inputs/run_gradle.sh :app:compileDemoDebugAndroidTestKotlin
+          :core:database:compileDebugAndroidTestKotlin --warning-mode fail
+      - name: Verify Room schema history
+        run: scripts/agent/verify-room-schemas.sh
       - name: Prepare demo APK
         if: ${{ startsWith(github.ref, 'refs/tags/v') }}
         run: |
@@ -317,7 +324,8 @@ jobs:
               encoding="utf-8",
           )
           PY
-      - name: Verify trustworthy coverage
+      - name: Unit tests and coverage
+        # coverageXmlReport runs every module's unit tests, so no other job repeats them.
         run: |
           scripts/quality/build_inputs/run_gradle.sh coverageXmlReport verifyCoverageReport \
             -Pgasstation.coverageSourceCommit="$GITHUB_SHA" \
@@ -353,6 +361,7 @@ jobs:
           files: "**/build/reports/coverage/*/report.xml"
 
   mutation:
+    needs: scope
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
@@ -363,7 +372,7 @@ jobs:
       - uses: ./.github/actions/setup-build-inputs
       - name: Mutation
         env:
-          BASE: ${{ github.event.pull_request.base.sha }}
+          BASE: ${{ needs.scope.outputs.build != 'true' && github.event.pull_request.base.sha || '' }}
         run: |
           if [[ -n $BASE ]]; then scripts/quality/run_pitest.sh --base "$BASE"; else scripts/quality/run_pitest.sh; fi
       - name: Upload mutation evidence
@@ -381,7 +390,7 @@ jobs:
   release-publish:
     runs-on: ubuntu-24.04
     if: ${{ startsWith(github.ref, 'refs/tags/v') }}
-    needs: [agent-contracts, build-inputs, static-analysis, lint-tests, unit-tests, screenshot-tests, assemble, release-assemble, coverage, mutation]
+    needs: [agent-contracts, build-inputs, convention-tests, static-analysis, lint-tests, screenshot-tests, assemble, release-assemble, coverage, mutation]
     permissions:
       contents: write
     steps:
