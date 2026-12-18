@@ -1,0 +1,53 @@
+version: 2
+updates:
+  # Monthly (first day of the month), split by family so one incompatible bump does not hold back the rest.
+  # A dependency joins the first group whose pattern matches it.
+  - package-ecosystem: gradle
+    directory: /
+    schedule:
+      interval: monthly
+      time: "09:00"
+      timezone: Asia/Seoul
+    open-pull-requests-limit: 5
+    groups:
+      build-toolchain:
+        patterns:
+          - "com.android*"
+          - "com.google.devtools.ksp*"
+          - "org.jetbrains.kotlin:*"
+          - "org.jetbrains.kotlin.*"
+          - "com.diffplug.spotless*"
+          - "info.solidsoft*"
+          - "org.ow2.asm*"
+      test-tooling:
+        patterns:
+          - "org.robolectric*"
+          - "io.github.takahirom.roborazzi*"
+          - "androidx.test*"
+          - "junit*"
+          - "app.cash.turbine*"
+      androidx:
+        patterns:
+          - "androidx.*"
+          - "com.google.accompanist*"
+      libraries:
+        patterns:
+          - "*"
+        exclude-patterns:
+          # The wrapper is pinned in config/quality/build-inputs.json and comes as its own PR.
+          - "gradle"
+          - "gradle-wrapper"
+
+  # Action pins live in config/quality/build-inputs.json: regenerate the policy on the
+  # PR branch before merging (docs/runbooks/build-input-provenance.md).
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+      time: "09:00"
+      timezone: Asia/Seoul
+    open-pull-requests-limit: 5
+    groups:
+      github-actions:
+        patterns:
+          - "*"

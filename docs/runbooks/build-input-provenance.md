@@ -13,6 +13,7 @@ SHA-256을 대조하면 내려받은 파일이 이전에 검토한 파일과 같
 - **Gradle**에서 제공하는 체크섬으로 9.6.1 배포 파일과 래퍼 JAR을 확인한다. 배포 URL과 래퍼 설정도 함께 확인한 후 빌드, 테스트, 린트와 구성 캐시 검사를 다시 실행한다.
 - **GitHub Actions**는 공식 API로 릴리스 태그의 종류와 최종 커밋을 확인한다. 외부 액션의 `uses`에는 전체 커밋 SHA를 쓴다. 복합 액션은 하위 액션의 `uses`, 매니페스트 해시, 실행 환경까지 확인한다.
 - **Linux x64 Temurin**은 컴파일용 `17.0.20+8`과 실행용 `21.0.12.1+1`을 사용한다. 버전별 공식 URL, 바이트 수, SHA-256을 확인하고 압축을 푼 뒤 `release`와 `bin/java`를 대조한다. 보안 업데이트도 정책을 먼저 검토한다.
+- **Dependabot**은 [설정](../../.github/dependabot.yml)에 따라 매월 첫날 Maven 의존성을 네 묶음(빌드 도구, 테스트 도구, AndroidX, 나머지 라이브러리)으로, GitHub Actions와 Gradle 래퍼를 따로 제안한다. Actions와 래퍼 PR은 정책에 고정된 값을 바꾸므로 위 절차로 정책 파일을 다시 만들어 같은 PR 브랜치에 커밋한 뒤 병합한다.
 - **환경 변수** 중 `JAVA_HOME`, `JAVA_HOME_17_X64`, `JAVA_HOME_21_X64`, `PATH`, `GRADLE_USER_HOME`은 실행기가 관리한다. `GRADLE_OPTS`, `JAVA_OPTS`, `JAVA_TOOL_OPTIONS`, `JDK_JAVA_OPTIONS`, `_JAVA_OPTIONS`, `ORG_GRADLE_PROJECT_*`를 통해 외부 옵션을 주입하지 않는다.
 
 ### Temurin 다운로드가 실패한 경우
