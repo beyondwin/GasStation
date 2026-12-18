@@ -94,7 +94,7 @@ fun GradlePluginTestProject.writeRootQualityFixture(
             "gradle/libs.versions.toml",
             """
             [versions]
-            kotlin = "2.4.10"
+            kotlin = "2.4.21"
 
             [libraries]
             kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
@@ -146,7 +146,7 @@ fun GradlePluginTestProject.writeRootQualityFixture(
                 if (fixture.contractApiFixture && module == ":core:model") {
                     appendLine()
                     appendLine(
-                        "dependencies { compileOnly(\"org.jetbrains.kotlin:kotlin-stdlib:2.4.10\") }",
+                        "dependencies { compileOnly(\"org.jetbrains.kotlin:kotlin-stdlib:2.4.21\") }",
                     )
                     appendLine()
                     appendLine("afterEvaluate {")
