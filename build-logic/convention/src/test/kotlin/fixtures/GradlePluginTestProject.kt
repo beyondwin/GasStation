@@ -156,6 +156,8 @@ class GradlePluginTestProject private constructor(
                 "--warning-mode=fail",
                 "--stacktrace",
                 "--gradle-user-home=${selectedGradleUserHome.canonicalPath}",
+                // AGP 9.4+ transforms the 159 MB Robolectric native runtime jar, which can overflow Gradle's default 512 MB heap.
+                DAEMON_HEAP_ARGUMENT,
                 "-Dorg.gradle.java.installations.auto-detect=false",
                 "-Dorg.gradle.java.installations.auto-download=false",
                 "-Dorg.gradle.java.installations.paths=${compileJavaHome.absolutePath},${runtimeJavaHome.absolutePath}",
@@ -459,6 +461,7 @@ class GradlePluginTestProject private constructor(
         private const val GRADLE_USER_HOME_DIRECTORY = "gradle-user-home"
         private const val EXACT_GRADLE_VERSION = "9.6.1"
         private const val MAX_WORKERS_ARGUMENT = "--max-workers=2"
+        private const val DAEMON_HEAP_ARGUMENT = "-Dorg.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8"
         private const val WORKER_PROPERTY = "org.gradle.workers.max"
         private val OPTION_TOKEN_PATTERN = Regex("(?s)-.+")
         private val PROPERTY_JOINED_PREFIXES = listOf("-D", "-P")

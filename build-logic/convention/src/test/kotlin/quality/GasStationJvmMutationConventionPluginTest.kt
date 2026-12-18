@@ -320,7 +320,7 @@ class GasStationJvmMutationConventionPluginTest {
             "gradle/libs.versions.toml",
             """
             [versions]
-            kotlin = "2.4.10"
+            kotlin = "2.4.21"
             [libraries]
             kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
             """.trimIndent(),

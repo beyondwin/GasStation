@@ -9,6 +9,17 @@ updates:
       time: "09:00"
       timezone: Asia/Seoul
     open-pull-requests-limit: 5
+    ignore:
+      # Hilt 2.61 reads Kotlin metadata only up to 2.4 and fails on 2.5 classes.
+      # Remove once a Hilt release supports Kotlin 2.5 metadata.
+      - dependency-name: "org.jetbrains.kotlin:*"
+        versions: [">= 2.5.0"]
+      - dependency-name: "org.jetbrains.kotlin.*"
+        versions: [">= 2.5.0"]
+      # AGP 9.5 lint rejects the lint checks shipped in Lifecycle 2.11 (ObsoleteLintCustomCheck).
+      # Remove once a stable Lifecycle release passes lint on AGP 9.5.
+      - dependency-name: "com.android*"
+        versions: [">= 9.5.0"]
     groups:
       build-toolchain:
         patterns:
