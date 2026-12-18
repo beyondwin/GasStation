@@ -317,7 +317,7 @@ private val COVERAGE_VERSION_CATALOG =
     espresso = "3.7.0"
     androidxTestCore = "1.7.0"
     robolectric = "4.16.1"
-    kotlin = "2.4.10"
+    kotlin = "2.4.21"
 
     [libraries]
     android-desugarJdkLibs = { module = "com.android.tools:desugar_jdk_libs", version.ref = "desugarJdkLibs" }

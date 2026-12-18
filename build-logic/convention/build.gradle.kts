@@ -12,18 +12,18 @@ plugins {
     `kotlin-dsl`
 }
 
-val testKitAapt2Version = "9.3.2-15703166"
+val testKitAapt2Version = "9.4.1-15978811"
 
 // 159 MB. Without this seed every run downloads it again, and Maven Central answers 429.
 val testKitRobolectricRuntime = "org.robolectric/nativeruntime-dist-compat/1.0.18"
 val testKitAapt2Artifacts =
     mapOf(
         "aapt2-$testKitAapt2Version-linux.jar" to
-            "e772a3dae8354764f1b0793903218427f483982445207f2e4ffc8c2026755bd4",
+            "f5bebd466ecf14d341fd465f2756a16d86052f29eb4532003d5ff7bcffd08de5",
         "aapt2-$testKitAapt2Version-osx.jar" to
-            "1e35bc2ce18c3aae840be2a29659ce50d6043e907a44d98ee1cf375d044fa29c",
+            "eb93ce9d0fa121333f12395b3ab30822c5cdb9155737f20d342fe71809757059",
         "aapt2-$testKitAapt2Version.pom" to
-            "96be995aec595ca9d9fc3ae347ea0f22575e7f01f1e5212018a453d9c86e64a3",
+            "8a84707f3dcf60c5ab7fd4638f60dafdf9d0345217e3b35141628f00684e55d0",
     )
 
 fun NioPath.sha256(): String =

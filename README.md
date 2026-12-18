@@ -10,7 +10,7 @@
 [공개된 APK 받기](https://github.com/beyondwin/GasStation/releases) · [웹에서 체험하기](https://gasstation-demo.vercel.app/) · [화면 안내서 PDF](web/demo/GasStation-Guide.pdf) · [개발 문서](docs/README.md)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Kotlin](https://img.shields.io/badge/Kotlin-2.4.10-7F52FF.svg?logo=kotlin)](https://kotlinlang.org)
+[![Kotlin](https://img.shields.io/badge/Kotlin-2.4.21-7F52FF.svg?logo=kotlin)](https://kotlinlang.org)
 [![Compose BOM](https://img.shields.io/badge/Compose%20BOM-2026.08.00-4285F4.svg)](https://developer.android.com/jetpack/compose/bom)
 [![minSdk](https://img.shields.io/badge/minSdk-24-3DDC84.svg)](https://developer.android.com/about/versions)
 

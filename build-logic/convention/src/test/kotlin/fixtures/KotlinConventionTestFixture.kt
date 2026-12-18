@@ -242,7 +242,7 @@ private val DEFAULT_KOTLIN_FIXTURE_SETTINGS =
 private val JVM_VERSION_CATALOG =
     """
     [versions]
-    kotlin = "2.4.10"
+    kotlin = "2.4.21"
 
     [libraries]
     kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
