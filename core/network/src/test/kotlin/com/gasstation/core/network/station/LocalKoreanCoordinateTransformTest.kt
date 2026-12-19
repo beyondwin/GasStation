@@ -1,6 +1,7 @@
 package com.gasstation.core.network.station
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -24,5 +25,29 @@ class LocalKoreanCoordinateTransformTest {
 
         assertEquals(37.497927, wgs84.latitude, 0.0005)
         assertEquals(127.027583, wgs84.longitude, 0.0005)
+    }
+
+    @Test
+    fun `converter keeps the outermost Korean coordinates`() {
+        listOf(
+            33.11 to 126.16, // Marado
+            37.97 to 124.60, // Baengnyeongdo
+            37.24 to 131.87, // Dokdo
+            38.61 to 128.45, // Goseong
+        ).forEach { (latitude, longitude) ->
+            val ktm = LocalKoreanCoordinateTransform.wgs84ToKtm(latitude, longitude)
+            val wgs84 = requireNotNull(LocalKoreanCoordinateTransform.ktmToWgs84(ktm.x, ktm.y))
+
+            assertEquals(latitude, wgs84.latitude, 0.00001)
+            assertEquals(longitude, wgs84.longitude, 0.00001)
+        }
+    }
+
+    @Test
+    fun `converter rejects inputs outside the Korean KATEC range`() {
+        assertNull(LocalKoreanCoordinateTransform.ktmToWgs84(x = 5_000_000.0, y = 5_000_000.0))
+        assertNull(LocalKoreanCoordinateTransform.ktmToWgs84(x = 10_000_000.0, y = 0.0))
+        assertNull(LocalKoreanCoordinateTransform.ktmToWgs84(x = -1.0, y = 500_000.0))
+        assertNull(LocalKoreanCoordinateTransform.ktmToWgs84(x = Double.NaN, y = 500_000.0))
     }
 }

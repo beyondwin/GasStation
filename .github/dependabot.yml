@@ -20,6 +20,14 @@ updates:
       # Remove once a stable Lifecycle release passes lint on AGP 9.5.
       - dependency-name: "com.android*"
         versions: [">= 9.5.0"]
+      # Compose 1.13 needs compileSdk 37.1; the build input policy pins platform android-37.0.
+      # Remove when compileSdk moves to 37.1 or later.
+      - dependency-name: "androidx.compose:compose-bom"
+        versions: [">= 2026.11.0"]
+      # Gradle 9.9 deprecates Configuration.setVisible, which AGP 9.4 still calls, and the build
+      # runs with --warning-mode fail. Remove once AGP moves past 9.4.
+      - dependency-name: "gradle-wrapper"
+        versions: [">= 9.9.0"]
     groups:
       build-toolchain:
         patterns:
