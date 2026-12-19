@@ -1,5 +1,9 @@
 name: Set up verified GasStation build inputs
 description: Install the reviewed JDK pair and configure the pinned Gradle action.
+inputs:
+  shard:
+    description: Matrix leg. The Gradle cache is told apart by its path, so each leg needs its own.
+    default: ""
 runs:
   using: composite
   steps:
@@ -14,9 +18,11 @@ runs:
           --output-root "$output_root"
     - name: Create fresh governed Gradle home
       shell: bash
+      env:
+        SHARD: ${{ inputs.shard }}
       run: |
         set -euo pipefail
-        gradle_home="$RUNNER_TEMP/gasstation-gradle-home-$GITHUB_JOB-$GITHUB_RUN_ATTEMPT"
+        gradle_home="$RUNNER_TEMP/gasstation-gradle-home-$GITHUB_JOB${SHARD:+-$SHARD}-$GITHUB_RUN_ATTEMPT"
         test ! -e "$gradle_home"
         mkdir -p "$gradle_home"
         printf 'GRADLE_USER_HOME=%s\n' "$gradle_home" >> "$GITHUB_ENV"
