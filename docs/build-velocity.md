@@ -28,7 +28,11 @@
 
 [Android CI](../.github/workflows/android.yml)의 `assemble`은 러너의 메모리 사용량이 한꺼번에 늘지 않도록 데모 디버그, 운영 디버그, 벤치마크 빌드를 따로 실행한다.
 
-12월 정리 전 `main`에서 `static-analysis` 41분 중 37분을 Gradle 규칙 테스트가 썼다. 이 테스트와 재현 빌드를 별도 작업으로 나눠 일반 PR에서는 건너뛴다. `coverage`가 모든 단위 테스트를 실행하므로 `unit-tests` 작업은 없앴다. 나눈 뒤의 시간은 CI를 다시 켠 다음 잰다. `main`과 `v*` 태그에서는 `release-assemble`이 검증된 APK를 받아 실행 기록과 대조한다. 작업별 범위는 [배포](deployment.md#경계), 원격 활성 여부는 [CI 운영 상태](deployment.md#ci-운영-상태)에서 확인한다.
+12월 정리 전 `main`에서 `static-analysis` 41분 중 37분을 Gradle 규칙 테스트가 썼다. 이 테스트와 재현 빌드를 별도 작업으로 나눠 일반 PR에서는 건너뛴다. `coverage`가 모든 단위 테스트를 실행하므로 `unit-tests` 작업은 없앴다. 2026년 12월 19일 `v1.6.1`의 `main` CI는 59분 걸렸고 그중 53분을 규칙 테스트가 썼다.
+
+같은 날 규칙 테스트를 러너 세 대로 나눴다. [PR #47](https://github.com/beyondwin/GasStation/pull/47)의 CI에서 세 묶음은 18.8분, 14.8분, 17.0분 걸렸고, 결과를 합치면 52개 클래스, 90개 테스트가 빠짐없이 통과했다. `build-inputs`도 13~17분 걸리므로 묶음을 더 늘려도 전체 시간은 크게 줄지 않는다. `main`을 통과한 커밋에 태그를 붙이면 규칙 테스트 결과를 Gradle 빌드 캐시에서 가져온다. 한 대로 실행하던 `v1.6.1` 태그에서는 36초 만에 끝났다. 캐시가 없으면 태그에서도 다시 실행한다. 작업마다 캐시를 경로로 구분하므로 묶음별로 Gradle 사용자 홈을 따로 둔다.
+
+`main`과 `v*` 태그에서는 `release-assemble`이 검증된 APK를 받아 실행 기록과 대조한다. 작업별 범위는 [배포](deployment.md#경계), 원격 활성 여부는 [CI 운영 상태](deployment.md#ci-운영-상태)에서 확인한다.
 
 ## 변이 테스트 비용
 
