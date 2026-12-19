@@ -1,5 +1,5 @@
 const repo = 'https://github.com/beyondwin/GasStation'
-const apk = repo + '/releases/download/v1.6.0/GasStation-1.6.0-demo-debug.apk'
+const apk = repo + '/releases/download/v1.6.1/GasStation-1.6.1-demo-debug.apk'
 const getApk = `<a class="jump" href="${apk}">데모 APK 받기 ${icon('open',18)}</a>`
 const designPages = [['gallery','화면 모음'],['system','컴포넌트'],['brand','브랜드']]
 function topbar(){
@@ -53,7 +53,7 @@ function cover(){
       <details><summary>영상 내용 읽기</summary>주유량을 60L로 바꾸고 최저가 주유소로 이동합니다. 관심 목록을 가격순으로 정렬하고, 관심을 해제한 뒤 실행 취소로 복원합니다.</details>
     </figure>
   </section>
-  <footer>${wordmark}<a href="${repo}">GitHub</a><a href="${repo}/releases/tag/v1.6.0">v1.6.0</a><a href="#intro">맨 위로</a></footer>`
+  <footer>${wordmark}<a href="${repo}">GitHub</a><a href="${repo}/releases/tag/v1.6.1">v1.6.1</a><a href="#intro">맨 위로</a></footer>`
 }
 function updatePitch(){
   const rows=query(state), fuel=choice(state,'fuel')

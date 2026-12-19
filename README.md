@@ -11,7 +11,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.4.21-7F52FF.svg?logo=kotlin)](https://kotlinlang.org)
-[![Compose BOM](https://img.shields.io/badge/Compose%20BOM-2026.08.00-4285F4.svg)](https://developer.android.com/jetpack/compose/bom)
+[![Compose BOM](https://img.shields.io/badge/Compose%20BOM-2026.09.00-4285F4.svg)](https://developer.android.com/jetpack/compose/bom)
 [![minSdk](https://img.shields.io/badge/minSdk-24-3DDC84.svg)](https://developer.android.com/about/versions)
 
 최저가 요약을 누르면 정렬을 유지한 채 해당 주유소로 이동합니다. 주유량을 눌러 20·40·60L를 바꾸면 목록 평균과의 차액을 볼 수 있습니다. 이동 비용은 제외합니다.
@@ -79,4 +79,4 @@ Kotlin과 Jetpack Compose로 만든 앱입니다. [18개 모듈][18-module] 중 
 
 ## 버전
 
-[앱 빌드 설정](app/build.gradle.kts)의 버전은 `1.6.0` (`versionCode` 12)입니다. 설치용 데모 APK는 [GitHub Releases](https://github.com/beyondwin/GasStation/releases/latest)에서 받을 수 있습니다. [변경 사항](docs/release-notes/2026-12-13-v1.6.0.md)에서 가격 비교와 관심 목록 사용법을 확인하세요. 버전별 변경 내역은 [릴리스 노트](docs/release-notes/README.md)에서 확인하세요.
+[앱 빌드 설정](app/build.gradle.kts)의 버전은 `1.6.1` (`versionCode` 13)입니다. 설치용 데모 APK는 [GitHub Releases](https://github.com/beyondwin/GasStation/releases/latest)에서 받을 수 있습니다. [v1.6.0 변경 사항](docs/release-notes/2026-12-13-v1.6.0.md)에서 가격 비교와 관심 목록 사용법을 확인하세요. 버전별 변경 내역은 [릴리스 노트](docs/release-notes/README.md)에서 확인하세요.
