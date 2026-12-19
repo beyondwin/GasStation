@@ -266,7 +266,28 @@ val testKitRuntimeJavaLauncher = testKitJavaToolchains.launcherFor {
     vendor.set(JvmVendorSpec.ADOPTIUM)
 }
 
+// Hosted CI runs "1/3", "2/3" and "3/3" on separate runners. Without the variable every test runs.
+val conventionTestShard = providers.environmentVariable("GASSTATION_CONVENTION_TEST_SHARD")
+
 tasks.withType<Test>().configureEach {
+    if (conventionTestShard.isPresent) {
+        val shard = conventionTestShard.get()
+        val match =
+            checkNotNull(Regex("([1-9])/([1-9])").matchEntire(shard)) { "Invalid convention test shard: $shard" }
+        val (index, total) = match.destructured.toList().map(String::toInt)
+        check(index <= total) { "Invalid convention test shard: $shard" }
+        inputs.property("conventionTestShard", shard)
+        val classesDirs = testClassesDirs
+        val testClasses by lazy {
+            classesDirs.asFileTree.files.map { it.name }.filter { it.endsWith("Test.class") }.sorted()
+        }
+        // Every class name maps to exactly one shard. Names outside the list fall into the last one.
+        exclude { element ->
+            val className = element.name.removeSuffix(".class").substringBefore('$')
+            !element.isDirectory &&
+                Math.floorMod(testClasses.indexOf("$className.class"), total) != index - 1
+        }
+    }
     dependsOn(prepareTestKitReadOnlyDependencyCache)
     finalizedBy(verifyTestKitReadOnlyDependencyCache)
     inputs.property("testKitCompileJavaHome", testKitCompileJavaLauncher.map { it.metadata.installationPath.asFile.canonicalPath })
@@ -281,7 +302,7 @@ tasks.withType<Test>().configureEach {
         "GRADLE_RO_DEP_CACHE",
         testKitReadOnlyDependencyCache.get().asFile.absolutePath,
     )
-    // Hosted CI took 40 minutes and then ran past 50 on the same build logic, so the outer limit is 75 minutes.
+    // All tests on one hosted runner took 36 to 52 minutes, so the outer limit is 75 minutes.
     // Nested module Test tasks keep their own 15-minute timeout.
     timeout.set(Duration.ofMinutes(75))
     maxParallelForks = 5

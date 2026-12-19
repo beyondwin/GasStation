@@ -201,6 +201,13 @@ CONVENTION_TEST_ARGUMENTS = [
     "--no-configuration-cache",
     "--warning-mode=fail",
 ]
+CONVENTION_TEST_MATRIX = '''
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ["1/3", "2/3", "3/3"]
+'''
+CONVENTION_TEST_ENV = {"GASSTATION_CONVENTION_TEST_SHARD": "${{ matrix.shard }}"}
 BUILD_GATE_EXPRESSION = "${{ needs.scope.outputs.build == 'true' }}"
 BUILD_SCOPE_OUTPUT = "${{ steps.paths.outputs.build }}"
 BUILD_SCOPE_SCRIPT = r"""
@@ -1102,6 +1109,12 @@ def check_build_gate_contracts(workflow: str) -> list[str]:
             issues.append(issue(path, 1, "convention-tests must run the convention plugin tests"))
         elif {"if", "continue-on-error"} & set(runs[0][0]["fields"]):
             issues.append(issue(path, 1, "convention plugin tests must be unconditional and blocking"))
+        # A missing shard would silently drop a third of the tests.
+        elif (
+            CONVENTION_TEST_MATRIX not in f"\n{bodies['convention-tests']}"
+            or runs[0][0]["nested"].get("env") != CONVENTION_TEST_ENV
+        ):
+            issues.append(issue(path, 1, "convention-tests must run every shard"))
     return issues
 
 

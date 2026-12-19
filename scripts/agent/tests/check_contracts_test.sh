@@ -226,8 +226,14 @@ jobs:
     needs: scope
     if: ${{ needs.scope.outputs.build == 'true' }}
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ["1/3", "2/3", "3/3"]
     steps:
       - name: Convention plugin tests
+        env:
+          GASSTATION_CONVENTION_TEST_SHARD: ${{ matrix.shard }}
         run: ./gradlew :build-logic:convention:test --no-configuration-cache --warning-mode fail
   static-analysis:
     runs-on: ubuntu-latest
@@ -981,6 +987,8 @@ release-without-convention|build-inputs, convention-tests,|build-inputs,|tag rel
 release-without-reproduction|agent-contracts, build-inputs,|agent-contracts,|tag release publishing prerequisite missing: build-inputs
 gate-never-true|outputs.build == 'true'|outputs.build == 'yes'|may only depend on the build scope
 scope-misses-build-logic|.github build-logic config/quality|.github config/quality|build scope must fail toward running the long jobs
+convention-drops-a-shard|"1/3", "2/3", "3/3"|"1/3", "2/3"|convention-tests must run every shard
+convention-repeats-a-shard|TEST_SHARD: ${{ matrix.shard }}|TEST_SHARD: 1/3|convention-tests must run every shard
 scope-skips-on-error|! git diff --quiet|git diff --exit-code|build scope must fail toward running the long jobs
 CASES
 
