@@ -12,7 +12,7 @@ from typing import Any, Mapping, Sequence
 
 from .contracts import BuildInputError, sha256_file
 from .receipts import load_canonical_receipt, write_canonical_receipt
-from .runtime import InstalledJdks, sanitized_environment, sealed_gradle_arguments
+from .runtime import GRADLE_LAUNCHER, InstalledJdks, sanitized_environment
 
 
 _FORBIDDEN_COPY_PARTS = {".git", ".gradle", "build"}
@@ -247,17 +247,15 @@ def _run_build(
         gradle_home=gradle_home,
         source_date_epoch=str(source_date_epoch),
     )
-    arguments = sealed_gradle_arguments(
-        [
-            task,
-            "--no-build-cache",
-            "--no-configuration-cache",
-            "--rerun-tasks",
-            "--project-cache-dir",
-            str(project_cache),
-        ],
-        installed=installed,
-    )
+    arguments = [
+        GRADLE_LAUNCHER,
+        task,
+        "--no-build-cache",
+        "--no-configuration-cache",
+        "--rerun-tasks",
+        "--project-cache-dir",
+        str(project_cache),
+    ]
     completed = subprocess.run(
         arguments,
         cwd=source,

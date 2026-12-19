@@ -236,6 +236,10 @@ def inspect_installed_jdks(
     return tuple(sorted(rows, key=lambda row: row["role"]))
 
 
+# Adds the sealed toolchain arguments itself and tries a failed download again.
+GRADLE_LAUNCHER = "scripts/quality/build_inputs/run_gradle.sh"
+
+
 def sealed_gradle_arguments(
     tasks_and_flags: Sequence[str],
     *,

@@ -6,6 +6,7 @@ import json
 import os
 import base64
 import shutil
+import subprocess
 import tarfile
 import tempfile
 import threading
@@ -123,6 +124,95 @@ class CanonicalPolicyTest(unittest.TestCase):
                     load_policy(candidate, root=ROOT)
 
 
+class GradleLauncherTest(unittest.TestCase):
+    PLUGIN_MISS = "Plugin [id: 'org.example', version: '1'] was not found in any of the following sources:"
+    WRAPPER_MISS = (
+        'Exception in thread "main" java.net.SocketException: Unexpected end of file from server\n'
+        "\tat org.gradle.wrapper.Download.download(SourceFile:1)"
+    )
+
+    def launch(self, *failures: str) -> tuple[subprocess.CompletedProcess[str], list[str], list[str]]:
+        """Run the launcher on a wrapper that fails once per message. Return the result, runs and waits."""
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            launcher = root / "scripts/quality/build_inputs/run_gradle.sh"
+            java_bin = root / "jdk21/bin"
+            launcher.parent.mkdir(parents=True)
+            java_bin.mkdir(parents=True)
+            shutil.copy(ROOT / "scripts/quality/build_inputs/run_gradle.sh", launcher)
+            for index, message in enumerate(failures, 1):
+                (root / f"failure-{index}").write_text(message + "\n", encoding="utf-8")
+            # The launcher requires this directory first in PATH, so its sleep replaces the real one.
+            stubs = {
+                root / "gradlew": (
+                    'printf "%s\\n" "$*" >>runs\n'
+                    "echo on-stdout\n"
+                    'failure="failure-$(wc -l <runs | tr -d " ")"\n'
+                    'if [[ -f $failure ]]; then cat "$failure" >&2; exit 7; fi\n'
+                ),
+                java_bin / "sleep": 'printf "%s\\n" "$1" >>waits\n',
+            }
+            for path, body in stubs.items():
+                path.write_text("#!/usr/bin/env bash\n" + body, encoding="utf-8")
+                path.chmod(0o755)
+            result = subprocess.run(
+                [launcher, "help"],
+                cwd=root,
+                env={
+                    "GRADLE_USER_HOME": str(root / "gradle-home"),
+                    "JAVA_HOME": str(root / "jdk21"),
+                    "JAVA_HOME_17_X64": str(root / "jdk17"),
+                    "JAVA_HOME_21_X64": str(root / "jdk21"),
+                    "PATH": f"{java_bin}:/usr/bin:/bin",
+                    "TMPDIR": str(root),
+                },
+                text=True,
+                capture_output=True,
+                timeout=60,
+            )
+            self.assertEqual([], list(root.glob("tmp.*")))
+            lines = [
+                (root / name).read_text(encoding="utf-8").splitlines() if (root / name).is_file() else []
+                for name in ("runs", "waits")
+            ]
+            return result, lines[0], lines[1]
+
+    def test_failed_downloads_are_tried_again_with_the_same_arguments(self) -> None:
+        result, runs, waits = self.launch(self.PLUGIN_MISS, self.WRAPPER_MISS)
+
+        self.assertEqual(0, result.returncode, result.stderr)
+        self.assertEqual(3, len(runs))
+        self.assertEqual(1, len(set(runs)))
+        self.assertTrue(runs[0].startswith("help -Dorg.gradle.java.installations.auto-detect=false"))
+        self.assertEqual(["10", "30"], waits)
+        self.assertIn(self.PLUGIN_MISS, result.stderr)
+        self.assertEqual("on-stdout\n" * 3, result.stdout)
+
+    def test_a_download_that_keeps_failing_fails_the_run(self) -> None:
+        result, runs, _ = self.launch(*[self.PLUGIN_MISS] * 4)
+
+        self.assertEqual(7, result.returncode)
+        self.assertEqual(3, len(runs))
+
+    def test_other_failures_are_not_tried_again(self) -> None:
+        for message in ("There were failing tests.", "Could not resolve project :missing."):
+            with self.subTest(message=message):
+                result, runs, waits = self.launch(message)
+
+                self.assertEqual(7, result.returncode)
+                self.assertEqual((1, []), (len(runs), waits))
+
+
+class SetupActionCacheTest(unittest.TestCase):
+    """A poor entry from a failed job, or one saved under another path, makes a tag repeat the work."""
+
+    def test_reruns_share_the_cache_path_and_failed_jobs_save_nothing(self) -> None:
+        action = (ROOT / ".github/actions/setup-build-inputs/action.yml").read_text(encoding="utf-8")
+
+        self.assertNotIn("GITHUB_RUN_ATTEMPT", action)
+        self.assertIn("cache-read-only: ${{ job.status != 'success' ||", action)
+
+
 class WrapperAndInvocationTest(unittest.TestCase):
     def test_governed_command_failure_preserves_redacted_bounded_terminal_cause(self) -> None:
         completed = mock.Mock(
@@ -133,7 +223,6 @@ class WrapperAndInvocationTest(unittest.TestCase):
             with self.assertRaises(BuildInputError) as raised:
                 _run_closed_command(
                     ["python3", "governed.py"],
-                    installed=mock.Mock(),
                     environment={},
                     cwd=ROOT,
                 )

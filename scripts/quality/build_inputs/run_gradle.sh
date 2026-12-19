@@ -28,7 +28,25 @@ for argument in "$@"; do
   esac
 done
 
-exec "$root/gradlew" "$@" \
-  -Dorg.gradle.java.installations.auto-detect=false \
-  -Dorg.gradle.java.installations.auto-download=false \
+command=(
+  "$root/gradlew" "$@"
+  -Dorg.gradle.java.installations.auto-detect=false
+  -Dorg.gradle.java.installations.auto-download=false
   "-Dorg.gradle.java.installations.paths=$JAVA_HOME_17_X64,$JAVA_HOME_21_X64"
+)
+
+# plugins.gradle.org and services.gradle.org sometimes do not answer a runner, and one such miss
+# fails the whole job. Only a failed download is tried again; any other failure ends the run.
+download_failure='at org\.gradle\.wrapper\.Download\.|Could not (GET|HEAD) .https://|Could not download |^Plugin \[id: .* was not found in any of the following sources'
+errors=$(mktemp)
+trap 'rm -f "$errors"' EXIT
+for delay in 10 30 ""; do
+  status=0
+  # Only stderr goes through tee, so callers that parse stdout still get it unchanged.
+  { "${command[@]}" 2>&1 >&3 3>&- | tee "$errors" >&2; } 3>&1 || status=$?
+  if ((status == 0)) || [[ -z $delay ]] || ! grep -Eq "$download_failure" "$errors"; then
+    exit "$status"
+  fi
+  printf 'Gradle could not download a file. Trying again in %s seconds.\n' "$delay" >&2
+  sleep "$delay"
+done
