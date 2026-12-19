@@ -33,12 +33,11 @@ object LocalKoreanCoordinateTransform {
     }
 
     fun ktmToWgs84(x: Double, y: Double): Coordinates? {
-        // proj4j returns plausible WGS84 values for some inputs far outside Korea, so the range is
-        // checked here. At this untrusted-input boundary a bad row is filtered, not a crash.
+        // At this untrusted-input boundary a bad row is filtered, not a crash. Far outside Korea proj4j
+        // either throws or returns plausible WGS84 values, so only inputs in range reach it.
         if (x !in KATEC_X_RANGE || y !in KATEC_Y_RANGE) return null
         val target = ProjCoordinate()
-        runCatching { katecToWgs84Transform.transform(ProjCoordinate(x, y), target) }
-            .getOrNull() ?: return null
+        katecToWgs84Transform.transform(ProjCoordinate(x, y), target)
         return Coordinates.ofOrNull(
             latitude = target.y,
             longitude = target.x,
