@@ -99,7 +99,7 @@ gh release download vX.Y.Z --dir <empty-directory>
 
 이 검사는 같은 호스트에서 만든 서명 전 운영 APK만 다룬다. 데모 디버그 APK, 서명한 APK, 서로 다른 운영체제에서의 재현성은 별도 검증이 필요하다. GitHub에서 해당 커밋을 실행한 기록이 없으면 `HOSTED BUILD-INPUT EVIDENCE: NOT RUN`으로 남긴다. 결과가 다를 때는 [빌드 입력과 재현성](runbooks/build-input-provenance.md)을 참고한다.
 
-초기 구현 `12e619b8`과 후속 수정 `4173dd05`의 검토 결과, Linux 사전 점검에서 중단된 기록은 [빌드 속도](build-velocity.md#convention-quality-gate-timing-snapshot)에 있다.
+초기 구현 `9ab00df8`과 후속 수정 `067ed993`의 검토 결과, Linux 사전 점검에서 중단된 기록은 [빌드 속도](build-velocity.md#convention-quality-gate-timing-snapshot)에 있다.
 
 ## 기기 진단 workflow와 release 경계
 

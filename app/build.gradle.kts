@@ -43,8 +43,8 @@ android {
 
     defaultConfig {
         applicationId = "com.gasstation"
-        versionCode = 12
-        versionName = "1.6.0"
+        versionCode = 13
+        versionName = "1.6.1"
         testInstrumentationRunnerArguments["clearPackageData"] = "true"
         buildConfigField("String", "STATION_ENDPOINT_MODE", "\"${stationEndpointMode.get()}\"")
         buildConfigField("String", "PROXY_BASE_URL", "\"${proxyBaseUrl.get()}\"")
@@ -89,6 +89,11 @@ android {
             isDebuggable = false
             isProfileable = true
         }
+    }
+
+    packaging {
+        // proj4j and jakarta.inject-api both ship this attribution file; keep both texts.
+        resources.merges += "META-INF/NOTICE.md"
     }
 
     testOptions {

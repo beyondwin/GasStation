@@ -25,6 +25,9 @@ docs/superpowers/
 !.codex/hooks.json
 .worktrees/
 
+# Local-only files that must never be published
+/private/
+
 # signing and local secrets
 *.jks
 *.keystore

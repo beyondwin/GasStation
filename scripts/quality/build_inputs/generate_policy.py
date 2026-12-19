@@ -26,9 +26,10 @@ def action(
     manifest_path: str,
     manifest_sha256: str,
     kind: str,
+    annotated_tag: bool = False,
 ) -> dict[str, object]:
     return {
-        "annotatedTag": False,
+        "annotatedTag": annotated_tag,
         "commit": commit,
         "kind": kind,
         "manifestPath": manifest_path,
@@ -103,16 +104,16 @@ def github_release_redirect(
 def policy() -> dict[str, object]:
     actions = [
         action("actions", "checkout", "", "3d3c42e5aac5ba805825da76410c181273ba90b1", "v7", "action.yml", "d59219cb79590abdb877deaa14e3b65a00c05318bf5a6f3b989b9162b5d08c35", "node24"),
-        action("actions", "download-artifact", "", "3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c", "v8", "action.yml", "e98559b7a31ba31be4709f20d22102dc2737fa630f69a339eb89981151e505fe", "node24"),
-        action("actions", "upload-artifact", "", "043fb46d1a93c77aae656e7c1c64a875d1fc6a0a", "v7", "action.yml", "c5979822866a72362e609844b6ebe77d4b7e759af68cc1c2c425dcf51481fab4", "node24"),
-        action("codecov", "codecov-action", "", "fb8b3582c8e4def4969c97caa2f19720cb33a72f", "v7", "action.yml", "4577833b9005e94bc4bd8fa9489badc1295ead0f8433b09f987bcd0e33015e79", "composite"),
+        action("actions", "download-artifact", "", "9000827ccba6bdab643e8b6fd33ac0654aef8333", "v8", "action.yml", "e98559b7a31ba31be4709f20d22102dc2737fa630f69a339eb89981151e505fe", "node24"),
+        action("actions", "upload-artifact", "", "cf430e030ddbb5b0abf93d22962f4752f3646cd9", "v7", "action.yml", "c5979822866a72362e609844b6ebe77d4b7e759af68cc1c2c425dcf51481fab4", "node24"),
+        action("codecov", "codecov-action", "", "303a32d7a59b442fa8d48b6a1cc6825c09c847a5", "v7", "action.yml", "d7b9f940d006bf3096bcda6f763aef0df89f9d8dd09768e35b37b4ad68d678cc", "composite", annotated_tag=True),
         action("gradle", "actions", "setup-gradle", "9c971963bec38e04b3d30dcc455b5382be2fdbfb", "v6", "setup-gradle/action.yml", "2349387452e549e19d18088c56dbde623896688ec624338cac09c1adfc754f45", "node24"),
     ]
     closure = actions + [
         action("actions", "github-script", "", "ed597411d8f924073f98dfc5c65a23a2325f34cd", "v8", "action.yml", "2155c7b84863afcfe81a73ab8eafcb2c2f304a995cbe282c31617aa847dff1d8", "node24"),
     ]
     closure[-1]["parentChains"] = [
-        ["codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f"],
+        ["codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5"],
     ]
     return {
         "actions": {

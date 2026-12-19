@@ -15,7 +15,7 @@ plugins {
 val testKitAapt2Version = "9.4.1-15978811"
 
 // 159 MB. Without this seed every run downloads it again, and Maven Central answers 429.
-val testKitRobolectricRuntime = "org.robolectric/nativeruntime-dist-compat/1.0.18"
+val testKitRobolectricRuntime = "org.robolectric/nativeruntime-dist-compat/1.0.20"
 val testKitAapt2Artifacts =
     mapOf(
         "aapt2-$testKitAapt2Version-linux.jar" to
@@ -142,7 +142,7 @@ dependencies {
     implementation(libs.findLibrary("hilt-gradlePlugin").get())
     implementation(libs.findLibrary("spotless-gradlePlugin").get())
     implementation(libs.findLibrary("roborazzi-gradlePlugin").get())
-    implementation("org.jacoco:org.jacoco.core:0.8.15")
+    implementation("org.jacoco:org.jacoco.core:0.8.16")
     implementation(libs.findLibrary("asm").get())
     implementation(libs.findLibrary("pitest-gradlePlugin").get())
     testImplementation(gradleTestKit())
@@ -156,9 +156,9 @@ val testKitDependencySeeds =
     listOf(
         "com.google.android:android:4.1.1.4",
         "androidx.annotation:annotation-experimental:1.6.0",
-        "androidx.annotation:annotation-jvm:1.7.0",
+        "androidx.annotation:annotation-jvm:1.11.0",
         "androidx.core:core-ktx:1.19.0",
-        "com.google.guava:guava:33.7.1-jre",
+        "com.google.guava:guava:33.8.0-jre",
         "org.junit:junit-bom:6.1.3",
         "org.jetbrains.kotlinx:kotlinx-coroutines-core:1.11.0",
         "org.jetbrains.kotlinx:kotlinx-coroutines-test-jvm:1.11.0",
@@ -281,9 +281,9 @@ tasks.withType<Test>().configureEach {
         "GRADLE_RO_DEP_CACHE",
         testKitReadOnlyDependencyCache.get().asFile.absolutePath,
     )
-    // Hosted CI has run past 27 and 35 minutes, so the outer limit is 50 minutes.
+    // Hosted CI took 40 minutes and then ran past 50 on the same build logic, so the outer limit is 75 minutes.
     // Nested module Test tasks keep their own 15-minute timeout.
-    timeout.set(Duration.ofMinutes(50))
+    timeout.set(Duration.ofMinutes(75))
     maxParallelForks = 5
     systemProperty("gasstation.convention.test.maxParallelForks", maxParallelForks)
 }
