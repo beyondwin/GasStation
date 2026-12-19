@@ -11,7 +11,7 @@ runs:
       shell: bash
       run: |
         set -euo pipefail
-        output_root="$RUNNER_TEMP/gasstation-jdks-$GITHUB_JOB-$GITHUB_RUN_ATTEMPT"
+        output_root="$RUNNER_TEMP/gasstation-jdks-$GITHUB_JOB"
         test ! -e "$output_root"
         python3 scripts/quality/verify_build_inputs.py install-jdks \
           --policy config/quality/build-inputs.json \
@@ -22,7 +22,8 @@ runs:
         SHARD: ${{ inputs.shard }}
       run: |
         set -euo pipefail
-        gradle_home="$RUNNER_TEMP/gasstation-gradle-home-$GITHUB_JOB${SHARD:+-$SHARD}-$GITHUB_RUN_ATTEMPT"
+        # The cache is found by this path, so a rerun has to use the path of the first attempt.
+        gradle_home="$RUNNER_TEMP/gasstation-gradle-home-$GITHUB_JOB${SHARD:+-$SHARD}"
         test ! -e "$gradle_home"
         mkdir -p "$gradle_home"
         printf 'GRADLE_USER_HOME=%s\n' "$gradle_home" >> "$GITHUB_ENV"
@@ -31,6 +32,9 @@ runs:
       uses: gradle/actions/setup-gradle@9c971963bec38e04b3d30dcc455b5382be2fdbfb # v6
       with:
         cache-provider: basic
+        # Read again when the job ends. An entry is never replaced, so a failed job must not save one.
+        # The second half is the action's own default: only the default branch saves.
+        cache-read-only: ${{ job.status != 'success' || github.ref_name != github.event.repository.default_branch }}
         validate-wrappers: true
         allow-snapshot-wrappers: false
         dependency-graph: disabled

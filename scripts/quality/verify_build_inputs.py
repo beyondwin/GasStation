@@ -37,6 +37,7 @@ from scripts.quality.build_inputs.reproducibility import (  # noqa: E402
     verify_release_binding,
 )
 from scripts.quality.build_inputs.runtime import (  # noqa: E402
+    GRADLE_LAUNCHER,
     InstalledJdks,
     assert_supported_host,
     export_github_java_environment,
@@ -169,7 +170,6 @@ def _prepare_session(policy: Mapping[str, Any], *, prefix: str) -> tuple[Path, I
 def _run_closed_command(
     command: Sequence[str],
     *,
-    installed: InstalledJdks,
     environment: Mapping[str, str],
     cwd: Path,
 ) -> str:
@@ -177,7 +177,7 @@ def _run_closed_command(
         raise BuildInputError("closed command may not be empty")
     executable = Path(command[0]).name
     if executable == "gradlew":
-        argv = sealed_gradle_arguments(command, installed=installed)
+        argv = [GRADLE_LAUNCHER, *command[1:]]
     else:
         argv = list(command)
     try:
@@ -619,8 +619,8 @@ def main(argv: Sequence[str] | None = None) -> int:
                         first.append("--configuration-cache")
                     if "--configuration-cache-problems=fail" not in first:
                         first.append("--configuration-cache-problems=fail")
-                    _run_closed_command(first, installed=installed, environment=environment, cwd=ROOT)
-                    second_output = _run_closed_command(first, installed=installed, environment=environment, cwd=ROOT)
+                    _run_closed_command(first, environment=environment, cwd=ROOT)
+                    second_output = _run_closed_command(first, environment=environment, cwd=ROOT)
                     if "Reusing configuration cache." not in second_output:
                         raise BuildInputError("second configuration-cache run did not report reuse")
             finally:
