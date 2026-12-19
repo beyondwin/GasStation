@@ -281,9 +281,9 @@ tasks.withType<Test>().configureEach {
         "GRADLE_RO_DEP_CACHE",
         testKitReadOnlyDependencyCache.get().asFile.absolutePath,
     )
-    // Hosted CI has run past 27 and 35 minutes, so the outer limit is 50 minutes.
+    // Hosted CI took 40 minutes and then ran past 50 on the same build logic, so the outer limit is 75 minutes.
     // Nested module Test tasks keep their own 15-minute timeout.
-    timeout.set(Duration.ofMinutes(50))
+    timeout.set(Duration.ofMinutes(75))
     maxParallelForks = 5
     systemProperty("gasstation.convention.test.maxParallelForks", maxParallelForks)
 }
