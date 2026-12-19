@@ -91,6 +91,11 @@ android {
         }
     }
 
+    packaging {
+        // proj4j and jakarta.inject-api both ship this attribution file; keep both texts.
+        resources.merges += "META-INF/NOTICE.md"
+    }
+
     testOptions {
         unitTests.isIncludeAndroidResources = true
         execution = "ANDROIDX_TEST_ORCHESTRATOR"
