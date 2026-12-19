@@ -2,7 +2,7 @@
 
 화면을 바꿀 때 영향을 받는 상태를 찾고, 기기나 테스트에서 같은 상태를 만드는 방법을 확인한다. 시안 키는 [웹 시안의 화면 모음](../../web/demo/screens.js)과 같고, 자동 검사가 두 목록과 테스트 함수의 존재를 대조한다.
 
-**기기 번호**는 2026년 12월 12일 [조작 기록](https://github.com/beyondwin/GasStation/tree/bd9a55d1925ad2a04847dcdd625920f8ba54f068/docs/design-assets/drive/evidence/walkthrough)의 사진 번호다. `gps`와 `failure`는 `prod` 로컬 프록시에서, 나머지는 `demo`에서 재현한다. **테스트**로 표시한 18개 상태는 Roborazzi가 그리며 하단 탭과 시스템 표시줄이 없을 수 있다. 실행 방법은 [검증 매트릭스](../verification-matrix.md)에 있다.
+**기기 번호**는 2026년 12월 12일 [조작 기록](https://github.com/beyondwin/GasStation/tree/fbcabce893e438bd9c9f8e5152d3e0cee36ae613/docs/design-assets/drive/evidence/walkthrough)의 사진 번호다. `gps`와 `failure`는 `prod` 로컬 프록시에서, 나머지는 `demo`에서 재현한다. **테스트**로 표시한 18개 상태는 Roborazzi가 그리며 하단 탭과 시스템 표시줄이 없을 수 있다. 실행 방법은 [검증 매트릭스](../verification-matrix.md)에 있다.
 
 ## 시작과 주변 검색
 

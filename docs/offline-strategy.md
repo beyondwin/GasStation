@@ -107,11 +107,11 @@
   },
   "schema": {
     "exportedVersions": [
-      {"version": 1, "introducingCommit": "e64634f", "room": "2.6.1", "ksp": "1.9.23-1.0.20"},
-      {"version": 2, "introducingCommit": "a705fdb", "room": "2.8.4", "ksp": "2.3.6"},
-      {"version": 3, "introducingCommit": "9b070ab", "room": "2.8.4", "ksp": "2.3.6"},
-      {"version": 4, "introducingCommit": "014127f", "room": "2.8.4", "ksp": "2.3.6"},
-      {"version": 5, "introducingCommit": "da96a5f", "room": "2.8.4", "ksp": "2.3.7"}
+      {"version": 1, "introducingCommit": "a4c16dc", "room": "2.6.1", "ksp": "1.9.23-1.0.20"},
+      {"version": 2, "introducingCommit": "82c0451", "room": "2.8.4", "ksp": "2.3.6"},
+      {"version": 3, "introducingCommit": "31f866f", "room": "2.8.4", "ksp": "2.3.6"},
+      {"version": 4, "introducingCommit": "2145579", "room": "2.8.4", "ksp": "2.3.6"},
+      {"version": 5, "introducingCommit": "824417e", "room": "2.8.4", "ksp": "2.3.7"}
     ],
     "currentVersion": 5,
     "currentV5MatchesHistorical": true,
