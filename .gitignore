@@ -15,7 +15,10 @@ local.properties
 .DS_Store
 
 # Local agent/tooling state
+.cursor/
+.fixthis/
 .gstack/
+.impeccable/
 .orchestrator/
 .superpowers/
 docs/superpowers/
@@ -54,4 +57,3 @@ replay_pid*
 # Python tooling caches
 __pycache__/
 *.py[cod]
-.fixthis
