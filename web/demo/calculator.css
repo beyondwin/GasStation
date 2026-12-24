@@ -1,96 +1,184 @@
-.wrap.calc{max-width:1210px;padding-block:48px 100px}
-.calc h1{font-size:clamp(34px,4.1vw,61px)}
-.calc>p{margin:15px 0 30px;max-width:none;font-size:17px;color:#515760}
-.calc nav,.carControls,.routeChoices,.routeChoices label,.stationCost,.pairCalc article p,.trendControls,.chart>div,.widget>div,#workbench form,#receipts>div{display:flex;align-items:center}
-.calc nav{gap:30px;border-bottom:1px solid #d7dbe0}
-.calc nav button{padding:12px 0;font-size:18px;font-weight:680;color:#565e68;border-bottom:4px solid transparent}
-.calc nav [aria-pressed=true]{color:var(--ink);border-color:#f1c900}
-#workbench{margin-top:32px}
-#workbench label{display:flex;flex-direction:column;gap:7px;min-width:0;font-weight:640;font-size:15px}
-#workbench select,#workbench input,.copied input{width:100%;min-height:48px;min-width:0;max-width:100%;border-radius:12px;border:1px solid #c9ced5;background:white;color:var(--ink);padding:9px 12px;font:620 16px var(--num);letter-spacing:-.02em;text-overflow:ellipsis;caret-color:#815600}
+.wrap.calc{max-width:1260px;padding-bottom:72px;--muted:#555b65;--line:#e0e3e8;--pad:clamp(22px,2.5vw,34px)}
+#workbench{background:white;border-radius:16px;font-variant-numeric:tabular-nums}
+#workbench h2{font-size:21px;line-height:1.35;letter-spacing:-.035em;font-weight:760}
+#workbench p,#workbench small{font-size:14px;line-height:1.55;color:var(--muted)}
+#workbench .jump{min-height:48px;font-size:15px;gap:6px}
+#workbench [hidden]{display:none}
+#workbench label,.fillAmount,.dateControl{display:flex;flex-direction:column;gap:7px;min-width:0;font-size:15px;font-weight:640}
+#workbench select,#workbench input,.copied input{width:100%;min-height:48px;min-width:0;border-radius:10px;border:1px solid #c9ced5;color:var(--ink);font:610 16px var(--num);letter-spacing:-.02em;caret-color:#815600}
+#workbench input,.copied input{background:white;padding:9px 12px;text-overflow:ellipsis}
+#workbench :is(input,select):hover{border-color:#868d97}
 #workbench input:user-invalid{border-color:#b7160d}
-#workbench select{padding-right:25px}
-#workbench small,.trendGrid p,#workbench>p,.math{font-size:15px;color:#545b65;line-height:1.65}
-.carControls,#workbench form,.trendControls{gap:14px 22px;align-items:end;flex-wrap:wrap}
-.carControls .litres{background:#e1e4e8}
-.carControls .litres button[aria-pressed=true]{background:var(--yellow)}
-.carControls .jump{margin-left:auto;min-height:48px}
-.carControls label{width:148px}
-#workbench .localNote:not(:empty){margin-top:12px}
-.routeChoices{gap:10px 20px;margin:27px 0 18px;flex-wrap:wrap}
-#workbench .routeChoices label{flex-direction:row;align-items:center;white-space:nowrap}
-#workbench .routeChoices select{margin-left:6px;font-size:15px}
-.pairCalc,.trendGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,5vw,65px)}
-.pairCalc{background:white;border-radius:0 0 18px 18px;padding:28px 34px;position:relative}
-.pairCalc:after{position:absolute;content:'';inset:28px 50% 28px auto;width:1px;background:#e0e2e5}
-.stationCost,.pairCalc article p,.chart>div,.widget>div{justify-content:space-between;gap:14px}
-.stationCost{margin-top:19px;font:700 18px var(--num)}
-.stationCost span:nth-child(2){margin-right:auto}
-.stationCost b{font-size:clamp(24px,2.6vw,38px);font-weight:800;letter-spacing:-.04em}
-.pairCalc article p{margin:12px 0 20px;font-weight:640;font-size:17px}
-.pairCalc article p b{font:800 21px var(--num)}
-.pairCalc small:not(:empty){display:block;margin-top:10px}
-#difference,.emptyCalc{background:var(--yellow);border-radius:18px 18px 0 0;padding:24px 34px;display:flex;align-items:center;gap:10px 22px;flex-wrap:wrap;font-weight:570}
-.emptyCalc{border-radius:16px}
-#difference strong{font-size:clamp(21px,2.1vw,32px);line-height:1.25;letter-spacing:-.04em}
-.math{margin:24px 0}
-.math summary{margin-bottom:10px}
-.trendGrid{grid-template-columns:minmax(0,1.6fr) minmax(295px,1fr)}
-.trendGrid h2,#workbench>h2,#receipts h2{font-size:clamp(22px,2.1vw,32px);letter-spacing:-.03em;line-height:1.25}
-.trendGrid p,#workbench>p{margin:12px 0 25px}
-.trendControls label:last-child{flex:1}
-.chart{margin:18px 0;padding:22px;background:white;border-radius:16px}
-.chart>div{font:760 17px var(--num)}
-.chart svg{display:block;width:100%;max-height:140px;margin:8px 0}
-#workbench form button{min-height:48px}
-#workbench #goalStatus{margin-bottom:5px;font-weight:700;color:var(--ink)}
-.widget{background:#181a1e;color:white;margin:24px 0 16px;padding:25px;border-radius:24px}
+.deskInputs,#targetForm{display:grid;gap:16px;align-items:end}
+.deskInputs{padding:26px var(--pad)}
+.carControls{grid-template-columns:minmax(120px,1fr) 1.6fr minmax(185px,1.5fr) auto}
+.carOptions{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding-inline:16px;border:1px solid var(--line);border-radius:10px;font-weight:650}
+.carOptions:hover,.carOptions[aria-expanded=true]{background:#f5f6f8}
+.carOptions[aria-expanded=true] svg:last-child{transform:rotate(180deg)}
+#carOptions{grid-template-columns:1fr 1.4fr auto;padding-top:0}
+#carOptions .localNote{grid-column:1/-1}
+#carOptions .localNote:empty{display:none}
+.fillAmount .litres{display:flex;background:#f0f1f4;border-radius:10px;gap:2px}
+.fillAmount .litres button{width:auto;flex:1;min-height:40px;border-radius:7px;font-size:16px}
+.fillAmount .litres [aria-pressed=true]{background:var(--yellow);box-shadow:none}
+.deskButton{display:inline-flex;justify-content:center;align-items:center;gap:7px;min-height:48px;padding:0 18px;background:var(--ink);border-radius:10px;color:white;font-weight:680;white-space:nowrap}
+.deskButton:hover{background:#34383f}
+.localNote:not(:empty){padding:0 var(--pad) 16px;text-align:right}
+.resultBand,.emptyCalc{display:flex;align-items:center;justify-content:space-between;gap:12px 22px;padding:21px var(--pad);background:var(--yellow);min-height:108px;font-weight:650}
+#workbench .emptyCalc{font-size:17px;color:var(--ink)}
+#workbench .resultBand h2{margin-top:3px;font-size:clamp(20px,2vw,26px)}
+.resultBand strong{display:block;flex:none;font:820 clamp(32px,3.5vw,46px)/1.2 var(--num);letter-spacing:-.04em}
+.resultBand strong span{font-size:.56em;font-weight:730}
+.comparison{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);margin:0 var(--pad) var(--pad);gap:clamp(24px,3vw,44px)}
+#difference{background:var(--yellow);border-radius:16px;padding:clamp(22px,2.3vw,34px);display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;isolation:isolate;font-weight:650}
+.estimate>span{font-size:15px}
+#workbench .estimate h2{font-size:clamp(19px,1.7vw,24px);margin-top:20px}
+.estimate strong{display:block;font:820 clamp(48px,5.2vw,72px)/1.1 var(--num);letter-spacing:-.04em;white-space:nowrap}
+.estimate .largeGap{font-size:clamp(34px,3.6vw,46px)}
+.estimate strong span{font-size:.58em;margin-left:3px}
+.unitGap{font-size:15px;margin-top:10px}
+#difference .art{width:45%;margin:-4% -2% -2% auto;max-width:186px}
+.winner{font-size:16px;font-weight:550;line-height:1.5}
+.winner b{font-weight:790;margin-left:5px}
+.winner>div{font-size:14px;margin-top:5px}
+.pairCalc{display:grid;align-content:center;grid-template-columns:minmax(0,1fr)}
+.pairCalc article{padding-block:16px 24px}
+.pairCalc article+article{padding-block:24px 16px;border-top:1px solid var(--line)}
+.stationChoice,.stationCost,.deskFoot,.movement,.priceHistory,.widget>div{display:flex;align-items:center;gap:10px}
+.stationChoice .logo{width:46px;height:46px;border-radius:12px}
+#workbench .stationChoice select{font:710 18px var(--sans);border-color:transparent;background-color:#f5f6f8}
+#workbench .stationChoice select:hover{border-color:#9fa5ae}
+.stationCost{justify-content:space-between;align-items:end;margin:16px 0 12px;font-size:15px;color:var(--muted);font-weight:570}
+.stationCost>div:last-child{text-align:right}
+.stationCost b{display:block;font:780 clamp(24px,2.25vw,32px)/1.25 var(--num);letter-spacing:-.035em;color:var(--ink)}
+#workbench .stationCost small{font-size:17px;margin-left:2px}
+.costBar{height:9px;border-radius:8px;background:#edeff2;overflow:hidden}
+.costBar div{height:100%;border-radius:inherit;background:#383c42}
+.costBar .lowerCost{background:#ffcf00}
+.trendGrid,.extraFields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.trendGrid section{min-width:0;padding:var(--pad)}
+.trendGrid section+section{border-left:1px solid var(--line)}
+#workbench details,.deskFoot{border-top:1px solid var(--line);margin-inline:var(--pad)}
+#workbench summary{justify-content:space-between;width:100%;min-height:54px;font-weight:650;padding-right:10px}
+#workbench details[open]{padding-bottom:18px}
+#workbench details p+p{margin-top:6px}
+.extraFields{gap:20px;margin-top:16px}
+.deskFoot{justify-content:space-between;flex-wrap:wrap;gap:0 12px;padding-block:8px;min-height:62px}
+.deskFoot .jump{color:var(--muted)}
+.trendControls{grid-template-columns:minmax(128px,18%) minmax(0,1fr) auto}
+.trendControls .jump{margin-left:14px}
+.movement{font:800 29px var(--num);margin:14px 0 6px;gap:5px}
+.higher{color:#bb2c24}
+.lower{color:#175cc0}
+.priceHistory{gap:12px;color:var(--muted)}
+.priceHistory b{font:710 18px var(--num);color:var(--ink)}
+.trendGrid small{display:block;margin-top:16px}
+#targetForm{grid-template-columns:minmax(0,1fr) auto auto;gap:10px;margin-top:16px}
+#targetForm:has([hidden]){grid-template-columns:minmax(0,1fr) auto}
+#goalStatus:not(:empty){margin-top:12px;font-weight:700;color:var(--ink)}
+.widget{max-width:400px;background:#181a1e;color:white;margin:6px 0 12px;padding:22px;border-radius:20px}
 .widget .wordmark{color:var(--yellow);font-size:20px}
-.widget p{color:#d6d9de;margin:8px 0 18px}
-.widget>div{padding:13px 0;border-top:1px solid #42464f}
-.widget b{font:800 20px var(--num);white-space:nowrap}
-#workbench .month{margin:33px 0 18px;max-width:208px}
-#receipts h2{margin:20px 0}
-#receipts>div{border-top:1px solid #c7cbd1;padding:12px 0;gap:10px 26px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
-#receipts b{margin-left:auto}
-#receipts button{color:#aa2219;min-height:44px;min-width:44px;font-weight:640}
-@media(max-width:930px){
-  .carControls,.trendControls,#workbench form{gap:14px}
-  .carControls .litres button{width:60px}
-  .carControls label{width:130px}
-  .pairCalc{padding:22px}
+#workbench .widget p{color:#d6d9de;margin:8px 0 16px}
+.widget>div{justify-content:space-between;padding:12px 0;border-top:1px solid #42464f}
+.widget b{font:760 18px var(--num);white-space:nowrap}
+#receiptForm{grid-template-columns:1.2fr 1fr 1fr auto}
+.dateControl button{display:flex;align-items:center;justify-content:space-between;gap:20px;background:white;padding:0 13px;min-height:48px;border:1px solid #c9ced5;border-radius:10px;font:610 16px var(--num);letter-spacing:-.02em}
+.dateControl button:hover{border-color:#868d97}
+.resultBand .dateControl{min-width:190px}
+#calendar{width:min(396px,96vw);border-radius:16px;padding:clamp(12px,4vw,24px);font-variant-numeric:tabular-nums}
+#calendar button,.calendarHead,.calendarNav{display:flex;align-items:center}
+.calendarHead,.calendarNav{justify-content:space-between}
+.calendarNav{margin-block:8px 12px;font-size:18px}
+#calendar button{justify-content:center;min-height:46px;font-weight:650;border-radius:10px;gap:6px}
+#calendar button:not(:disabled):hover{background:#f0f2f5}
+#calendar button:disabled{cursor:default}
+.calendarHead button,.calendarNav button{min-width:44px}
+.calendarNav [data-step="-1"] svg{transform:rotate(180deg)}
+.calendarGrid{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;row-gap:2px}
+.calendarGrid.months{grid-template-columns:repeat(3,1fr);gap:6px}
+.calendarGrid span{font-size:14px;color:var(--muted)}
+.calendarGrid.days span:first-child{color:#b3261e}
+.calendarGrid.days span:nth-child(7){color:#175cc0}
+#calendar .calendarGrid [aria-pressed=true]{background:var(--yellow);color:var(--ink);font-weight:800}
+#calendar .calendarToday{width:100%;margin-top:16px;background:#f3f4f6}
+#monthTotal{text-align:right}
+#monthTotal strong{font-size:clamp(30px,3vw,40px)}
+#receipts{padding:26px var(--pad)}
+.receipt{display:grid;grid-template-columns:1fr 1fr 1fr auto;align-items:center;gap:22px;padding-block:8px}
+.receipt+.receipt{border-top:1px solid var(--line)}
+.receipt b{text-align:right;font:760 21px var(--num)}
+.receipt button{min-height:48px;min-width:48px;color:#aa2219;font-weight:620}
+.emptyBook{text-align:center;padding-block:14px}
+.emptyBook .icon{margin:0 auto 12px;color:var(--muted)}
+.emptyBook p{margin-top:6px}
+@media(max-width:1000px){
+  .carOptions{padding-inline:8px;gap:4px;font-size:14px}
+  .carControls{grid-template-columns:1fr 1.3fr 1.4fr auto}
+  .comparison{grid-template-columns:minmax(0,43%) minmax(0,1fr)}
+  .deskInputs{gap:14px}
+  .deskButton{padding-inline:12px;font-size:15px}
 }
 @media(max-width:760px){
-  .wrap.calc{padding-block:29px 68px}
-  .calc h1{font-size:clamp(26px,7.7vw,40px)}
-  .calc>p{font-size:15px;margin-bottom:15px}
-  .calc nav{gap:20px}
-  .calc nav button{font-size:15px}
-  #workbench{margin-top:19px}
-  .carControls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
-  .carControls label{width:auto}
-  .carControls .litres button{width:clamp(45px,14vw,68px);font-size:15px;min-height:40px}
-  .carControls .jump{margin:auto auto 0;font-size:15px}
-  .routeChoices{margin:18px 0 13px}
-  .pairCalc,.trendGrid{grid-template-columns:minmax(0,1fr);gap:20px}
-  .pairCalc{padding:20px}
-  .pairCalc:after{display:none}
-  .pairCalc article+article{border-top:1px solid #ddd;padding-top:17px}
-  .stationCost{margin-top:14px;font-size:16px;gap:9px}
-  .stationCost .logo{width:34px;height:34px}
-  .pairCalc article p{margin:7px 0 12px;font-size:15px}
-  .pairCalc article p b{font-size:18px}
-  #workbench .pairCalc article label:nth-of-type(2){display:grid;grid-template-columns:1fr 42%;align-items:center}
-  #difference{padding:18px}
-  .trendControls label:last-child{flex-basis:100%}
-  .chart{padding:15px}
-  .chart>div{font-size:15px}
-  #workbench form label{flex:1 0 115px}
-  #workbench form input{min-width:0;appearance:none}
-  #workbench #receiptForm label:first-child{flex-basis:100%}
-  #receipts>div{gap:7px 14px;font-size:14px}
+  .wrap.calc{padding-bottom:48px;--pad:18px}
+  .deskInputs{padding-block:20px;gap:13px 10px}
+  .carControls{grid-template-columns:minmax(118px,1fr) minmax(0,1.45fr);padding-block:12px;row-gap:8px}
+  #workbench .carControls label,.fillAmount{gap:4px;font-size:14px}
+  .carControls .pairMode{grid-column:1/-1;grid-row:2;margin-right:132px}
+  .carOptions{grid-column:1/-1;grid-row:2;justify-self:end;width:122px;padding-inline:6px;font-size:14px;gap:4px}
+  #carOptions{grid-template-columns:minmax(90px,1fr) 1.5fr}
+  #carOptions .deskButton,.trendControls .jump,#receiptForm .dateControl,#receiptForm .deskButton{grid-column:1/-1}
+  .fillAmount .litres button{font-size:14px}
+  .resultBand{flex-wrap:wrap;gap:6px;padding-block:18px;font-size:14px}
+  .comparison{grid-template-columns:minmax(0,1fr);margin:0;gap:0}
+  #difference{border-radius:0;padding:12px var(--pad);gap:5px}
+  .estimate>span,.unitGap{font-size:14px}
+  #workbench .estimate h2{font-size:16px;margin-top:5px}
+  .estimate strong{font-size:clamp(38px,10vw,52px)}
+  .unitGap{margin-top:6px}
+  #difference .art{position:absolute;right:var(--pad);top:26px;width:31%;max-width:120px;max-height:78px;object-fit:contain;margin:0;z-index:-1}
+  #difference:has(.largeGap) .art{display:none}
+  .winner{font-size:15px}
+  .pairCalc{padding-inline:var(--pad)}
+  .pairCalc article,.pairCalc article+article{padding-block:9px}
+  .stationChoice{gap:6px}
+  .stationChoice .logo{width:38px;height:38px}
+  #workbench .stationChoice select{font-size:16px}
+  .stationCost{margin:6px 0;font-size:14px}
+  .stationCost b{font-size:23px}
+  .costBar{height:6px}
+  .trendGrid{grid-template-columns:1fr}
+  .trendGrid section+section{border-left:none;border-top:1px solid var(--line)}
+  .extraFields{gap:10px}
+  .deskFoot{padding-block:15px}
+  .trendControls{grid-template-columns:1fr;gap:10px;padding-bottom:6px}
+  .trendControls .jump{margin-left:0}
+  .priceHistory{gap:6px;font-size:14px}
+  .priceHistory b{font-size:16px}
+  #receiptForm{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #monthTotal{text-align:left}
+  .receipt{grid-template-columns:1fr auto auto;gap:2px 8px;font-size:14px}
+  .receipt span:nth-child(2){grid-column:1;color:var(--muted)}
+  .receipt b,.receipt button{grid-row:1/3}
+  .receipt b{grid-column:2;font-size:17px}
+  .receipt button{grid-column:3}
 }
-.totals{display:flex;gap:12px;align-items:center;font:600 15px var(--num);width:100%}
-.totals span{display:flex;align-items:baseline;gap:6px}
-.totals b{font-weight:800}
-@media(max-width:390px){.totals{gap:6px;font-size:13px}.totals span{gap:4px}}
+@media(max-width:430px){
+  .carControls{grid-template-columns:minmax(118px,1fr) 1.42fr}
+  #workbench .pairMode select{font-size:15px}
+  .resultBand{flex-direction:column;align-items:stretch}
+  .resultBand label{max-width:100%}
+  #monthTotal{margin-top:8px}
+}
+@media(max-width:370px){
+  .wrap.calc{--pad:14px}
+  .carControls{grid-template-columns:116px minmax(0,1fr);gap:6px 8px}
+  .carOptions{font-size:13px;width:100px}
+  .carOptions svg:first-child{display:none}
+  .carControls .pairMode{margin-right:108px}
+  #difference .art{display:none}
+  #workbench .carControls select{font-size:14px;padding-left:8px;padding-right:30px;background-position:right 6px center}
+  .fillAmount .litres button{font-size:13px}
+  #targetForm{gap:6px}
+  .deskButton{padding-inline:10px}
+  .extraFields{grid-template-columns:1fr}
+}

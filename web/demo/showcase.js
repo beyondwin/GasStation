@@ -50,7 +50,7 @@ function cover(){
     </div>
     <figure><video controls playsinline preload="none" aria-label="Android 실제 조작 영상" poster="evidence/current/near.webp" src="evidence/current/demo.mp4"></video>
       <figcaption>Android 데모 · 24초</figcaption>
-      <details><summary>영상 내용 읽기</summary>주유량을 60L로 바꾸고 최저가 주유소로 이동합니다. 관심 목록을 가격순으로 정렬하고, 관심을 해제한 뒤 실행 취소로 복원합니다.</details>
+      <details><summary>영상 내용 읽기${icon('down',20)}</summary>주유량을 60L로 바꾸고 최저가 주유소로 이동합니다. 관심 목록을 가격순으로 정렬하고, 관심을 해제한 뒤 실행 취소로 복원합니다.</details>
     </figure>
   </section>
   <footer>${wordmark}<a href="${repo}">GitHub</a><a href="${repo}/releases/tag/v1.6.1">v1.6.1</a><a href="#intro">맨 위로</a></footer>`
@@ -156,8 +156,7 @@ function engineering(){
     ['실제 기기에서 걸린 시간','2026년 12월 12일 Galaxy S20+ 5G, Android 13에서 측정했습니다. 콜드 시작 10회 중앙값은 첫 표시 294.731ms, 전체 표시 486.174ms였습니다. 새로고침에서는 프레임 표시 기한 초과 시간이 95백분위에서 5.460ms였습니다.','performance','측정 조건과 결과']
   ]
   return `<section class="wrap writing">
-    <h1>가격 한 줄이<br>목록에 오르기까지.</h1>
-    <p>주유주유소 Android 앱의 설계와 검증 기록입니다. 아래 수치는 Android 앱에서 측정했습니다.</p>
+    ${heading('가격 한 줄이 목록에 오르기까지.','주유주유소 Android 앱의 설계와 검증 기록입니다. 아래 수치는 Android 앱에서 측정했습니다.')}
     <figure><img src="evidence/current/near.webp" alt="주변 가격과 거리"><img src="evidence/current/diesel.webp" alt="경유 가격이 없는 관심 주유소"><img src="evidence/current/dark-near.webp" alt="야간 화면"></figure>
     <h2>화면과 데이터가 만나는 곳</h2>
     <p>Compose 화면은 도메인 유스케이스에 검색을 요청합니다. 데이터 계층이 원격 응답과 Room 캐시를 조합하고 화면은 그 결과에 맞춰 갱신됩니다. 외부 지도 앱 실행과 각 모듈의 연결은 앱 모듈이 맡습니다.</p>

@@ -123,7 +123,7 @@ function lab(){
       <button data-do="tools" aria-expanded="false" aria-controls="webTools">${icon('settings',17)} 체험 도구</button></div>
     <aside id="webTools" class="tools"><h1>직접 써보기</h1>${toolContent()}</aside>
     <div class="labstage"><div class="frame live ${narrow?'narrow':''}">${screen(state,dark,large)}</div></div>
-    <div class="rail">${groups.map(([g,items])=>`<details ${items[active]?'open':''}><summary>${g}${icon('down',16)}</summary>
+    <div class="rail">${groups.map(([g,items])=>`<details ${items[active]?'open':''}><summary>${g}${icon('down',20)}</summary>
     ${Object.entries(items).map(([k,v])=>`<button data-do="state:${k}">${v}</button>`).join('')}</details>`).join('')}</div>
     </div>`
 }
