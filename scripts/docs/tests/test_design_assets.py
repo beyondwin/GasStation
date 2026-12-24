@@ -10,7 +10,6 @@ import unittest
 from html.parser import HTMLParser
 from pathlib import Path
 from unittest import mock
-from urllib.parse import urlsplit
 
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -53,12 +52,12 @@ class DesignAssetsTest(unittest.TestCase):
         for target in sorted(report.files):
             if "://" in target or target.startswith("data:"):
                 continue
-            url = urlsplit(target)
-            destination = (page.parent / url.path).resolve()
+            file, _, anchor = target.partition("#")
+            destination = (page.parent / file).resolve()
             self.assertTrue(destination.is_file(), target)
             self.assertTrue(destination.is_relative_to(site), target)
-            if url.fragment and destination.parent == page.parent:
-                self.assertIn(url.fragment, ReportLinks(destination).ids)
+            if anchor and destination.parent == page.parent:
+                self.assertIn(anchor, ReportLinks(destination).ids)
         return report
 
     def test_report_shows_every_current_screen(self):

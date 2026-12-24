@@ -2,7 +2,6 @@ const main=document.querySelector('#main'), header=document.querySelector('#head
 const space=['intro','gallery','system','brand','try','engineering','calculator']
 const params=new URLSearchParams(location.search)
 let dark=params.has('night'),large=false,filter=0,narrow=false
-let galleryPosition
 let active='near',state=scene(),timer,refreshTimer,scrollTop=0,lastPage
 const route=()=>location.hash.slice(1).split('?')[0].split('/')
 const page=()=>space.includes(route()[0])?route()[0]:'intro'
@@ -14,26 +13,15 @@ function themeSwitch(){
 function device(id,night=false){
   return `<div class="frame" inert>${screen({...scene(id),preview:true},night)}</div>`
 }
-const heading=(title,sub)=>`<div class="heading"><h1>${title}</h1><p>${sub}</p></div>`
-function designHeading(sub,filters=''){
-  const theme=`<div class="previewTheme" role="group" aria-label="미리보기 테마">
-    <button data-do="theme:day" aria-pressed="${!dark}" aria-label="라이트">${icon('sun',17)}<span>라이트</span></button>
-    <button data-do="theme:night" aria-pressed="${dark}" aria-label="다크">${icon('moon',17)}<span>다크</span></button>
-  </div>`
-  return heading('디자인',sub)+`<div class="designNav">${designMenu()}${page()==='brand'?'':theme}${filters}</div>`
-}
-function thumb(id){
-  return `<a class="thumb" data-screen="${id}" href="#try/${id}/${dark?'night':'day'}">
-    <span>${titles[id]}${icon('open',17)}</span>
-    <div class="mini">${device(id,dark)}</div></a>`
+const heading=(title,sub,actions='')=>`<div class="heading"><div><h1>${title}</h1><p>${sub}</p></div>${actions}</div>`
+function thumb(id,night=dark){
+  return `<a class="thumb" href="#try/${id}/${night?'night':'day'}"><div class="mini">${device(id,night)}</div>
+    <span>${titles[id]}${icon('open',17)}</span></a>`
 }
 function gallery(){
-  const filters=`<div class="filterbar" role="group" aria-label="화면 분류">
-    ${[...groups.map(g=>g[0]),'전체'].map((g,i)=>`<button data-do="group:${i}" aria-pressed="${filter===i}">${g}</button>`).join('')}
-  </div>`
-  const ids=groups[filter]?Object.keys(groups[filter][1]):pages
-  return `<section class="wrap">${designHeading(`${pages.length}개 화면 중 하나를 골라 직접 써 보세요.`,filters)}
-    <div class="galleryGrid">${ids.map(thumb).join('')}</div></section>`
+  return `<section class="wrap">${heading('화면 모음','화면을 골라 직접 써 보세요.',themeSwitch())}
+  <div class="filterbar">${[...groups.map(g=>g[0]),'전체'].map((g,i)=>`<button data-do="group:${i}" aria-pressed="${filter===i}">${g}</button>`).join('')}</div>
+  <div class="gallery">${(groups[filter]?Object.keys(groups[filter][1]):pages).map(id=>thumb(id)).join('')}</div></section>`
 }
 const anchors={
   near:'최저가를 눌러 해당 주유소로 이동하세요.',
@@ -75,7 +63,7 @@ function specimens() {
   ]
 }
 function system(){
-  return `<section class="wrap">${designHeading('예시를 눌러 실제 화면을 보세요.')}
+  return `<section class="wrap">${heading('컴포넌트','시안에 쓰인 실제 요소입니다. 각 예시를 누르면 해당 화면으로 이동합니다.',themeSwitch())}
   <div class="shelf">${specimens().map(([title,desc,html,id])=>`<article>
     <a href="#try/${id}/${dark?'night':'day'}"><h2>${title}${icon('open',18)}</h2><p>${desc}</p>
     <div inert class="sample ${dark?'dark':''}">${html}</div></a></article>`).join('')}</div>
@@ -83,7 +71,7 @@ function system(){
 }
 function brand(){
   const palette=[['#FFDC00','주요 행동'],['#17191C','기본 글자'],['#FFFFFF','목록 바탕'],['#181A1E','야간 바탕'],['#CD3636','가격 상승'],['#1762CD','가격 하락']]
-  return `<section class="wrap identity">${designHeading('기름방울에 길찾기 화살표를 담았습니다.')}
+  return `<section class="wrap identity">${heading('주유주유소','기름 한 방울과 길찾기 화살표를 하나로 그렸습니다.')}
     <div class="logos"><div>${wordmark}</div><div><img src="assets/mark.svg" alt="앱 아이콘"></div></div>
     <div class="notes"><h2>가격을 읽고 바로 출발</h2><p>정차한 운전자가 가장 먼저 확인할 숫자에 가장 큰 자리를 줍니다. 저렴한 곳과 가까운 곳을 같은 행에서 비교하고, 행을 눌러 자주 쓰는 지도 앱으로 이어갑니다.</p></div>
     <div class="palette">${palette.map(([hex,name])=>`<div><div style="background:${hex}"></div><b>${name}</b><span>${hex}</span></div>`).join('')}</div>
@@ -98,13 +86,6 @@ function brand(){
     ${goLabel('컴포넌트 보기','system')}</section>`
 }
 function fit(){
-  const grid=main.querySelector('.galleryGrid')
-  if(grid){
-    const preview=grid.querySelector('.mini')
-    const frame=preview.querySelector('.frame')
-    const available=innerHeight-(preview.getBoundingClientRect().top+scrollY)-24
-    grid.style.setProperty('--phone-width',Math.floor(available*frame.offsetWidth/frame.offsetHeight)+'px')
-  }
   document.querySelectorAll('.mini,.handset,.storyPhone,.labstage').forEach(el=>{
     const frame=el.querySelector('.frame')
     if(!frame)return
@@ -128,8 +109,9 @@ function render(resetScroll=true){
   lastPage=section
   document.body.className=section
   header.innerHTML=topbar()
-  main.innerHTML=({intro:cover,gallery,try:lab,system,brand,engineering,calculator})[section]()
-  document.title=(main.querySelector('.subnav [aria-current]')?.textContent||main.querySelector('h1')?.innerText.replaceAll('\n',' ')||'앱 소개')+' · 주유주유소'
+  main.innerHTML=(designPages.some(([id])=>id===section)?designMenu():'')+
+    ({intro:cover,gallery,try:lab,system,brand,engineering,calculator})[section]()
+  document.title=(main.querySelector('h1')?.innerText.replaceAll('\n',' ')||'앱 소개')+' · 주유주유소'
   if(section==='intro')startStory()
   if(section==='calculator')initCalculator()
   fit()
@@ -145,7 +127,6 @@ function render(resetScroll=true){
 }
 function navigate(){
   const section=page()
-  const returning=section==='gallery'&&lastPage==='try'&&galleryPosition
   if(section==='try'){
     if(lastPage&&lastPage!=='try')returnTo='#'+lastPage
     restoreExperience()
@@ -157,13 +138,7 @@ function navigate(){
     narrow=false
   }
   render()
-  const previous=returning&&main.querySelector(`.thumb[data-screen="${returning.id}"]`)
-  if(previous){
-    const top=Math.max(0,Math.min(returning.top,innerHeight-previous.offsetHeight))
-    window.scrollBy(0,previous.getBoundingClientRect().top-top)
-  }
-  if(section!=='try')galleryPosition=null
-  const focusTarget=previous||main.querySelector('.live .sheet button')||main
+  const focusTarget=main.querySelector('.live .sheet button')||main
   focusTarget.focus({preventScroll:true})
 }
 function update(reset=false){
@@ -247,13 +222,13 @@ function interact(cmd,key,value){
   if(['try','intro'].includes(page())&&s.case==='saving'&&!['theme','large','width','reset','state'].includes(cmd))return
   if(['theme','large','width'].includes(cmd)){
     scrollTop=document.querySelector('.live .scroller')?.scrollTop||0
-    if(cmd==='theme')dark=key?key==='night':!dark
+    if(cmd==='theme')dark=!dark
     if(cmd==='large')large=!large
     if(cmd==='width')narrow=!narrow
     const expanded=document.querySelector('.tools.expanded')
     render(false)
     if(expanded)interact('tools')
-    document.querySelector('[data-do="'+(key?cmd+':'+key:cmd)+'"]')?.focus({preventScroll:true})
+    document.querySelector('[data-do="'+cmd+'"]')?.focus({preventScroll:true})
     return
   }
   clearTimeout(timer)
@@ -347,9 +322,6 @@ document.addEventListener('click',e=>{
   const target=e.target.closest('[data-do]')
   if(target)interact(...target.dataset.do.split(':'))
   const link=e.target.closest('a')
-  if(link?.classList.contains('thumb')&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey){
-    galleryPosition={id:link.dataset.screen,top:link.getBoundingClientRect().top}
-  }
   if(link&&link.getAttribute('href')===location.hash)navigate()
 })
 document.addEventListener('change',e=>{if(e.target.id==='selector')switchCase(e.target.value)})
