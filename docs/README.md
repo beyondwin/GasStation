@@ -15,7 +15,7 @@
 | 화면에서 누른 버튼은 어떤 코드를 거칠까? | [코드 읽기](project-reading-guide.md) · [앱의 흐름](onboarding/developer-onboarding-guide.md#주변-목록이-표시되기까지) |
 | 새 기능은 어느 모듈에 넣을까? | [아키텍처](architecture.md) · [모듈별 역할과 의존성](module-contracts.md) |
 | 검색 조건을 바꾸면 목록은 언제 갱신될까? | [화면 상태](state-model.md) · [캐시와 재시도](offline-strategy.md) |
-| 위치와 API 키는 어떻게 다룰까? | [보안](security-trade-offs.md) · [프록시 도입 기준](adr/2026-05-18-backend-proxy-escalation.md) |
+| 위치와 API 키는 어떻게 다룰까? | [보안](security-trade-offs.md) · [프록시 도입 기준](adr/2026-05-18-backend-proxy-escalation.md) · [취약점 신고](../SECURITY.md) |
 
 ## 개발과 배포
 

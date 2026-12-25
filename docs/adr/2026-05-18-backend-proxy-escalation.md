@@ -6,6 +6,8 @@ Date: 2026-05-18
 
 Accepted as a future escalation path. The Android app has a proxy-ready endpoint boundary, but no backend proxy service is deployed by default.
 
+Update 2026-12-25: Opinet now answers over HTTPS. The app uses it and blocks cleartext for every host, so the cleartext notes below describe the original situation. The other escalation conditions still apply.
+
 ## Context
 
 GasStation currently injects the Opinet API key into the Android client through Gradle property `opinet.apikey` and `BuildConfig.OPINET_API_KEY`. This keeps the Android app simple and supports the current portfolio scope, but it is not a server-side secret boundary. A released APK can be inspected and the key can be extracted.

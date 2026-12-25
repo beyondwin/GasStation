@@ -2,6 +2,8 @@
 
 `prod`의 기본 설정은 오피넷(Opinet)에 직접 연결하는 `direct`다. 직접 연결과 프록시 연결은 API 키를 보관하는 곳과 검색 좌표를 보내는 곳이 다르다.
 
+취약점을 발견했다면 [보안 정책](../SECURITY.md)에 따라 비공개로 알린다.
+
 ## API 키
 
 | 연결 방식 | 앱에서 보내는 정보 | 키 관리 |
@@ -11,7 +13,7 @@
 
 프록시 빌드에는 키를 전달할 필요가 없다. [앱 빌드 설정](../app/build.gradle.kts)은 `prod` 직접 연결에서만 키를 넣고 프록시와 `demo`의 `BuildConfig.OPINET_API_KEY`를 비운다. 직접 연결 APK에 포함된 키는 추출될 수 있다.
 
-프록시를 사용하려면 서버를 별도로 준비하고 `gasstation.stationEndpointMode=proxy`와 `gasstation.proxyBaseUrl`을 함께 지정한다. [NetworkModule](../core/network/src/main/kotlin/com/gasstation/core/network/di/NetworkModule.kt)은 HTTP 또는 HTTPS 절대 URL을 받는다. 호스트만 입력하면 경로를 `/`로 채운다. 경로를 직접 입력할 때는 끝에 `/`를 붙인다. [배포 설정 검사](deployment.md#공개-배포-전-보안-gate)는 HTTPS만 허용하고 사용자 정보·쿼리·프래그먼트를 거부한다.
+프록시를 사용하려면 서버를 별도로 준비하고 `gasstation.stationEndpointMode=proxy`와 `gasstation.proxyBaseUrl`을 함께 지정한다. [NetworkModule](../core/network/src/main/kotlin/com/gasstation/core/network/di/NetworkModule.kt)은 HTTP와 HTTPS 절대 URL을 모두 해석하지만, 앱에서는 평문 통신이 막혀 있어 HTTPS 주소만 쓸 수 있다. 호스트만 입력하면 경로를 `/`로 채운다. 경로를 직접 입력할 때는 끝에 `/`를 붙인다. [배포 설정 검사](deployment.md#공개-배포-전-보안-gate)는 HTTPS만 허용하고 사용자 정보·쿼리·프래그먼트를 거부한다.
 
 키는 `~/.gradle/gradle.properties`처럼 저장소 밖에 둔다. 저장소 안에 보관해야 하는 비공개 파일은 [.gitignore](../.gitignore)에 등록된 `private/`에만 둔다. 이미 커밋한 키는 파일에서 지워도 이력에 남으므로 바로 폐기하고 다시 발급받는다.
 
@@ -19,9 +21,9 @@
 
 ## Cleartext HTTP
 
-[네트워크 보안 설정](../app/src/main/res/xml/network_security_config.xml)에서 평문 HTTP를 명시적으로 허용한 호스트는 `www.opinet.co.kr`뿐이다. 하위 도메인은 제외한다.
+[네트워크 보안 설정](../app/src/main/res/xml/network_security_config.xml)은 모든 호스트에 평문 HTTP를 금지한다. Android 7과 8은 평문을 기본으로 허용하므로 설정에 직접 적어 둔다.
 
-`direct`에서는 [오피넷 요청](../core/network/src/main/kotlin/com/gasstation/core/network/service/OpinetService.kt)의 URL에 키와 검색 좌표가 들어간다. HTTP로 전송할 때 이 값이 노출되거나 응답이 변조될 수 있다. 직접 연결 주소를 HTTPS로 바꿀 때는 이 예외도 삭제한다.
+`direct`에서는 [오피넷 요청](../core/network/src/main/kotlin/com/gasstation/core/network/service/OpinetService.kt)의 URL에 키와 검색 좌표가 들어가므로 HTTPS로 보낸다. 오피넷의 HTTPS 연결에 문제가 생겨도 HTTP로 되돌리지 않는다. 앱은 저장된 결과를 보여 주고 갱신 실패로 처리한다.
 
 ## Android Backup
 

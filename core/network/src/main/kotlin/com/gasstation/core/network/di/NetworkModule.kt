@@ -13,7 +13,7 @@ import retrofit2.converter.gson.GsonConverterFactory
 import java.time.Duration
 
 object NetworkModule {
-    private const val OPINET_BASE_URL = "http://www.opinet.co.kr/"
+    private const val OPINET_BASE_URL = "https://www.opinet.co.kr/"
 
     fun provideOpinetBaseUrl(): String = OPINET_BASE_URL
 

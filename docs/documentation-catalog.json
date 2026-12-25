@@ -20,6 +20,12 @@
       "sources": ["gradle/libs.versions.toml", "scripts/agent/preflight.sh", "scripts/agent/verify.sh"]
     },
     {
+      "path": "SECURITY.md",
+      "status": "live",
+      "owner": "취약점 신고 방법과 지원 버전",
+      "sources": ["docs/security-trade-offs.md", "app/build.gradle.kts"]
+    },
+    {
       "path": "CHANGELOG.md",
       "status": "live",
       "owner": "현재 릴리스 변경 요약",

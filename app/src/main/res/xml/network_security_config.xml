@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <network-security-config>
-    <domain-config cleartextTrafficPermitted="true">
-        <domain includeSubdomains="false">www.opinet.co.kr</domain>
-    </domain-config>
+    <!-- Android 7 and 8 allow cleartext by default, so the ban has to be explicit. -->
+    <base-config cleartextTrafficPermitted="false" />
 </network-security-config>

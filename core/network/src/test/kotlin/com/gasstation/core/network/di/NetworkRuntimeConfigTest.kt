@@ -34,6 +34,11 @@ class NetworkRuntimeConfigTest {
     }
 
     @Test
+    fun `direct Opinet requests use https because they carry the key and coordinates`() {
+        assertEquals("https://www.opinet.co.kr/", NetworkModule.provideOpinetBaseUrl())
+    }
+
+    @Test
     fun `runtime config supports proxy endpoint mode`() {
         val config = NetworkRuntimeConfig(
             opinetApiKey = "opinet-key",
